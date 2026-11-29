@@ -272,6 +272,10 @@ function readCsv(f) {
       return logs.filter(r => r.min > 0 && pi.has(r.team + '|' + r.player)).map(r => [pi.get(r.team + '|' + r.player), r.date, ti.get(norm(r.opponent)), r.home === 'H' ? 1 : 0,
         r.min, r.pts, r.reb, r.ast, r.eff, r.pm, r.result[0] === 'W' ? 1 : 0]); })(),
     fixtures: sched.map(g => ({ date: g.date.slice(0, 10), day: g.day, h: ti.get(norm(g.home)), a: ti.get(norm(g.away)), hs: g.hs, as: g.as })).filter(g => g.h != null && g.a != null) }));
+  // players who played but have no Swiss Basketball profile yet: the workflow then fetches the profiles and rebuilds
+  const missing = dp.filter(p => !p.pid && p.gp > 0).map(p => `${p.n} (${TEAMS[p.t]})`);
+  writeFileSync('missing_profiles.txt', missing.join('\n') + (missing.length ? '\n' : ''));
+  if (missing.length) console.log(`Players without a profile: ${missing.join(', ')}`);
   const unknown = [...new Set(dp.flatMap(p => p.c))].filter(c => !CN[c]);
   console.log(`dash.json: ${dp.length} players (${matched} with a profile), ${dg.length} games${unknown.length ? `; country codes without a name: ${unknown.join(', ')}` : ''}.`);
 }

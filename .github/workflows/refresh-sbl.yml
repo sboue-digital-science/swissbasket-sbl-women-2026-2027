@@ -25,6 +25,14 @@ jobs:
         env:
           SBL_REFETCH: ${{ github.event.inputs.refetch }}
         run: node refresh-sbl.mjs
+      - name: Fetch profiles of new players (only when someone who played has none yet)
+        run: |
+          if [ -s missing_profiles.txt ]; then
+            echo "Players without a profile:"; cat missing_profiles.txt
+            node players-sbl.mjs && node refresh-sbl.mjs
+            # still missing: not on the federation's list for the league; the profile ID has to be added by hand (EXTRA_IDS in players-sbl.mjs)
+            if [ -s missing_profiles.txt ]; then while IFS= read -r l; do echo "::warning::No Swiss Basketball profile found for $l. Send the profile link so it can be added by hand."; done < missing_profiles.txt; fi
+          fi
       - name: Refresh the link-preview picture (preview.png)
         continue-on-error: true
         run: |
