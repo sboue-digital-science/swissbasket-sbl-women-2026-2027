@@ -1113,7 +1113,7 @@ function evo(id,k,pct,av,box,H=300){
     // league average: grey, short dashes; the team's own season average: its club colour, long dashes (percentages: made ÷ attempted over the season)
     const tav=pct?(d3.sum(G,g=>g[k][1])?d3.sum(G,g=>g[k][0])/d3.sum(G,g=>g[k][1])*100:0):d3.mean(G,val);
     if(av!=null)s+=`<line x1="0" x2="${W-m.r}" y1="${y(av)}" y2="${y(av)}" stroke="var(--ink2)" stroke-width="1.5" stroke-dasharray="2 3"/>`;
-    s+=`<line x1="0" x2="${W-m.r}" y1="${y(tav)}" y2="${y(tav)}" stroke="var(--bg)" stroke-width="5" stroke-dasharray="8 4" stroke-linecap="round"/><line class="tavg" x1="0" x2="${W-m.r}" y1="${y(tav)}" y2="${y(tav)}" stroke="${col}" stroke-width="2.5" stroke-dasharray="8 4"/>`;   // outlined so it shows over its own bars
+    s+=`<line class="tavg" x1="0" x2="${W-m.r}" y1="${y(tav)}" y2="${y(tav)}" stroke="${col}" stroke-width="2.5" stroke-dasharray="8 4"/>`;
     // value above each bar; for percentages a second row with made/attempted
     if(bw>=26)s+=G.map((g,i)=>`<text x="${x(i)+bw/2}" y="${val(g)<0?y(val(g))+13:y(val(g))-(pct?19:5)}" text-anchor="middle" font-size="11" fill="var(--ink)" stroke="var(--bg)" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${fmt(val(g))}${pct?`<tspan x="${x(i)+bw/2}" dy="13" font-size="10" fill="var(--ink2)">${g[k][0]}/${g[k][1]}</tspan>`:''}</text>`).join('');
     s+=G.map((g,i)=>`<rect class="evh" data-n="${n}" data-i="${i}" x="${x(i)-x.step()*x.paddingInner()/2}" y="${m.t}" width="${x.step()}" height="${H-m.t}" fill="transparent"/>`).join('')+'</svg>';
@@ -1233,11 +1233,11 @@ function plChart(p){
     return (dn?`<path d="M${x0},${yb}V${y0-rr}Q${x0},${y0} ${x0+rr},${y0}H${x0+bw-rr}Q${x0+bw},${y0} ${x0+bw},${y0-rr}V${yb}Z" fill="${col}"/>`
       :`<path d="M${x0},${yb}V${y0+rr}Q${x0},${y0} ${x0+rr},${y0}H${x0+bw-rr}Q${x0+bw},${y0} ${x0+bw},${y0+rr}V${yb}Z" fill="${col}"/>`)+
       `<text x="${x0+bw/2}" y="${H-m.b+16}" text-anchor="middle" font-size="11" fill="var(--ink2)"><tspan x="${x0+bw/2}">${ddm(pdate(g.d))}</tspan><tspan x="${x0+bw/2}" dy="14" fill="var(--ink)" font-weight="600">${esc(TCODE[g.o])}</tspan><tspan x="${x0+bw/2}" dy="14">${g.h?'Home':'Away'}</tspan></text>`}).join('');
-  // three averages per game played: hers (dark, dashed), her team's players (club colour, long dashes, outlined), the league's players (grey, dotted)
+  // three averages per game played: hers (dark, dashed), her team's players (club colour, long dashes), the league's players (grey, dotted)
   const tav=d3.mean(D.filter(q=>q.t===p.t).flatMap(q=>q.log),g=>g[k]),lav=d3.mean(ALL,g=>g[k]),hl=v=>y(v).toFixed(1);
   s+=`<line x1="0" x2="${W-m.r}" y1="${y(0)}" y2="${y(0)}" stroke="var(--axis)"/>`+
     `<line x1="0" x2="${W-m.r}" y1="${hl(lav)}" y2="${hl(lav)}" stroke="var(--ink2)" stroke-width="1.5" stroke-dasharray="2 3"/>`+
-    `<line x1="0" x2="${W-m.r}" y1="${hl(tav)}" y2="${hl(tav)}" stroke="var(--bg)" stroke-width="5" stroke-dasharray="8 4"/><line x1="0" x2="${W-m.r}" y1="${hl(tav)}" y2="${hl(tav)}" stroke="${col}" stroke-width="2.5" stroke-dasharray="8 4"/>`+
+    `<line x1="0" x2="${W-m.r}" y1="${hl(tav)}" y2="${hl(tav)}" stroke="${col}" stroke-width="2.5" stroke-dasharray="8 4"/>`+
     `<line x1="0" x2="${W-m.r}" y1="${hl(av)}" y2="${hl(av)}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4" opacity=".8"/>`;
   if(bw>=26)s+=G.map((g,i)=>`<text x="${x(i)+bw/2}" y="${g[k]<0?y(g[k])+13:y(g[k])-5}" text-anchor="middle" font-size="11" fill="var(--ink)" stroke="var(--bg)" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${fmt(g[k])}</text>`).join('');
   s+=G.map((g,i)=>`<rect class="plh" data-i="${i}" x="${x(i)-x.step()*x.paddingInner()/2}" y="${m.t}" width="${x.step()}" height="${H-m.t}" fill="transparent"/>`).join('')+'</svg>';
