@@ -137,9 +137,6 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .tip b{font-size:15px}
 .key{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin-bottom:8px}
 #stT tr.vsr td:first-child{box-shadow:inset 4px 0 0 var(--vs)}#stT tr.hir td:first-child{box-shadow:inset 4px 0 0 var(--hi)}#stT tr.vsr td:first-child,#stT tr.hir td:first-child{padding-left:12px}
-/* white comparison colour (GC / Elfic against a blue or black team): thin edge so lines and swatches show on a light background */
-html.vswhite svg [stroke="var(--vs)"],html.vswhite .rvs{filter:drop-shadow(0 0 .8px var(--hiLine))}
-html.vswhite i[style*="var(--vs)"],html.vswhite b.lnk[style*="var(--vs)"]{box-shadow:0 0 0 1px var(--hiLine)}
 .key b.lnk{display:inline-block;width:16px;height:0;border-top:2px solid;margin-right:6px;vertical-align:3px}
 .key i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
 footer{color:var(--ink2);font-size:13px}.credit{margin:0 0 6px;font-size:14px;color:var(--ink)}.credit a{color:light-dark(#111214,#fff);font-weight:600;text-decoration:none}   /* never the team colour */.credit a:hover{text-decoration:underline}
@@ -785,11 +782,15 @@ const TSEL={BAD:'#1D1D1B',TTT:'#FFE601',AKA:'#0683C2',ELF:'#1C3473',ESP:'#12C329
 const TCOL=code=>code==='BAD'?'light-dark(#1D1D1B,#fff)':TSEL[code];
 let VSDASH=false;
 const rgbOf=c=>{const pr=document.createElement('i');pr.style.color=c;document.body.appendChild(pr);const m=getComputedStyle(pr).color.match(/[\d.]+/g).map(Number);pr.remove();return m.slice(0,3)};
-function teamColour(){const r=document.documentElement.style,c=S.team>=0&&TCOL(TCODE[S.team]);if(c)r.setProperty('--hi',c);else r.removeProperty('--hi');
-  // comparison team against a blue or black team: Baden turns red instead of its black (dark mode keeps its white),
-  // GC and Elfic turn white instead of their blue (against Baden only in light mode: Baden itself is white in dark mode)
-  const BLUEBLACK=new Set(['AKA','ELF','GC','BAD']),vc=S.vs>=0?TCODE[S.vs]:'',clash=S.team>=0&&BLUEBLACK.has(TCODE[S.team]),vw=clash&&(vc==='GC'||vc==='ELF');
-  const v=S.vs>=0&&(clash&&vc==='BAD'?'light-dark(#E00000,#fff)':vw?(TCODE[S.team]==='BAD'?`light-dark(#fff,${TSEL[vc]})`:'#fff'):TCOL(vc));document.documentElement.classList.toggle('vswhite',vw);if(v){r.setProperty('--vs',v);const a=rgbOf(c),b=rgbOf(v);VSDASH=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])<110}else{r.removeProperty('--vs');VSDASH=false}document.documentElement.classList.toggle('teamsel',!!c)}
+// comparison between two blue or black teams (Aarau, Elfic, GC, Baden): in light mode Baden takes its secondary red and the blue
+// comparison team turns black; in dark mode the blue comparison team turns white (against Baden, itself white in dark mode, it keeps its blue)
+const BLUES=new Set(['AKA','ELF','GC']),BLUEBLACK=new Set([...BLUES,'BAD']);
+function teamColour(){
+  const r=document.documentElement.style,mc=S.team>=0?TCODE[S.team]:'',vc=S.team>=0&&S.vs>=0?TCODE[S.vs]:'',clash=!!vc&&BLUEBLACK.has(mc)&&BLUEBLACK.has(vc);
+  const c=S.team>=0&&(clash&&mc==='BAD'?'light-dark(#E00000,#fff)':TCOL(mc));if(c)r.setProperty('--hi',c);else r.removeProperty('--hi');
+  const v=S.vs>=0&&(!clash?TCOL(TCODE[S.vs]):vc==='BAD'?'light-dark(#E00000,#fff)':mc==='BAD'?`light-dark(#111214,${TSEL[vc]})`:'light-dark(#111214,#fff)');
+  if(v){r.setProperty('--vs',v);const a=rgbOf(c),b=rgbOf(v);VSDASH=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])<110}else{r.removeProperty('--vs');VSDASH=false}
+  document.documentElement.classList.toggle('teamsel',!!c)}
 const posOk=p=>S.pos==='A'||p.p===S.pos;
 const ageOk=p=>!S.age||(p.age!=null&&Math.floor(p.age)>=S.age&&Math.floor(p.age)<=S.age+4);
 function fillTeams(){
