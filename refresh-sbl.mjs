@@ -132,7 +132,7 @@ function zoneOf(x, y, pts) {
   if (Math.abs(dy) < 2.45 && X < 5.8) return 'paint';
   return a < 25 ? 'm2C' : 'm2' + side;
 }
-const SZ = { t: new Map(), o: new Map(), p: new Map() }, zadd = (m, k, z, r) => { if (!m.has(k)) m.set(k, ZONES.map(() => [0, 0])); const c = m.get(k)[ZONES.indexOf(z)]; c[1]++; c[0] += r; };
+const SZ = { t: new Map(), o: new Map(), p: new Map(), po: new Map() }, zadd = (m, k, z, r) => { if (!m.has(k)) m.set(k, ZONES.map(() => [0, 0])); const c = m.get(k)[ZONES.indexOf(z)]; c[1]++; c[0] += r; };
 const logs = [], P = new Map(), T = new Map(), LAST = new Map(), TG = [], FD = new Map();   // FD: fouls drawn per player (dashboard only)   // TG: each team's stats game by game (dashboard "Evolution over time")   // LAST: date of each player's last game with minutes (dashboard popup)
 for (const g of saved) {
   // LiveStats lists the home team first; swap if the scores say otherwise
@@ -155,7 +155,7 @@ for (const g of saved) {
     const byNo = new Map(t.pl.map(p => [String(p.no ?? ''), p]));
     for (const [x, y, r, pts, , no] of t.shots || []) {
       const z = zoneOf(x, y, pts); zadd(SZ.t, team, z, r); zadd(SZ.o, oppName, z, r);
-      const p = byNo.get(no); if (p) { const n0 = ([p.firstName, p.familyName].filter(Boolean).join(' ') || p.name || '').replace(/\s+/g, ' ').trim(); zadd(SZ.p, team + '|' + (NAME_FIX[team + '|' + n0] || n0), z, r); }
+      const p = byNo.get(no); if (p) { const n0 = ([p.firstName, p.familyName].filter(Boolean).join(' ') || p.name || '').replace(/\s+/g, ' ').trim(); const pk = team + '|' + (NAME_FIX[team + '|' + n0] || n0); zadd(SZ.p, pk, z, r); zadd(SZ.po, pk + '|' + oppName, z, r); }
     }
     for (const p of t.pl) {
       const s = { sec: secs(p.sMinutes) }; for (const k of STAT) s[k] = +p[PF[k]] || 0;
@@ -266,7 +266,9 @@ function readCsv(f) {
       .filter(x => x.t != null && x.o != null),
     // shots by zone ([made, attempted] per zone, in the order of z): teams, conceded by teams, players (by index in players)
     shz: { z: ZONES, t: TEAMS.map(n => SZ.t.get([...SZ.t.keys()].find(k => norm(k) === norm(n))) || null), o: TEAMS.map(n => SZ.o.get([...SZ.o.keys()].find(k => norm(k) === norm(n))) || null),
-      p: Object.fromEntries(players.map((p, i) => [i, SZ.p.get(p.team + '|' + p.player)]).filter(e => e[1])) },
+      p: Object.fromEntries(players.map((p, i) => [i, SZ.p.get(p.team + '|' + p.player)]).filter(e => e[1])),
+      // each player's shots against each opponent (so "shots conceded" can follow the player filters): { player index: { team index: zones } }
+      po: Object.fromEntries(players.map((p, i) => [i, Object.fromEntries(TEAMS.map((n, t) => [t, SZ.po.get(p.team + '|' + p.player + '|' + [...new Set([...SZ.po.keys()].map(k => k.split('|')[2]))].find(o => norm(o) === norm(n)))]).filter(e => e[1]))]).filter(e => Object.keys(e[1]).length)) },
     // each player's games (with minutes): [player index in players, date, opponent, home, min, pts, reb, ast, eff, +/−, won]
     plog: (() => { const pi = new Map(players.map((p, i) => [p.team + '|' + p.player, i]));
       return logs.filter(r => r.min > 0 && pi.has(r.team + '|' + r.player)).map(r => [pi.get(r.team + '|' + r.player), r.date, ti.get(norm(r.opponent)), r.home === 'H' ? 1 : 0,
