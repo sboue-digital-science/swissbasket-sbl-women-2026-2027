@@ -262,6 +262,10 @@ html.teamsel .bar:not([style*="var(--lo)"]){box-shadow:0 0 0 .25px var(--hiLine)
 <section class="figband" hidden><div class="wrap figs" id="figs"></div></section>
 
 <main class="band"><div class="wrap" style="display:grid;gap:20px">
+  <div class="card cmp" id="cmpCard" hidden>
+      <div class="cmpRow"><span class="cmpL">Compare <b id="cmpA"></b> with</span><select id="fVs" aria-label="Team to compare with"></select></div>
+      <div id="h2h" class="h2h"></div>
+  </div>
   <div class="card" id="raceCard">
     <h2>Standings race</h2>
     <p class="sub" id="rcS">The table after each game date, ranked by win percentage.</p>
@@ -280,10 +284,6 @@ html.teamsel .bar:not([style*="var(--lo)"]){box-shadow:0 0 0 .25px var(--hiLine)
     <div class="rsw"><table class="rs" id="rsT"></table></div>
   </div>
   <div class="grid" id="teamCards" style="grid-template-columns:minmax(0,1fr)">
-    <div class="card cmp" id="cmpCard" hidden>
-      <div class="cmpRow"><span class="cmpL">Compare <b id="cmpA"></b> with</span><select id="fVs" aria-label="Team to compare with"></select></div>
-      <div id="h2h" class="h2h"></div>
-    </div>
     <div class="card">
       <h2>Team offensive efficiency</h2>
       <div class="tcw">
