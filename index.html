@@ -159,6 +159,10 @@ footer{color:var(--ink2);font-size:13px}.credit{margin:0 0 6px;font-size:14px;co
 .pbtn{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left;text-decoration:underline dotted var(--ink2);text-underline-offset:3px}
 .pbtn:hover{text-decoration:underline solid}
 #plzTabs{margin:4px 0 12px}
+.plhd{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center}.plhd h2{margin:0}.plhd .plinfo,.plhd .sub{grid-column:2}
+.plinfo .lg{margin-right:5px}
+@media(max-width:600px){.plav{width:40px!important;height:40px!important;font-size:15px!important}.plhd .plinfo,.plhd .sub{grid-column:1/-1}.plinfo{font-size:14px;margin-top:8px}}.plav{flex:none;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;letter-spacing:.5px}
+.plinfo{margin:2px 0 6px;font-size:15px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.plinfo .flag{margin-right:3px}
 .szbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:4px 0 8px}.szbar .seg{margin:0}
 #szP{font:inherit;font-size:14px;height:34px;border-radius:17px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;max-width:100%}
 .szg{display:inline-flex;align-items:center;gap:6px}.szg i{width:120px!important;height:10px!important;border-radius:5px!important;display:inline-block}
@@ -1195,8 +1199,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('.pbtn');if(b){e.
 function plOpen(){
   const p=D[PLZ],o=document.getElementById('plz');if(!p)return;
   if(PLK==='shots'&&!(SHZ&&SHZ.p[PLZ]))PLK='pts';   // no shots yet: back to points
-  document.getElementById('plzT').textContent=`${p.n} · ${TEAMS[p.t]}`;
-  document.getElementById('plzS').textContent=`${PLK==='shots'?'Shooting map: her field goals by court zone, season to date.':'Evolution over time: game by game, oldest first (games she played). Dashed line: her season average.'} ${p.log.length} game${p.log.length===1?'':'s'} · ${f1(pg(p,'min'))} min · ${f1(pg(p,'pts'))} pts · ${f1(pg(p,'eff'))} efficiency per game.`;
+  document.getElementById('plzT').textContent=p.n;
+  // initials badge in her club colour (no photos), then age, height, position(s), citizenship(s)
+  const av=document.getElementById('plzA'),bg=TSEL[TCODE[p.t]]||'#888';av.style.background=bg;av.style.color=lumOf(bg)>.4?'#111214':'#fff';
+  av.textContent=p.n.split(/\s+/).filter(Boolean).map(w=>w[0]).filter((c,i,a)=>i===0||i===a.length-1).join('').toUpperCase();
+  const PN={PG:'Point guard',SG:'Shooting guard',G:'Guard',SF:'Small forward',PF:'Power forward',F:'Forward',C:'Centre'};
+  document.getElementById('plzI').innerHTML=[LOGO(p.t)+esc(TEAMS[p.t]),p.age?`${p.age} years`:'',p.h?`${p.h} cm`:'',p.pos?esc(p.pos.split('/').map(x=>PN[x]||x).join(' / ')):'',
+    p.c&&p.c.length?`${flags(p)} ${esc(p.c.map(c=>CN[c]||c).join(', '))}`:''].filter(Boolean).map(x=>`<span>${x}</span>`).join('');
+  document.getElementById('plzS').textContent=`${PLK==='shots'?'Shooting map: her field goals by court zone, season to date.':'Evolution over time: game by game, oldest first (games she played). Dashed line: her season average. Same scale for every player, up to the league’s best single game.'} ${p.log.length} game${p.log.length===1?'':'s'} · ${f1(pg(p,'min'))} min · ${f1(pg(p,'pts'))} pts · ${f1(pg(p,'eff'))} efficiency per game.`;
   document.getElementById('plzTabs').innerHTML=PLM.filter(([k])=>k!=='shots'||(SHZ&&SHZ.p[PLZ])).map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${k===PLK}">${l}</button>`).join('');
   document.querySelectorAll('#plzTabs button').forEach(b=>b.onclick=()=>{PLK=b.dataset.k;plOpen()});
   o.hidden=false;document.body.style.overflow='hidden';plChart(p);document.getElementById('plzX').focus({preventScroll:true});
@@ -1208,7 +1218,8 @@ function plChart(p){
   if(!G.length){el.innerHTML='<div class="empty">No games with minutes yet.</div>';return}
   const fmt=v=>k==='pm'?(v>0?'+':v<0?'−':'')+(Number.isInteger(v)?Math.abs(v):f1(Math.abs(v))):Number.isInteger(v)?String(v):f1(v),ddm=d3.timeFormat('%d-%b-%y');
   const H=Math.max(260,Math.min(460,innerHeight-230)),m={t:20,r:8,b:58,l:38},Wa=Math.max(200,(el.clientWidth||600)-m.l),W=Math.max(Wa,m.r+G.length*58);
-  const av=d3.mean(G,g=>g[k]),lo=Math.min(0,d3.min(G,g=>g[k])),hi=Math.max(0,d3.max(G,g=>g[k]),av);
+  // same y scale for every player: 0 (or the league's lowest, for plus-minus) up to the league's highest single-game value
+  const ALL=D.flatMap(q=>q.log),av=d3.mean(G,g=>g[k]),lo=Math.min(0,d3.min(ALL,g=>g[k])),hi=Math.max(0,d3.max(ALL,g=>g[k]));
   const y=d3.scaleLinear().domain([lo?lo-(hi-lo)*.12:0,hi*1.08||1]).nice().range([H-m.b,m.t]),ticks=y.ticks(4);
   const x=d3.scaleBand().domain(G.map((_,i)=>i)).range([0,W-m.r]).paddingInner(.25).paddingOuter(.1),bw=x.bandwidth(),r=Math.min(4,bw/2);
   const ax=`<svg class="evy" width="${m.l}" height="${H}" aria-hidden="true">`+ticks.map(t=>`<text x="${m.l-6}" y="${y(t)}" dy=".32em" text-anchor="end" font-size="11" fill="var(--ink2)">${t}</text>`).join('')+'</svg>';
@@ -1309,6 +1320,6 @@ function teams(){
 }
 </script>
 <div class="evz" id="evz" hidden role="dialog" aria-modal="true" aria-labelledby="evzT"><div class="evzh"><div><h2 id="evzT"></h2><p class="sub" id="evzS"></p></div><button type="button" id="evzX" onclick="evzClose()">✕ Close</button></div><div class="tev" id="evzC"></div></div>
-<div class="evz" id="plz" hidden role="dialog" aria-modal="true" aria-labelledby="plzT"><div class="evzh"><div><h2 id="plzT"></h2><p class="sub" id="plzS"></p></div><button type="button" id="plzX" onclick="plClose()">✕ Close</button></div><div class="tabs" id="plzTabs"></div><div class="tev" id="plzC"></div></div>
+<div class="evz" id="plz" hidden role="dialog" aria-modal="true" aria-labelledby="plzT"><div class="evzh"><div class="plhd"><span class="plav" id="plzA" aria-hidden="true"></span><h2 id="plzT"></h2><p class="plinfo" id="plzI"></p><p class="sub" id="plzS"></p></div><button type="button" id="plzX" onclick="plClose()">✕ Close</button></div><div class="tabs" id="plzTabs"></div><div class="tev" id="plzC"></div></div>
 </body>
 </html>
