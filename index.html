@@ -363,7 +363,7 @@ html.teamsel .bar:not([style*="var(--lo)"]){box-shadow:0 0 0 .25px var(--hiLine)
       <div class="fig" id="sc"><svg role="img" aria-label="Scatter of minutes per game against efficiency per game"></svg></div>
     </div>
     <div class="card">
-      <h2 id="ldT">Leaders</h2>
+      <h2 id="ldT">Individual statistics</h2>
       <p class="sub" id="ldS"></p>
       <div class="tabs" id="ldTabs"></div>
       <div id="leaders"></div>
@@ -897,7 +897,7 @@ function leaders(){
   // when comparing, the top 10 of each team in one list, the comparison team's bars in its colour
   // league: top 10; a team selected: all its players (and all the comparison team's), ranked together
   const ps=P.filter(p=>(inScope(p)||(vsOn&&p.t===S.vs))&&ok(p)).sort((a,b)=>v(b)-v(a)).slice(0,S.team<0?10:Infinity);
-  document.getElementById('ldT').textContent=fg?'Field goal %':k==='eff'?'Player efficiency per game':lab+' per game';
+  document.getElementById('ldT').textContent='Individual statistics: '+(fg?'Field goal %':k==='eff'?'Player efficiency per game':lab+' per game');
   const dd=desc(2),Dd=dd.charAt(0).toUpperCase()+dd.slice(1);   // "Top 10 players …" for the league, "Players …" once a team is selected
   document.getElementById('ldS').textContent=(S.team<0?`Top 10 ${dd}`:vsOn?`${Dd}, with ${TEAMS[S.vs]}’s (in its colour)`:Dd)+(fg?', at least 2 field goal attempts per game on average.':k==='pm'?'. Plus-minus: the team’s points difference while the player is on court (from the official box scores), per game played.':'.')+' Click a name to see her evolution over time, game by game.';
   const mx=d3.max(ps,v)||1;
