@@ -824,7 +824,7 @@ function update(){
   const tOff=S.pos!=='A'||!!S.age;document.getElementById('teamCards').hidden=tOff;
   // results grid: about teams, so hidden while a player filter (citizenship, position or age) is on
   const resOff=!!S.cit||S.pos!=='A'||!!S.age;document.getElementById('resCard').hidden=resOff;
-  figs();scatter();leaders();ages();cits();map();if(!tOff)teams();document.getElementById('szCard').hidden=tOff||!SHZ;if(!tOff&&SHZ)zones();compare();counts();if(!rOff)race(0);stats();if(!resOff)results();shares();
+  figs();scatter();leaders();ages();cits();map();if(!tOff)teams();document.getElementById('szCard').hidden=!SHZ;if(SHZ)zones();compare();counts();if(!rOff)race(0);stats();if(!resOff)results();shares();
   document.getElementById('fClr').disabled=!filtOn()&&S.gp===2;
   const na=[S.gp!==2,S.stg,S.lc,S.team>=0,S.pos!=='A',S.cit,S.age].filter(Boolean).length;
   document.getElementById('fTogL').textContent=na?`Filters · ${na} active`:'Filters';
@@ -1159,25 +1159,31 @@ function zones(){
   if(!SHZ)return;
   const el=document.getElementById('szC'),W=Math.min(520,Math.max(260,(el.clientWidth||600)/(S.team>=0&&vsLine()?2:1)-(S.team>=0&&vsLine()?16:0)));
   const sum=arrs=>SHZ.z.map((_,i)=>arrs.reduce((a,A)=>A?[a[0]+A[i][0],a[1]+A[i][1]]:a,[0,0]));
-  const lg=sum(SHZ.t);                        // league: every shot taken
+  const lg=sum(SHZ.t);                        // league: every shot taken (reference in the hover)
   const sel=S.team,psel=document.getElementById('szP');
-  // player choice: only for shots taken by the selected team
-  const roster=sel>=0?D.filter(p=>p.t===sel&&SHZ.p[p.ix]).sort((a,b)=>d3.sum(SHZ.p[b.ix],c=>c[1])-d3.sum(SHZ.p[a.ix],c=>c[1])):[];
+  // player filters (citizenship, position, age, minimum games changed from 2+…): the courts then add up the shots of the players in P,
+  // the filtered players; without them, the official team totals
+  const pf=!!(S.cit||S.pos!=='A'||S.age||S.stg||S.lc||S.gp!==2),inP=new Set(P.map(p=>p.ix));
+  const taken=ti=>ti<0?(pf?sum(P.map(p=>SHZ.p[p.ix])):lg):S.szp>=0&&ti===sel?SHZ.p[S.szp]:pf?sum(P.filter(p=>p.t===ti).map(p=>SHZ.p[p.ix])):SHZ.t[ti];
+  const conceded=ti=>pf?sum(P.filter(p=>p.t!==ti).map(p=>(SHZ.po&&SHZ.po[p.ix]||{})[ti])):SHZ.o[ti];
+  const ZZ=ti=>ti<0?taken(-1):S.sz==='o'?conceded(ti):taken(ti);
+  // player choice: only for shots taken by the selected team (players who pass the filters)
+  const roster=sel>=0?D.filter(p=>p.t===sel&&SHZ.p[p.ix]&&inP.has(p.ix)).sort((a,b)=>d3.sum(SHZ.p[b.ix],c=>c[1])-d3.sum(SHZ.p[a.ix],c=>c[1])):[];
   if(S.szp>=0&&(!D[S.szp]||D[S.szp].t!==sel))S.szp=-1;
   psel.hidden=!(sel>=0&&S.sz==='t');psel.innerHTML=`<option value="-1">All players</option>`+roster.map(p=>`<option value="${p.ix}">${esc(p.n)} (${d3.sum(SHZ.p[p.ix],c=>c[1])} shots)</option>`).join('');psel.value=S.szp;
   document.querySelectorAll('#szV button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.sz));
-  const one=(ti,colv)=>{const Z=S.sz==='o'?SHZ.o[ti]:S.szp>=0&&ti===sel?SHZ.p[S.szp]:SHZ.t[ti];const n=Z?d3.sum(Z,c=>c[1]):0,m=Z?d3.sum(Z,c=>c[0]):0;
-    return`<figure><figcaption>${colv?`<i style="background:${colv}"></i>`:''}${LOGO(ti)}${esc(S.szp>=0&&ti===sel&&S.sz==='t'?D[S.szp].n:TEAMS[ti])} · ${m}/${n} (${f1(n?m/n*100:0)}%)</figcaption>${Z?zcourt(Z,lg,S.sz,W):'<div class="empty">No shot data yet.</div>'}</figure>`};
+  const one=(ti,colv)=>{const Z=ZZ(ti);const n=Z?d3.sum(Z,c=>c[1]):0,m=Z?d3.sum(Z,c=>c[0]):0;
+    return`<figure><figcaption>${colv?`<i style="background:${colv}"></i>`:''}${LOGO(ti)}${esc(S.szp>=0&&ti===sel&&S.sz==='t'?D[S.szp].n:TEAMS[ti])} · ${m}/${n} (${f1(n?m/n*100:0)}%)</figcaption>${n?zcourt(Z,lg,S.sz,W):`<div class="empty">No shots ${pf?'for players matching these filters':'yet'}.</div>`}</figure>`};
   SZID=0;
-  if(sel<0){const n=d3.sum(lg,c=>c[1]),m=d3.sum(lg,c=>c[0]);el.innerHTML=`<figure><figcaption>All teams · ${m}/${n} (${f1(m/n*100)}%)</figcaption>${zcourt(lg,lg,'l',W)}</figure>`}
+  if(sel<0){const Z=ZZ(-1),n=d3.sum(Z,c=>c[1]),m=d3.sum(Z,c=>c[0]);el.innerHTML=`<figure><figcaption>${pf?esc(flabel()):'All teams'} · ${m}/${n} (${f1(n?m/n*100:0)}%)</figcaption>${n?zcourt(Z,lg,'l',W):'<div class="empty">No shots for players matching these filters.</div>'}</figure>`}
   else el.innerHTML=one(sel,'var(--hi)')+(vsLine()?one(S.vs,'var(--vs)'):'');
-  const who=sel<0?'every shot in the league':S.sz==='o'?`shots taken by ${TEAMS[sel]}’s opponents`+(vsLine()?` (and ${TEAMS[S.vs]}’s)`:''):S.szp>=0?`${D[S.szp].n}’s shots`:`${TEAMS[sel]}’s shots`+(vsLine()?` and ${TEAMS[S.vs]}’s`:'');
+  const who=(pf?`only players matching the filters (${flabel()}): `:'')+(sel<0?'every shot in the league':S.sz==='o'?`shots taken by ${TEAMS[sel]}’s opponents`+(vsLine()?` (and ${TEAMS[S.vs]}’s)`:''):S.szp>=0?`${D[S.szp].n}’s shots`:`${TEAMS[sel]}’s shots`+(vsLine()?` and ${TEAMS[S.vs]}’s`:''));
   document.getElementById('szS').textContent=`Field goals by zone, from the official shot charts: ${who}. Each zone shows made/attempted and FG%. `+(S.sz==='o'&&sel>=0?'Colour: the opponents’ FG% in the zone, reversed so that green = opponents shoot poorly there (25% or less) and red = they shoot well (55% or more).':'Colour: FG% in the zone, from red (25% or less) through yellow (40%) to green (55% or more).')+(sel<0?' Select a team to see its own chart.':'')+' Zones with fewer than 5 attempts are grey.';
   const sw=(c,t)=>`<span><i style="background:${c}"></i>${t}</span>`;
   const rev=S.sz==='o'&&sel>=0,grad=`<span class="szg"><b>${rev?'Opponents’ FG%':'FG%'}</b> ≤25%<i style="background:linear-gradient(90deg,${rev?[SZC.good,SZC.mid,SZC.bad]:[SZC.bad,SZC.mid,SZC.good]})"></i>≥55%</span>`;
   document.getElementById('szK').innerHTML=grad+sw('var(--lo)','Fewer than 5 shots');
   // hover: zone name, made/attempted, FG%, league FG%
-  el.querySelectorAll('figure').forEach((fg,f)=>{const ti=f===0?sel:S.vs;const Z=sel<0?lg:S.sz==='o'?SHZ.o[ti]:S.szp>=0&&ti===sel?SHZ.p[S.szp]:SHZ.t[ti];if(!Z)return;
+  el.querySelectorAll('figure').forEach((fg,f)=>{const ti=f===0?sel:S.vs;const Z=ZZ(sel<0?-1:ti);if(!Z)return;
     fg.querySelectorAll('.szl').forEach(g=>{const i=+g.dataset.z,c=Z[i],r=lg[i],tot=d3.sum(Z,x=>x[1]);
       onHover(g,e=>showTip(e,`<b>${SZN[SHZ.z[i]]}</b><br>${c[0]}/${c[1]} · <b>${f1(c[1]?c[0]/c[1]*100:0)}%</b><br>${f1(c[1]/tot*100)}% of the shots<br>League in this zone: ${f1(r[1]?r[0]/r[1]*100:0)}% (${r[0]}/${r[1]})`),'sz'+f+'-'+i)})});
 }
