@@ -52,7 +52,8 @@ header p{margin:0;color:var(--bandink2);max-width:68ch}
 select,input{font:inherit;font-size:16px;height:44px;border-radius:8px;border:1px solid #3a3b40;background:#1f2025;color:var(--bandink);padding:0 12px}
 input{width:min(240px,80vw)}
 .ktop{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.shr{position:relative;flex:none}
+.shr{position:relative;flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.thb{height:30px;font-size:13px;font-weight:500;padding:0 12px}
 .shb{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:14px;font-weight:600;height:36px;padding:0 14px;border-radius:8px;border:1px solid #3a3b40;background:transparent;color:var(--bandink);cursor:pointer}
 .shb:hover,.shb[aria-expanded=true]{background:#1f2025}
 .shm{position:absolute;right:0;top:42px;z-index:20;min-width:190px;padding:6px;border-radius:10px;background:#1f2025;border:1px solid #3a3b40;box-shadow:0 8px 24px rgba(0,0,0,.35)}
@@ -238,7 +239,8 @@ html.teamsel .bar:not([style*="var(--lo)"]){box-shadow:0 0 0 .25px var(--hiLine)
   <div class="shr"><button class="shb" id="shB" aria-haspopup="true" aria-expanded="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share</button>
   <div class="shm" id="shM" hidden role="menu">
     <a role="menuitem" data-s="email">Email</a><a role="menuitem" data-s="wa" target="_blank" rel="noopener">WhatsApp</a><a role="menuitem" data-s="fb" target="_blank" rel="noopener">Facebook</a><a role="menuitem" data-s="li" target="_blank" rel="noopener">LinkedIn</a><button role="menuitem" data-s="copy">Copy link</button>
-  </div></div></div>
+  </div>
+  <button class="shb thb" id="thB" type="button"></button></div></div>
   <h1 id="title">Players of the SB League Women 2026-27</h1>
   <p id="lede">Pick a team to light it up; every chart follows your filters.</p>
 </div></header>
@@ -547,6 +549,15 @@ function headline(){
   }
   document.getElementById('title').textContent=t;
 }
+// ---- light / dark switch under the Share button: follows the device until used, then remembered on this device ----
+function themeNow(){const t=document.documentElement.dataset.theme;return t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}
+function themeBtn(){const d=themeNow()==='dark',b=document.getElementById('thB');
+  b.innerHTML=d?'<span aria-hidden="true">☀</span> Light mode':'<span aria-hidden="true">☾</span> Dark mode';b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode')}
+(()=>{try{const t=localStorage.getItem('sbl-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}})();
+document.getElementById('thB').onclick=()=>{const t=themeNow()==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('sbl-theme',t)}catch(e){}
+  themeBtn();if(D&&D.length)update()};   // redraw: some colours (pills, comparison dashes) are worked out from the theme
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(!document.documentElement.dataset.theme){themeBtn();if(D&&D.length)update()}});
+themeBtn();
 // ---- standings race: the table after each game date, animated ----
 // FIBA tie-breakers for teams level on win percentage, applied in order:
 // 1 head-to-head record in the games between the tied teams (win %; a team that has not met the others yet counts as 50%),
