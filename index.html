@@ -124,7 +124,7 @@ main.band{padding-top:20px}
 .tcw{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:28px;align-items:start}
 @media(max-width:860px){.tcw{grid-template-columns:minmax(0,1fr);gap:8px}}
 .rad svg{display:block;width:100%;max-width:440px;margin:0 auto;overflow:visible}
-.rad .rdK{margin:4px 0 0}.rdK .lg{width:18px;height:18px;margin-right:5px}
+.rad .rdK{margin:4px 0 0}.rdK .lg,#scKey .lg,#agKey .lg{width:18px;height:18px;margin-right:5px}
 @media (min-width:601px){.teams{max-height:none;overflow:visible}}   /* desktop: all 9 teams, no inner scroll */
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14px}
@@ -878,7 +878,7 @@ function scatter(){
   svg.innerHTML=s;
   const nsel=pts.filter(d=>d.on&&sel).length;
   document.getElementById('scS').textContent=`Each dot is a player with ${S.gp}+ games: minutes per game across, FIBA efficiency per game up.`+(sel?` In colour: the ${nsel} ${desc(nsel)}`+(V1.size?`, compared with the ${V1.size} ${TEAMS[S.vs]} players.`:'.'):'');
-  document.getElementById('scKey').innerHTML=sel?`<span><i style="background:var(--hi)"></i>${esc(flabel())}</span>${V1.size?`<span><i style="background:var(--vs)"></i>${esc(TEAMS[S.vs])}</span>`:''}<span><i style="background:var(--lo)"></i>Other players</span>`:'';
+  document.getElementById('scKey').innerHTML=sel?`<span><i style="background:var(--hi)"></i>${S.team>=0?LOGO(S.team):''}${esc(flabel())}</span>${V1.size?`<span><i style="background:var(--vs)"></i>${LOGO(S.vs)}${esc(TEAMS[S.vs])}</span>`:''}<span><i style="background:var(--lo)"></i>Other players</span>`:'';
   // hover only the highlighted (coloured) dots when a filter is set; grey dots are context only
   const hov=sel?pts.filter(d=>d.on||d.v||d.h):pts;
   const del=d3.Delaunay.from(hov,d=>d.x,d=>d.y),r=svg.querySelector('#scHit');
@@ -953,7 +953,7 @@ function ages(){
   const h0=Math.floor(d3.min(hs)/5)*5,h1=Math.floor(d3.max(hs)/5)*5;
   hist('hgt',d3.range(h0,h1+1,5),p=>p.h>0?Math.floor(p.h/5)*5:null,a=>`${a}–${a+4} cm`,W=>W<420?2:1,5);
   const sel=filtOn(),tn=esc(flabel());
-  document.getElementById('agKey').innerHTML=sel?`<span><i style="background:var(--hi)"></i>${tn}</span>${vsLine()?`<span><b class="lnk" style="border-top-color:var(--vs)${VSDASH?';border-top-style:dashed':''}"></b>${esc(TEAMS[S.vs])}</span>`:''}<span><i style="background:var(--lo)"></i>Other players</span>`:'';
+  document.getElementById('agKey').innerHTML=sel?`<span><i style="background:var(--hi)"></i>${S.team>=0?LOGO(S.team):''}${tn}</span>${vsLine()?`<span><b class="lnk" style="border-top-color:var(--vs)${VSDASH?';border-top-style:dashed':''}"></b>${LOGO(S.vs)}${esc(TEAMS[S.vs])}</span>`:''}<span><i style="background:var(--lo)"></i>Other players</span>`:'';
   const yg=tm.filter(p=>p.age<20).length,wh=base.filter(p=>p.h>0).length;
   const vn=vsLine()?P.filter(p=>p.t===S.vs):null,vy=vn?vn.filter(p=>p.age<20).length:0;
   document.getElementById('agS').textContent=(sel?`Grey: all ${base.length} players with ${S.gp}+ games. In colour: the ${tm.length} ${desc(tm.length)}, with their count above; ${yg} of them ${yg===1?'is':'are'} under 20.`+(vn?` Line: the ${vn.length} ${TEAMS[S.vs]} players, for comparison; ${vy} of them under 20.`:''):`${base.length} players with ${S.gp}+ games; ${yg} ${yg===1?'is':'are'} under 20.`)+` Age = ${new Date().getFullYear()} minus year of birth (only the year is published); heights where listed (${wh} of ${base.length}).`;
