@@ -670,7 +670,7 @@ let INK=[];
 function results(){
   INK=TEAMS.map((n,i)=>TSEL[TCODE[i]]&&lumOf(TSEL[TCODE[i]])>.25?'#111214':'#fff');
   const T=document.getElementById('rsT');if(!T||!FIX.length)return;
-  const narrow=document.getElementById('resCard').clientWidth<600,sel=S.team,ix=d3.range(TEAMS.length);
+  const narrow=document.getElementById('resCard').clientWidth<600,sel=S.team,ix=d3.range(TEAMS.length).sort((a,b)=>TCODE[a].localeCompare(TCODE[b]));   // rows and columns by 3-letter code
   const g=new Map(FIX.map(f=>[f.h+'-'+f.a,f])),ddm=d3.timeFormat('%d-%b-%y');
   const nm=i=>TCODE[i],dim=(h,a)=>sel>=0&&h!==sel&&a!==sel?' dim':'';
   T.innerHTML=`<thead><tr><th class="hc">Home ↓<br>Away →</th>${ix.map(a=>`<th scope="col" class="${a===sel?'on':''}" title="${esc(TEAMS[a])}"><span class="rlgc">${LOGO(a)}${esc(TCODE[a])}</span></th>`).join('')}</tr></thead><tbody>`+
