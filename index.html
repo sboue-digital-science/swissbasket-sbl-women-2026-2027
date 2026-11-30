@@ -1211,7 +1211,7 @@ function plOpen(){
   const PN={PG:'Point guard',SG:'Shooting guard',G:'Guard',SF:'Small forward',PF:'Power forward',F:'Forward',C:'Centre'};
   document.getElementById('plzI').innerHTML=[LOGO(p.t)+esc(TEAMS[p.t]),p.age?`${p.age} years`:'',p.h?`${p.h} cm`:'',p.pos?esc(p.pos.split('/').map(x=>PN[x]||x).join(' / ')):'',
     p.c&&p.c.length?`${flags(p)} ${esc(p.c.map(c=>CN[c]||c).join(', '))}`:''].filter(Boolean).map(x=>`<span>${x}</span>`).join('');
-  document.getElementById('plzS').textContent=`${PLK==='shots'?'Shooting map: her field goals by court zone, season to date.':'Evolution over time: game by game, oldest first (games she played). Lines: averages per game played, hers (dark), her team’s players (club colour) and all players in the league (grey). Same scale for every player, up to the league’s best single game.'} ${p.log.length} game${p.log.length===1?'':'s'} · ${f1(pg(p,'min'))} min · ${f1(pg(p,'pts'))} pts · ${f1(pg(p,'eff'))} efficiency per game.`;
+  document.getElementById('plzS').textContent=`${PLK==='shots'?'Shooting map: her field goals by court zone, season to date.':'Evolution over time: game by game, oldest first (games she played). Lines: averages per game played, hers (club colour), her team’s players (grey, dashed) and all players in the league (grey, dotted). Same scale for every player, up to the league’s best single game.'} ${p.log.length} game${p.log.length===1?'':'s'} · ${f1(pg(p,'min'))} min · ${f1(pg(p,'pts'))} pts · ${f1(pg(p,'eff'))} efficiency per game.`;
   document.getElementById('plzTabs').innerHTML=PLM.filter(([k])=>k!=='shots'||(SHZ&&SHZ.p[PLZ])).map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${k===PLK}">${l}</button>`).join('');
   document.querySelectorAll('#plzTabs button').forEach(b=>b.onclick=()=>{PLK=b.dataset.k;plOpen()});
   o.hidden=false;document.body.style.overflow='hidden';plChart(p);document.getElementById('plzX').focus({preventScroll:true});
@@ -1233,15 +1233,15 @@ function plChart(p){
     return (dn?`<path d="M${x0},${yb}V${y0-rr}Q${x0},${y0} ${x0+rr},${y0}H${x0+bw-rr}Q${x0+bw},${y0} ${x0+bw},${y0-rr}V${yb}Z" fill="${col}"/>`
       :`<path d="M${x0},${yb}V${y0+rr}Q${x0},${y0} ${x0+rr},${y0}H${x0+bw-rr}Q${x0+bw},${y0} ${x0+bw},${y0+rr}V${yb}Z" fill="${col}"/>`)+
       `<text x="${x0+bw/2}" y="${H-m.b+16}" text-anchor="middle" font-size="11" fill="var(--ink2)"><tspan x="${x0+bw/2}">${ddm(pdate(g.d))}</tspan><tspan x="${x0+bw/2}" dy="14" fill="var(--ink)" font-weight="600">${esc(TCODE[g.o])}</tspan><tspan x="${x0+bw/2}" dy="14">${g.h?'Home':'Away'}</tspan></text>`}).join('');
-  // three averages per game played: hers (dark, dashed), her team's players (club colour, long dashes), the league's players (grey, dotted)
+  // three averages per game played: hers (club colour like her bars, dashed), her team's players (grey, long dashes), the league's players (grey, dotted)
   const tav=d3.mean(D.filter(q=>q.t===p.t).flatMap(q=>q.log),g=>g[k]),lav=d3.mean(ALL,g=>g[k]),hl=v=>y(v).toFixed(1);
   s+=`<line x1="0" x2="${W-m.r}" y1="${y(0)}" y2="${y(0)}" stroke="var(--axis)"/>`+
     `<line x1="0" x2="${W-m.r}" y1="${hl(lav)}" y2="${hl(lav)}" stroke="var(--ink2)" stroke-width="1.5" stroke-dasharray="2 3"/>`+
-    `<line x1="0" x2="${W-m.r}" y1="${hl(tav)}" y2="${hl(tav)}" stroke="${col}" stroke-width="2.5" stroke-dasharray="8 4"/>`+
-    `<line x1="0" x2="${W-m.r}" y1="${hl(av)}" y2="${hl(av)}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4" opacity=".8"/>`;
+    `<line x1="0" x2="${W-m.r}" y1="${hl(tav)}" y2="${hl(tav)}" stroke="var(--ink2)" stroke-width="1.5" stroke-dasharray="8 4"/>`+
+    `<line x1="0" x2="${W-m.r}" y1="${hl(av)}" y2="${hl(av)}" stroke="${col}" stroke-width="2.5" stroke-dasharray="5 4"/>`;
   if(bw>=26)s+=G.map((g,i)=>`<text x="${x(i)+bw/2}" y="${g[k]<0?y(g[k])+13:y(g[k])-5}" text-anchor="middle" font-size="11" fill="var(--ink)" stroke="var(--bg)" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${fmt(g[k])}</text>`).join('');
   s+=G.map((g,i)=>`<rect class="plh" data-i="${i}" x="${x(i)-x.step()*x.paddingInner()/2}" y="${m.t}" width="${x.step()}" height="${H-m.t}" fill="transparent"/>`).join('')+'</svg>';
-  const key=`<div class="key evkey"><span><b class="lnk" style="border-top:1.5px dashed var(--ink)"></b>Her average</span><span><b class="lnk" style="border-top:2px dashed ${col}"></b>${LOGO(p.t)}Team’s players</span><span><b class="lnk" style="border-top:1.5px dotted var(--ink2)"></b>League’s players</span></div>`;
+  const key=`<div class="key evkey"><span><b class="lnk" style="border-top:2px dashed ${col}"></b>Her average</span><span><b class="lnk" style="border-top:1.5px dashed var(--ink2)"></b>${LOGO(p.t)}Team’s average</span><span><b class="lnk" style="border-top:1.5px dotted var(--ink2)"></b>League’s players</span></div>`;
   el.innerHTML=`${key}<div class="evw">${ax}<div class="evs">${s}</div></div>`;
   const sc=el.querySelector('.evs');sc.scrollLeft=sc.scrollWidth;
   el.querySelectorAll('.plh').forEach(rc=>{const g=G[+rc.dataset.i];
