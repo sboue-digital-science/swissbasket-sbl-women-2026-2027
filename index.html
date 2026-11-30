@@ -545,15 +545,29 @@ function headline(){
   document.getElementById('title').textContent=t;
 }
 // ---- standings race: the table after each game date, animated ----
+// FIBA tie-breakers for teams level on win percentage, applied in order:
+// 1 head-to-head record in the games between the tied teams (win %; a team that has not met the others yet counts as 50%),
+// 2 head-to-head points difference, 3 head-to-head points scored, 4 overall points difference, 5 overall points scored.
+// As soon as a criterion splits the group, each sub-group still level starts again from criterion 1 among its own teams.
+function rankTies(T,games){
+  if(T.length<2)return T.slice();
+  const ids=new Set(T.map(t=>t.i)),h={};T.forEach(t=>h[t.i]={w:0,g:0,pf:0,pa:0});
+  for(const g of games)if(ids.has(g.h)&&ids.has(g.a)){const H=h[g.h],A=h[g.a];H.g++;A.g++;H.pf+=g.hs;H.pa+=g.as;A.pf+=g.as;A.pa+=g.hs;if(g.hs>g.as)H.w++;else A.w++}
+  const crit=[t=>h[t.i].g?h[t.i].w/h[t.i].g:.5,t=>h[t.i].pf-h[t.i].pa,t=>h[t.i].pf,t=>t.pf-t.pa,t=>t.pf];
+  for(const c of crit){const grp=d3.groups(T,c);if(grp.length>1)return grp.sort((a,b)=>b[0]-a[0]).flatMap(([,sub])=>rankTies(sub,games))}
+  return T.slice().sort((a,b)=>a.n.localeCompare(b.n));   // still level on everything: alphabetical
+}
 let RF=[],RK=0,RT=null;
 const fdate=d3.timeFormat('%-d %b %Y'),pdate=s=>new Date(s+'T12:00:00');
 function initRace(){
   const dates=[...new Set(GAMES.map(g=>g.date))].sort();
   RF=dates.map(dt=>{const st=TEAMS.map((n,i)=>({i,n,w:0,l:0,pf:0,pa:0,gp:0,hw:0,hl:0,aw:0,al:0}));
     for(const g of GAMES){if(g.date>dt)continue;const h=st[g.h],a=st[g.a];h.gp++;a.gp++;h.pf+=g.hs;h.pa+=g.as;a.pf+=g.as;a.pa+=g.hs;if(g.hs>g.as){h.w++;a.l++;h.hw++;a.al++}else{a.w++;h.l++;a.aw++;h.hl++}}
-    // ranked by win percentage, then wins, then points difference (unofficial: no head-to-head)
+    // ranked by win percentage; teams level on it are separated by the FIBA tie-breakers (rankTies)
     st.forEach(t=>t.wp=t.gp?t.w/t.gp:0);
-    st.sort((a,b)=>b.wp-a.wp||b.w-a.w||(b.pf-b.pa)-(a.pf-a.pa)||a.n.localeCompare(b.n));st.forEach((t,k)=>t.rk=k);
+    const played=GAMES.filter(g=>g.date<=dt),ord=[];
+    d3.groups(st,t=>t.wp).sort((a,b)=>b[0]-a[0]).forEach(([,grp])=>ord.push(...rankTies(grp,played)));
+    st.length=0;st.push(...ord);st.forEach((t,k)=>t.rk=k);
     const today=GAMES.filter(g=>g.date===dt);
     return{dt,st,n:GAMES.filter(g=>g.date<=dt).length,days:[...new Set(today.map(g=>g.day))],today}});
   RK=RF.length-1;
@@ -605,7 +619,7 @@ function race(anim){
   const today=F.today.map(g=>`${TEAMS[g.h]} ${g.hs}–${g.as} ${TEAMS[g.a]}`);
   document.getElementById('rcD').innerHTML=`After ${fdate(pdate(F.dt))}<small>${esc(F.days.join(', '))} · ${F.n} of ${NGAMES||'all'} games played</small>`;
   document.getElementById('rcD').title=today.join('\n');
-  document.getElementById('rcS').textContent=`The table after each game date, ranked by win percentage (wins ÷ games played); ties broken by wins, then points difference. Next to each bar: games played (GP) – wins/losses (win %) – points per game (PPG) – opponents’ points per game (OPPG). Press Play to watch the season unfold, or drag the slider to any date.`+(sel>=0?` ${TEAMS[sel]}${S.vs>=0?' and '+TEAMS[S.vs]:''} highlighted in ${S.vs>=0?'their':'its'} club colour${S.vs>=0?'s':''}.`:' Click a team to select it.');
+  document.getElementById('rcS').textContent=`The table after each game date, ranked by win percentage (wins ÷ games played); teams level on it are separated by the FIBA tie-breakers: head-to-head record, then head-to-head points difference, head-to-head points scored, overall points difference and overall points scored. Next to each bar: games played (GP) – wins/losses (win %) – points per game (PPG) – opponents’ points per game (OPPG). Press Play to watch the season unfold, or drag the slider to any date.`+(sel>=0?` ${TEAMS[sel]}${S.vs>=0?' and '+TEAMS[S.vs]:''} highlighted in ${S.vs>=0?'their':'its'} club colour${S.vs>=0?'s':''}.`:' Click a team to select it.');
 }
 // ---- player stats table: one row per player, averages or season totals, sortable ----
 let ST={mode:'avg',k:'eff',dir:-1};
