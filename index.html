@@ -124,7 +124,7 @@ main.band{padding-top:20px}
 .tcw{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:28px;align-items:start}
 @media(max-width:860px){.tcw{grid-template-columns:minmax(0,1fr);gap:8px}}
 .rad svg{display:block;width:100%;max-width:440px;margin:0 auto;overflow:visible}
-.rad .rdK{margin:4px 0 0}
+.rad .rdK{margin:4px 0 0}.rdK .lg{width:18px;height:18px;margin-right:5px}
 @media (min-width:601px){.teams{max-height:none;overflow:visible}}   /* desktop: all 9 teams, no inner scroll */
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14px}
@@ -163,7 +163,7 @@ footer{color:var(--ink2);font-size:13px}.credit{margin:0 0 6px;font-size:14px;co
 #szP{font:inherit;font-size:14px;height:34px;border-radius:17px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;max-width:100%}
 .szg{display:inline-flex;align-items:center;gap:6px}.szg i{width:120px!important;height:10px!important;border-radius:5px!important;display:inline-block}
 .szc{display:flex;flex-wrap:wrap;gap:18px 28px;justify-content:center}.szc figure{margin:0;flex:1 1 300px;max-width:520px}.szc figcaption{font-weight:600;font-size:15px;margin:0 0 6px;display:flex;align-items:center;gap:6px}
-.szc figcaption i{width:10px;height:10px;border-radius:2px;display:inline-block}.szc svg{display:block;width:100%;height:auto}
+.szc figcaption .lg{width:20px;height:20px}.szc figcaption i{width:10px;height:10px;border-radius:2px;display:inline-block}.szc svg{display:block;width:100%;height:auto}
 .evtop{display:flex;justify-content:flex-end;margin:-4px 0 2px}
 .evzb{font:inherit;font-size:12px;height:28px;padding:0 10px;border:1px solid var(--line);border-radius:14px;background:transparent;color:var(--ink2);cursor:pointer}
 .evzb:hover{color:var(--ink);border-color:var(--ink2)}
@@ -766,7 +766,7 @@ function radar(id,n,hlFn){
   svg.querySelectorAll('.rdot').forEach(c=>{const j=+c.dataset.j,t=T.find(x=>x.i===sel);onHover(c,e=>showTip(e,`<b>${esc(t.n)}</b><br>${ax[j][0]}: <b>${fmt(ax[j][1](t),ax[j][2])}</b><br>League average ${fmt(av[j],ax[j][2])} · range ${fmt(mn[j],ax[j][2])}–${fmt(mx[j],ax[j][2])}`),id+'d'+j)});
   svg.querySelectorAll('.rpl').forEach(p=>{const t=T.find(x=>x.i===+p.dataset.i);p.style.cursor='pointer';p.onclick=()=>pickTeam(t.i);onHover(p,e=>showTip(e,`<b>${esc(t.n)}</b><br>Click to select`),id+'p'+t.i)});
   const sw=(c,d)=>`<span><i style="background:${c};${d?'height:0;border-top:2px dashed '+c+';background:none;border-radius:0':''}"></i>`;
-  document.getElementById('rdK'+n).innerHTML=(sel>=0?`${sw('var(--hi)')}${esc(TEAMS[sel])}</span>`+(S.vs>=0?`${sw('var(--vs)',VSDASH)}${esc(TEAMS[S.vs])}</span>`:''):`<span>Thin lines: each team in its club colour</span>`)+`${sw(sel>=0&&S.vs>=0?'var(--ink2)':'var(--ink)',1)}League average</span>`+(sel>=0||on.length?`${sw('var(--lo)')}Other teams</span>`:'');
+  document.getElementById('rdK'+n).innerHTML=(sel>=0?`${sw('var(--hi)')}${LOGO(sel)}${esc(TEAMS[sel])}</span>`+(S.vs>=0?`${sw('var(--vs)',VSDASH)}${LOGO(S.vs)}${esc(TEAMS[S.vs])}</span>`:''):`<span>Thin lines: each team in its club colour</span>`)+`${sw(sel>=0&&S.vs>=0?'var(--ink2)':'var(--ink)',1)}League average</span>`+(sel>=0||on.length?`${sw('var(--lo)')}Other teams</span>`:'');
   document.getElementById('rdS'+n).textContent=(sel>=0&&S.vs>=0?`${TEAMS[sel]} against ${TEAMS[S.vs]}; figures: ${TCODE[sel]} · ${TCODE[S.vs]}, the higher in bold. `:sel>=0?`${TEAMS[sel]} against the league; figures are ${TEAMS[sel]}’s. `:'All 9 teams; figures are league averages. Select a team to see its profile. ')+'Each axis runs from the league’s lowest team (centre) to its highest (edge).';
 }
 // ---- team comparison: "Compare with" control and head-to-head line ----
@@ -1167,7 +1167,7 @@ function zones(){
   psel.hidden=!(sel>=0&&S.sz==='t');psel.innerHTML=`<option value="-1">All players</option>`+roster.map(p=>`<option value="${p.ix}">${esc(p.n)} (${d3.sum(SHZ.p[p.ix],c=>c[1])} shots)</option>`).join('');psel.value=S.szp;
   document.querySelectorAll('#szV button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.sz));
   const one=(ti,colv)=>{const Z=S.sz==='o'?SHZ.o[ti]:S.szp>=0&&ti===sel?SHZ.p[S.szp]:SHZ.t[ti];const n=Z?d3.sum(Z,c=>c[1]):0,m=Z?d3.sum(Z,c=>c[0]):0;
-    return`<figure><figcaption>${colv?`<i style="background:${colv}"></i>`:''}${esc(S.szp>=0&&ti===sel&&S.sz==='t'?D[S.szp].n:TEAMS[ti])} · ${m}/${n} (${f1(n?m/n*100:0)}%)</figcaption>${Z?zcourt(Z,lg,S.sz,W):'<div class="empty">No shot data yet.</div>'}</figure>`};
+    return`<figure><figcaption>${colv?`<i style="background:${colv}"></i>`:''}${LOGO(ti)}${esc(S.szp>=0&&ti===sel&&S.sz==='t'?D[S.szp].n:TEAMS[ti])} · ${m}/${n} (${f1(n?m/n*100:0)}%)</figcaption>${Z?zcourt(Z,lg,S.sz,W):'<div class="empty">No shot data yet.</div>'}</figure>`};
   SZID=0;
   if(sel<0){const n=d3.sum(lg,c=>c[1]),m=d3.sum(lg,c=>c[0]);el.innerHTML=`<figure><figcaption>All teams · ${m}/${n} (${f1(m/n*100)}%)</figcaption>${zcourt(lg,lg,'l',W)}</figure>`}
   else el.innerHTML=one(sel,'var(--hi)')+(vsLine()?one(S.vs,'var(--vs)'):'');
