@@ -1241,7 +1241,7 @@ function plChart(p){
     `<line x1="0" x2="${W-m.r}" y1="${hl(av)}" y2="${hl(av)}" stroke="${col}" stroke-width="2.5" stroke-dasharray="5 4"/>`;
   if(bw>=26)s+=G.map((g,i)=>`<text x="${x(i)+bw/2}" y="${g[k]<0?y(g[k])+13:y(g[k])-5}" text-anchor="middle" font-size="11" fill="var(--ink)" stroke="var(--bg)" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${fmt(g[k])}</text>`).join('');
   s+=G.map((g,i)=>`<rect class="plh" data-i="${i}" x="${x(i)-x.step()*x.paddingInner()/2}" y="${m.t}" width="${x.step()}" height="${H-m.t}" fill="transparent"/>`).join('')+'</svg>';
-  const key=`<div class="key evkey"><span><b class="lnk" style="border-top:2px dashed ${col}"></b>Her average</span><span><b class="lnk" style="border-top:1.5px dashed var(--ink2)"></b>${LOGO(p.t)}Team’s average</span><span><b class="lnk" style="border-top:1.5px dotted var(--ink2)"></b>League’s players</span></div>`;
+  const key=`<div class="key evkey"><span><b class="lnk" style="border-top:2px dashed ${col}"></b>Her average</span><span><b class="lnk" style="border-top:1.5px dashed var(--ink2)"></b>${LOGO(p.t)}Team average</span><span><b class="lnk" style="border-top:1.5px dotted var(--ink2)"></b>League average</span></div>`;
   el.innerHTML=`${key}<div class="evw">${ax}<div class="evs">${s}</div></div>`;
   const sc=el.querySelector('.evs');sc.scrollLeft=sc.scrollWidth;
   el.querySelectorAll('.plh').forEach(rc=>{const g=G[+rc.dataset.i];
