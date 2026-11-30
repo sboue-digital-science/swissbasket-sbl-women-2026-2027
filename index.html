@@ -1200,9 +1200,10 @@ function plOpen(){
   const p=D[PLZ],o=document.getElementById('plz');if(!p)return;
   if(PLK==='shots'&&!(SHZ&&SHZ.p[PLZ]))PLK='pts';   // no shots yet: back to points
   document.getElementById('plzT').textContent=p.n;
-  // initials badge in her club colour (no photos), then age, height, position(s), citizenship(s)
+  // shirt number badge in her club colour (number from her latest FIBA LiveStats box score; initials if none), then age, height, position(s), citizenship(s)
   const av=document.getElementById('plzA'),bg=TSEL[TCODE[p.t]]||'#888';av.style.background=bg;av.style.color=lumOf(bg)>.4?'#111214':'#fff';
-  av.textContent=p.n.split(/\s+/).filter(Boolean).map(w=>w[0]).filter((c,i,a)=>i===0||i===a.length-1).join('').toUpperCase();
+  av.textContent=p.no!=null&&p.no!==''?'#'+p.no:p.n.split(/\s+/).filter(Boolean).map(w=>w[0]).filter((c,i,a)=>i===0||i===a.length-1).join('').toUpperCase();
+  av.title=p.no!=null&&p.no!==''?`Shirt number ${p.no}`:'';
   const PN={PG:'Point guard',SG:'Shooting guard',G:'Guard',SF:'Small forward',PF:'Power forward',F:'Forward',C:'Centre'};
   document.getElementById('plzI').innerHTML=[LOGO(p.t)+esc(TEAMS[p.t]),p.age?`${p.age} years`:'',p.h?`${p.h} cm`:'',p.pos?esc(p.pos.split('/').map(x=>PN[x]||x).join(' / ')):'',
     p.c&&p.c.length?`${flags(p)} ${esc(p.c.map(c=>CN[c]||c).join(', '))}`:''].filter(Boolean).map(x=>`<span>${x}</span>`).join('');
