@@ -1,0 +1,26 @@
+# Temporary: download the club logos shown by swiss.basketball (served from basketplan.ch), 64 px, into logos/ (removed after use)
+name: Fetch club logos
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  logos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - run: npm install --no-save --silent sharp
+      - name: Download and resize
+        run: |
+          mkdir -p logos
+          node -e '
+          const sharp=require("sharp");
+          const U={TTT:"91853__LOGO_FOR_TEAM__1295__LOGO_3T_1000x1000--1-.png",AKA:"75341__LOGO_FOR_TEAM__4113__BC-Alte-Kanti-Aarau2--2-.png",ELF:"58559__LOGO_FOR_TEAM__124__ELFIC.png",BAD:"10291__LOGO_FOR_TEAM__789__Logo-BadenBasket54-SW-01.png",ESP:"91605__LOGO_FOR_TEAM__396__Logo-ESPB-1.png",GC:"91902__LOGO_FOR_TEAM__7462__LOGO_GCZ_1000x1000.png",HEL:"60240__LOGO_FOR_TEAM__405__Helios-Color.png",NBF:"58560__LOGO_FOR_TEAM__784__NYON-F.png",GEN:"89973__LOGO_FOR_TEAM__445__Geneve-LPLO-Logo-transparent.png"};
+          (async()=>{for(const [k,f] of Object.entries(U)){const r=await fetch("https://www.basketplan.ch/uploadedImages/"+f,{headers:{"user-agent":"Mozilla/5.0"}});if(!r.ok)throw new Error(k+" "+r.status);
+            const b=Buffer.from(await r.arrayBuffer());await sharp(b).trim({threshold:5}).resize(64,64,{fit:"contain",background:{r:0,g:0,b:0,alpha:0}}).png({compressionLevel:9}).toFile("logos/"+k+".png");console.log(k,"ok")}})().catch(e=>{console.error(e);process.exit(1)})'
+          ls -la logos
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add logos && git commit -m "Club logos (64 px) from swiss.basketball / basketplan.ch" && git pull --rebase && git push
