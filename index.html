@@ -366,6 +366,7 @@ html.teamsel .bar:not([style*="var(--lo)"]){box-shadow:0 0 0 .25px var(--hiLine)
     <div class="card">
       <h2>Citizenships</h2>
       <p class="sub" id="ctS"></p>
+      <div class="key" id="ctK"></div>
       <div id="cit"></div>
     </div>
   </div>
@@ -1070,6 +1071,8 @@ function map(){
   document.getElementById('mpKey').innerHTML=on?`<span><i style="background:var(--hi)"></i>${S.team>=0?LOGO(S.team)+esc(TEAMS[S.team]):'Has matching players'}</span>${vsOn?`<span><i style="background:var(--vs)"></i>${LOGO(S.vs)}${esc(TEAMS[S.vs])}</span>`:''}<span><i style="background:var(--lo)"></i>${S.team>=0?'Other teams':'None'}</span>`:'';
 }
 function cits(){
+  // legend: the selected team (and the comparison team) by colour and name
+  document.getElementById('ctK').innerHTML=S.team>=0?`<span><i style="background:var(--hi)"></i>${LOGO(S.team)}${esc(TEAMS[S.team])}</span>`+(vsLine()?`<span><i style="background:var(--vs)"></i>${LOGO(S.vs)}${esc(TEAMS[S.vs])}</span>`:''):'';
   const ps=P.filter(inScope),cnt=arr=>new Map(d3.rollups(arr.flatMap(p=>p.c),v=>v.length,k=>k));
   // comparison mode: both teams' players, one bar each (selected team, then the comparison team in its colour)
   if(vsLine()){
