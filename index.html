@@ -140,6 +140,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 #stT td:first-child .lg{margin-right:6px}#stT .nwr{white-space:nowrap}
 @media(max-width:600px){#stT td:first-child .lg{width:16px;height:16px;margin-right:4px}#stT .mk{margin-right:5px}}
 #stT .mk{display:inline-block;width:4px;height:1.15em;border-radius:2px;vertical-align:middle;margin-right:8px}#stT tr.hir .mk{background:var(--hi)}#stT tr.vsr .mk{background:var(--vs)}
+.rgls{display:flex;justify-content:center;gap:4px;margin-top:3px}.rgl{color:inherit;opacity:.75;display:inline-flex}.rgl:hover{opacity:1}
 .rlgc{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.rlgc .lg{width:16px;height:16px;background:#fff}
 .bw{display:flex;align-items:center;gap:6px}.bw .bt{flex:1;min-width:0;position:relative}
 .lgbg{fill:light-dark(transparent,#fff)}
@@ -677,6 +678,9 @@ function results(){
   const narrow=document.getElementById('resCard').clientWidth<600,sel=S.team,ix=d3.range(TEAMS.length).sort((a,b)=>TCODE[a].localeCompare(TCODE[b]));   // rows and columns by 3-letter code
   const g=new Map(FIX.map(f=>[f.h+'-'+f.a,f])),ddm=d3.timeFormat('%d-%b-%y');
   const nm=i=>TCODE[i],dim=(h,a)=>sel>=0&&h!==sel&&a!==sel?' dim':'';
+  // desktop only: LiveStats and video icons under each score (in the cell's text colour), opening in a new tab
+  const ico=(href,title,body)=>`<a class="rgl" href="${href}" target="_blank" rel="noopener" title="${title}" aria-label="${title}"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><rect x=".6" y=".6" width="14.8" height="14.8" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.2"/>${body}</svg></a>`;
+  const lk=f=>narrow||!(f.ls||f.yt)?'':`<span class="rgls">${f.ls?ico(`https://fibalivestats.dcd.shared.geniussports.com/u/SUI/${f.ls}/`,'Box score (FIBA LiveStats)','<path d="M4 12V8M8 12V4M12 12V6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'):''}${f.yt?ico(`https://www.youtube-nocookie.com/embed/${f.yt}?rel=0`,'Game video (YouTube)','<path d="M6.3 4.8v6.4l5-3.2z" fill="currentColor"/>'):''}</span>`;
   T.innerHTML=`<thead><tr><th class="hc">Home ↓<br>Away →</th>${ix.map(a=>`<th scope="col" class="${a===sel?'on':''}" title="${esc(TEAMS[a])}"><span class="rlgc">${LOGO(a)}${esc(TCODE[a])}</span></th>`).join('')}</tr></thead><tbody>`+
     ix.map(h=>`<tr><th scope="row" class="${h===sel?'on':''}" title="${esc(TEAMS[h])}"><span class="rlgc">${LOGO(h)}${esc(nm(h))}</span></th>${ix.map(a=>{if(a===h)return`<td class="x${dim(h,a)}"></td>`;
       const f=g.get(h+'-'+a);if(!f)return`<td class="up${dim(h,a)}">–</td>`;
@@ -685,15 +689,15 @@ function results(){
       const mine=sel>=0&&(h===sel||a===sel),won=mine&&((h===sel)===(f.hs>f.as));
       // no team selected: each result in the winner's club colour
       const wi=f.hs>f.as?h:a,wc=TSEL[TCODE[wi]];
-      if(sel<0&&wc)return`<td class="wc" style="background:${wc};color:${INK[wi]}" data-k="${h}-${a}">${f.hs}–${f.as}</td>`;
-      return`<td class="${mine?(won?'tw':'tl'):f.hs>f.as?'hw':'aw'}${dim(h,a)}" data-k="${h}-${a}">${f.hs}–${f.as}</td>`}).join('')}</tr>`).join('')+'</tbody>';
+      if(sel<0&&wc)return`<td class="wc" style="background:${wc};color:${INK[wi]}" data-k="${h}-${a}">${f.hs}–${f.as}${lk(f)}</td>`;
+      return`<td class="${mine?(won?'tw':'tl'):f.hs>f.as?'hw':'aw'}${dim(h,a)}" data-k="${h}-${a}">${f.hs}–${f.as}${lk(f)}</td>`}).join('')}</tr>`).join('')+'</tbody>';
   // popups only on the cells that matter for the selection (all cells when no team is selected);
   // none on phones / touch screens, where they got in the way of scrolling the grid
   if(!(narrow||matchMedia('(hover: none)').matches))T.querySelectorAll('td[data-k]:not(.dim)').forEach(td=>{const f=g.get(td.dataset.k);onHover(td,e=>showTip(e,f.hs==null?
     `<b>${esc(TEAMS[f.h])}</b> v <b>${esc(TEAMS[f.a])}</b><br>${f.date?'Scheduled '+fdate(pdate(f.date)):'Date to be set'} · ${esc(f.day)}`:
     `<b>${esc(TEAMS[f.h])} ${f.hs}–${f.as} ${esc(TEAMS[f.a])}</b><br>${fdate(pdate(f.date))} · ${esc(f.day)}<br>${esc(TEAMS[f.hs>f.as?f.h:f.a])} won ${f.hs>f.as?'at home':'away'}`),'rs'+td.dataset.k)});
-  T.querySelectorAll('tbody th').forEach((th,h)=>{th.style.cursor='pointer';th.onclick=()=>pickTeam(h)});
-  T.querySelectorAll('thead th[title]').forEach((th,a)=>{th.style.cursor='pointer';th.onclick=()=>pickTeam(a)});
+  T.querySelectorAll('tbody th').forEach((th,h)=>{th.style.cursor='pointer';th.onclick=()=>pickTeam(ix[h])});
+  T.querySelectorAll('thead th[title]').forEach((th,a)=>{th.style.cursor='pointer';th.onclick=()=>pickTeam(ix[a])});
   // text on the team colour: white or near-black, whichever reads better
   if(sel>=0){const pr=document.createElement('i');pr.style.color='var(--hi)';T.appendChild(pr);const m=getComputedStyle(pr).color.match(/\d+/g).map(Number);pr.remove();
     const L=m.slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4}),lum=.2126*L[0]+.7152*L[1]+.0722*L[2];T.style.setProperty('--hiText',lum>.25?'#111214':'#fff')}
