@@ -34,6 +34,8 @@ jobs:
             # still missing: not on the federation's list for the league; the profile ID has to be added by hand (EXTRA_IDS in players-sbl.mjs)
             if [ -s missing_profiles.txt ]; then while IFS= read -r l; do echo "::warning::No Swiss Basketball profile found for $l. Send the profile link so it can be added by hand."; done < missing_profiles.txt; fi
           fi
+      - name: Season parts for the dashboard filter (only once play-off games have been played)
+        run: SBL_PART=pre node refresh-sbl.mjs && SBL_PART=po node refresh-sbl.mjs
       - name: Refresh the link-preview picture (preview.png)
         continue-on-error: true
         run: |
@@ -44,5 +46,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add games data.json dash.json preview.png *.csv
+          git add games data.json dash*.json preview.png *.csv
           if git diff --cached --quiet; then echo "No new games."; else git commit -m "Add new SBL Women box scores" && git pull --rebase && git push; fi   # pull first: a push made during the run must not make it fail

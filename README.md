@@ -30,7 +30,7 @@ The CSV files open directly in Excel or Google Sheets.
 Each run reads the schedule, downloads only the games that have a final score and are not yet in `games/`,
 then rebuilds the tables (and `dash.json`) from all saved games, using the latest `players_info.csv` for ages, heights and citizenships. A download that fails is retried at the next run.
 
-New phases (play-offs etc.) are picked up automatically as long as they appear on the same schedule page.
+New phases (play-offs etc.) are picked up automatically: the script reads every phase listed in the schedule page's competition menu. Once the first play-off game has been played it also builds `dash-pre.json` and `dash-po.json`, and the dashboard shows the season-part filter and the play-off bracket.
 
 To force a game to be downloaded again (e.g. after a stat correction), run the workflow by hand and enter its
 game number (e.g. `26-00909`) in the *refetch* box.
