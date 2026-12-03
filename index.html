@@ -103,7 +103,7 @@ main.band{padding-top:20px}
 .fgm .row{grid-template-columns:minmax(0,1fr) 116px}
 .tpct .trow{grid-template-columns:28px minmax(0,1fr) 140px}.tpct .val{display:flex;justify-content:flex-end;gap:4px}.tpct .fa{width:80px}
 .ph{font-size:14px;font-weight:600;margin:12px 0 0}
-.def{margin:0;font-size:13px;line-height:1.4;color:var(--ink2)}#t2pad,#t3pad{padding-bottom:12px}
+.def{margin:0;font-size:13px;line-height:1.4;color:var(--ink2);font-style:italic}.card .sub,.evz .sub{font-style:italic}#t1pad,#t2pad,#t3pad{padding-bottom:12px}
 .mapbtn{position:absolute;top:10px;right:10px;z-index:2;font:inherit;font-size:14px;font-weight:600;height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .mapbtn:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
 .tgap{color:var(--ink2);padding:0 6px 0 22px;line-height:1.2;letter-spacing:2px}
@@ -118,7 +118,7 @@ main.band{padding-top:20px}
 .trow .tb{display:grid;gap:2px;position:relative}
 .avgl{position:absolute;bottom:-5px;height:18px;width:0;border-left:2px dashed var(--ink);pointer-events:none;margin-left:-1px}
 .lowb{margin-left:auto;font-size:12px;font-weight:600;color:var(--ink);background:var(--grid);border-radius:10px;padding:2px 9px}
-.avgk{font-size:13px;color:var(--ink2);margin:0 0 6px;display:flex;align-items:center;gap:6px}.avgk i{display:inline-block;width:0;height:14px;border-left:2px dashed var(--ink)}.trow .tb span{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.avgk{font-size:13px;color:var(--ink2);margin:0 0 6px;display:flex;align-items:center;gap:6px}.avgr{cursor:default;padding-top:0;padding-bottom:0}.avgr:hover{background:none}.avgr .bt{height:30px}.avlab{position:absolute;bottom:6px;font-size:12.5px;color:var(--ink2);white-space:nowrap;transform:translateX(-50%)}.avlab.l{transform:translateX(-8px)}.avlab.r{transform:translateX(calc(-100% + 8px))}.avlab::after{content:'';position:absolute;top:100%;height:7px;border-left:2px dashed var(--ink);left:50%;margin-left:-1px}.avlab.l::after{left:8px}.avlab.r::after{left:auto;right:7px}.avgk i{display:inline-block;width:0;height:14px;border-left:2px dashed var(--ink)}.trow .tb span{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .trow .bar{background:var(--hi)}
 .trow.on2{background:color-mix(in srgb,var(--vs) 8%,transparent)}.trow.on2 .tb>span{font-weight:600}.trow.on{background:var(--plane)}.trow.on span{font-weight:600}
 .trow .val{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
@@ -306,7 +306,7 @@ html.teamsel .bar:not([style*="var(--lo)"]){box-shadow:0 0 0 .25px var(--hiLine)
         <div class="rad"><p class="sub rdS" id="rdS2"></p><div class="key rdK" id="rdK2"></div><svg id="rad2" role="img" aria-label="Radar of team offensive efficiency stats"></svg></div>
         <div>
           <div class="seg" id="tv2" role="group" aria-label="View"><button type="button" data-v="cmp" aria-pressed="true">Comparison to other teams</button><button type="button" data-v="time" aria-pressed="false">Evolution over time</button></div>
-          <p class="sub"><span class="nT2">Efficiency per game, all teams</span><span class="clk">. Click a team to select it.</span></p>
+          <p class="sub vwx" id="vx2"></p>
           <div class="tabs" id="teTabs"></div>
           <div id="t2pad"><p class="def">Team efficiency = the sum of all its players’ FIBA efficiency (points + rebounds + assists + steals + blocks − missed shots − turnovers), divided by the team’s games played.</p></div>
           <div class="teams" id="teams2"></div>
@@ -320,9 +320,9 @@ html.teamsel .bar:not([style*="var(--lo)"]){box-shadow:0 0 0 .25px var(--hiLine)
         <div class="rad"><p class="sub rdS" id="rdS1"></p><div class="key rdK" id="rdK1"></div><svg id="rad1" role="img" aria-label="Radar of team scoring stats"></svg></div>
         <div>
           <div class="seg" id="tv1" role="group" aria-label="View"><button type="button" data-v="cmp" aria-pressed="true">Comparison to other teams</button><button type="button" data-v="time" aria-pressed="false">Evolution over time</button></div>
-          <p class="sub"><span class="nT">Points per game, all teams</span><span class="clk">. Click a team to select it.</span></p>
+          <p class="sub vwx" id="vx1"></p>
           <div class="tabs" id="tsTabs"></div>
-          <div id="t1pad" aria-hidden="true"></div>
+          <div id="t1pad"><p class="def"></p></div>
           <div class="teams" id="teams"></div>
           <div class="tev" id="tev1" hidden></div>
         </div>
@@ -334,7 +334,7 @@ html.teamsel .bar:not([style*="var(--lo)"]){box-shadow:0 0 0 .25px var(--hiLine)
         <div class="rad"><p class="sub rdS" id="rdS3"></p><div class="key rdK" id="rdK3"></div><svg id="rad3" role="img" aria-label="Radar of team defensive efficiency stats"></svg></div>
         <div>
           <div class="seg" id="tv3" role="group" aria-label="View"><button type="button" data-v="cmp" aria-pressed="true">Comparison to other teams</button><button type="button" data-v="time" aria-pressed="false">Evolution over time</button></div>
-          <p class="sub"><span class="nT3">Points allowed per game, all teams</span><span class="clk">. Click a team to select it.</span></p>
+          <p class="sub vwx" id="vx3"></p>
           <div class="tabs" id="tdTabs"></div>
           <div id="t3pad"><p class="def"></p></div>
           <div class="teams" id="teams3"></div>
@@ -382,6 +382,7 @@ html.teamsel .bar:not([style*="var(--lo)"]){box-shadow:0 0 0 .25px var(--hiLine)
       <h2 id="ldT">Individual statistics</h2>
       <p class="sub" id="ldS"></p>
       <div class="tabs" id="ldTabs"></div>
+      <p class="def" id="ldD" style="margin-bottom:10px"></p>
       <div id="leaders"></div>
     </div>
   </div>
@@ -936,7 +937,8 @@ function leaders(){
   const ps=P.filter(p=>(inScope(p)||(vsOn&&p.t===S.vs))&&ok(p)).sort((a,b)=>v(b)-v(a)).slice(0,S.team<0?10:Infinity);
   document.getElementById('ldT').textContent='Individual statistics: '+(fg?'Field goal %':k==='eff'?'Player efficiency per game':lab+' per game');
   const dd=desc(2),Dd=dd.charAt(0).toUpperCase()+dd.slice(1);   // "Top 10 players …" for the league, "Players …" once a team is selected
-  document.getElementById('ldS').textContent=(S.team<0?`Top 10 ${dd}`:vsOn?`${Dd}, with ${TEAMS[S.vs]}’s (in its colour)`:Dd)+(fg?', at least 2 field goal attempts per game on average.':k==='pm'?'. Plus-minus: the team’s points difference while the player is on court (from the official box scores), per game played.':'.')+' Click a name to see her evolution over time, game by game.';
+  document.getElementById('ldS').textContent=(S.team<0?`Top 10 ${dd}`:vsOn?`${Dd}, with ${TEAMS[S.vs]}’s (in its colour)`:Dd)+'. Click a name to see her evolution over time, game by game.';
+  const ldD=document.getElementById('ldD');ldD.textContent=fg?'Only players with at least 2 field goal attempts per game on average.':k==='pm'?'Plus-minus: the team’s points difference while the player is on court (from the official box scores), per game played.':'';ldD.hidden=!ldD.textContent;
   const mx=fg?1:d3.max(ps,v)||1;   // FG%: bars on a 0–100% scale
   document.getElementById('leaders').classList.toggle('fgm',fg);
   document.getElementById('leaders').innerHTML=ps.length?ps.map(p=>`<div class="row"><div class="who"><button type="button" class="pbtn" data-pi="${p.ix}" title="Game by game">${pname(p)}${PICO}</button>${flags(p)} <small>— ${p.gp} game${p.gp===1?'':'s'} — ${esc(TEAMS[p.t])}</small></div><div class="val">${fg?`<span class="fp">${fmt(v(p))}</span><small class="fa">(${p.fgm}/${p.fga})</small>`:fmt(v(p))}</div><div class="bw">${LOGO(p.t)}<div class="bt"><div class="bar ${S.team<0?'all':''}" style="width:${Math.max(1,v(p)/mx*100)}%${vsOn&&p.t===S.vs?';background:var(--vs)':''}"></div></div></div></div>`).join('')+(ps.some(p=>p.gone)?'<p class="note">† No longer on the team’s current FIBA roster; games played this season still count.</p>':''):'<div class="empty">No players match these filters.</div>';
@@ -1098,13 +1100,13 @@ const DEF=(dreb,ooreb,ofg,otpm,oft,oto,opaint,osecond,ofromTo,n)=>({drbp:100*dre
 const PCTN=new Set(['efg','ftr','tovp','orbp','drbp','ftov','oefg','oftr']);   // shown as %, but not made/attempted
 // team scoring metrics: total points, then shooting percentages with made/attempted
 const TSM=[['pts','Points per game'],['fast','Fast-break points'],['paint','Points in the paint'],['second','Second-chance points'],['fromTo','Points from turnovers'],['ast','Assists'],['fg','FG%'],['p2','2-pt %'],['p3','3-pt %'],['ft','FT %'],['efg','eFG%'],['ftr','FT rate']];
-const TSS={pts:'Points per game',fast:'Fast-break points per game (official LiveStats total)',paint:'Points in the paint per game (official LiveStats total)',second:'Second-chance points per game: scored after an offensive rebound (official LiveStats total)',fromTo:'Points from turnovers per game: scored after the opponent turned the ball over (official LiveStats total)',ast:'Assists per game',fg:'Field goal % (made/attempted)',p2:'2-point % (made/attempted)',p3:'3-point % (made/attempted)',ft:'Free throw % (made/attempted)',efg:'Effective field goal % (a made 3 counts as 1.5 makes): (FGM + 0.5 × 3PM) ÷ FGA',ftr:'Free-throw rate: free throws made per 100 field-goal attempts'};
+const TSS={pts:'Points scored, divided by the team’s games played.',fast:'Fast-break points per game (official LiveStats total)',paint:'Points in the paint per game (official LiveStats total)',second:'Second-chance points per game: scored after an offensive rebound (official LiveStats total)',fromTo:'Points from turnovers per game: scored after the opponent turned the ball over (official LiveStats total)',ast:'Assists, divided by the team’s games played.',fg:'Field goal % (made/attempted)',p2:'2-point % (made/attempted)',p3:'3-point % (made/attempted)',ft:'Free throw % (made/attempted)',efg:'Effective field goal % (a made 3 counts as 1.5 makes): (FGM + 0.5 × 3PM) ÷ FGA',ftr:'Free-throw rate: free throws made per 100 field-goal attempts'};
 // team efficiency card: efficiency, then rebounds, blocks, steals (official team totals per game)
 const TEM=[['epg','Efficiency'],['ortg','Off. rating'],['net','Net rating'],['pace','Pace'],['lead','Time leading'],['oreb','Off. rebounds'],['orbp','Off. reb %'],['reb','Rebounds'],['to','Turnovers'],['tovp','Turnover %'],['bminp','Bench minutes %'],['bench','Bench points'],['rot','Rotation (10+ min)']];
 // team defensive efficiency card
 const TDM=[['opp','Points allowed'],['drtg','Def. rating'],['dreb','Def. rebounds'],['drbp','Def. reb %'],['blk','Blocks'],['stl','Steals'],['ftov','Forced turnover %'],['oefg','Opp. eFG%'],['oftr','Opp. FT rate'],['opaint','Opp. paint points'],['osecond','Opp. second-chance pts'],['ofromTo','Opp. points off turnovers']];
 // card number → state key, metric list, list element, title span; lower is better for these
-const CARDS={1:['ts',null,'teams','.nT'],2:['te',null,'teams2','.nT2'],3:['td',null,'teams3','.nT3']};
+const CARDS={1:['ts',null,'teams','#vx1'],2:['te',null,'teams2','#vx2'],3:['td',null,'teams3','#vx3']};
 const LOWK=new Set(['to','tovp','opp','drtg','oefg','oftr','opaint','osecond','ofromTo']);
 const TES={epg:'Efficiency per game',opp:'Points allowed per game (opponents’ points; fewest ranked first)',oreb:'Offensive rebounds per game',dreb:'Defensive rebounds per game',reb:'Total rebounds per game',blk:'Blocks per game',stl:'Steals per game',to:'Turnovers per game (fewest ranked first)',bminp:'Share of minutes played by non-starters',bench:'Bench points per game',rot:'Players averaging 10+ minutes per game',pace:'Pace: possessions per game',lead:'Minutes in the lead per game (official LiveStats total)',drtg:'Defensive rating: points allowed per 100 possessions (fewest ranked first)',tovp:'Turnover %: turnovers per 100 possessions (fewest ranked first)',orbp:'Offensive rebound %: share of available offensive rebounds won',ortg:'Offensive rating: points scored per 100 possessions',
   net:'Net rating: offensive rating minus defensive rating (points per 100 possessions outscored by)',drbp:'Defensive rebound %: share of the opponent’s misses rebounded',
@@ -1334,12 +1336,12 @@ addEventListener('resize',()=>{if(EVZ)evzOpen()});
 // keep the Team efficiency list level with the Team scoring list (which has tabs above it) when side by side
 function alignTeams(){
   const pad=document.getElementById('t2pad'),pad1=document.getElementById('t1pad'),a=document.getElementById('teams'),b=document.getElementById('teams2');
-  pad.style.minHeight='0px';pad1.style.height='0px';
+  pad.style.minHeight='0px';pad1.style.minHeight='0px';
   if(S.v1==='time'||S.v2==='time'||S.v3==='time')return;
   const ca=a.closest('.card').getBoundingClientRect(),cb=b.closest('.card').getBoundingClientRect();
   if(Math.abs(ca.top-cb.top)>2)return;   // cards stacked (phones): nothing to align
   const dy=a.getBoundingClientRect().top-b.getBoundingClientRect().top;
-  if(dy>0)pad.style.minHeight=(pad.offsetHeight+dy)+'px';else if(dy<0)pad1.style.height=(-dy)+'px';
+  if(dy>0)pad.style.minHeight=(pad.offsetHeight+dy)+'px';else if(dy<0)pad1.style.minHeight=(pad1.offsetHeight-dy)+'px';
 }
 addEventListener('resize',()=>{if(TM.length)alignTeams()});
 function teams(){
@@ -1354,11 +1356,11 @@ function teams(){
   const what=S.team>=0?TEAMS[S.team]+(who?' '+who:''):[S.stg?stn(S.stg):'',S.lc?(S.stg?'':'teams ')+'in '+(CN[S.lc]||S.lc):'',who?(S.stg||S.lc?'':'teams ')+who:''].filter(Boolean).join(' ');
   const scopeT=tf?`all ${nt} teams; highlighted: ${nk===1&&S.team>=0?what:`${nk} team${nk===1?'':'s'} ${what.replace(/^teams /,'')}`}`:`all ${nt} teams`;
   const pf=S.pos!=='A'||S.cit||S.age?'. Team totals include all players':'';
-  document.querySelector('.nT').textContent=`${TSS[S.ts]}, ${scopeT}${pf}`;
-  document.querySelector('.nT2').textContent=`${TES[S.te]}, ${scopeT}${pf}`;
-  document.querySelector('.nT3').textContent=`${TES[S.td]}, ${scopeT}${pf}`;
-  document.querySelector('#t2pad .def').textContent=TED[S.te]||'';
-  document.querySelector('#t3pad .def').textContent=TED[S.td]||'';
+  // under the view menu: what the view shows (no statistic named); under the statistic tabs: what the statistic is
+  const vxCmp=`Per game, ${scopeT}${pf}. Teams ranked best first; the dashed line marks the league average. Click a team to select it.`;
+  document.querySelector('#t1pad .def').textContent=TSS[S.ts]||'';
+  document.querySelector('#t2pad .def').textContent=TED[S.te]||TES[S.te]||'';
+  document.querySelector('#t3pad .def').textContent=TED[S.td]||TES[S.td]||'';
   const AV={};
   for(const [id,k] of [['teams',S.ts],['teams2',S.te],['teams3',S.td]]){
     const pct=id==='teams'&&pc,vv=d=>pct?(d[k][1]?d[k][0]/d[k][1]:0):d[k];
@@ -1372,7 +1374,8 @@ function teams(){
     const el=document.getElementById(id);el.classList.toggle('tpct',pct);
     const gap='<div class="tgap" aria-hidden="true">…</div>';
     let last=-1;
-    el.innerHTML=`<div class="avgk"><i></i>League average: ${avTxt}${low?'<b class="lowb">↓ Lower is better</b>':''}</div>`+t.map((d,i)=>{const g='';last=i;return g+`<div class="trow ${d.i===S.team?'on':d.i===S.vs?'on2':''}" tabindex="0" role="button" data-i="${d.i}"><span class="rk">${i+1}</span><div class="tb"><span>${esc(d.n)} <small style="color:var(--ink2)">— ${d.gp} games</small></span><div class="bw">${LOGO(d.i)}<div class="bt"><div class="bar" style="margin-left:${bl(vv(d))}%;width:${bw(vv(d))}%${d.i===S.vs?';background:var(--vs)':tf&&!keep(d.i)?';background:var(--lo)':''}"></div><i class="avgl" style="left:${(av-mn)/rg*100}%"></i></div></div></div><span class="val">${pct?`<span class="fp">${f1(vv(d)*100)}%</span><small class="fa">(${d[k][0]}/${d[k][1]})</small>`:fmtT(k,d[k])}</span></div>`}).join('');
+    const ax=(av-mn)/rg*100,al=ax<18?'l':ax>82?'r':'c';
+    el.innerHTML=(low?'<div class="avgk"><b class="lowb">↓ Lower is better</b></div>':'')+`<div class="trow avgr" aria-hidden="true"><span></span><div class="tb"><div class="bw"><span style="visibility:hidden;display:flex">${LOGO(t[0].i)}</span><div class="bt"><span class="avlab ${al}" style="left:${ax}%">League average: ${avTxt}</span></div></div></div><span></span></div>`+t.map((d,i)=>{const g='';last=i;return g+`<div class="trow ${d.i===S.team?'on':d.i===S.vs?'on2':''}" tabindex="0" role="button" data-i="${d.i}"><span class="rk">${i+1}</span><div class="tb"><span>${esc(d.n)} <small style="color:var(--ink2)">— ${d.gp} games</small></span><div class="bw">${LOGO(d.i)}<div class="bt"><div class="bar" style="margin-left:${bl(vv(d))}%;width:${bw(vv(d))}%${d.i===S.vs?';background:var(--vs)':tf&&!keep(d.i)?';background:var(--lo)':''}"></div><i class="avgl" style="left:${(av-mn)/rg*100}%"></i></div></div></div><span class="val">${pct?`<span class="fp">${f1(vv(d)*100)}%</span><small class="fa">(${d[k][0]}/${d[k][1]})</small>`:fmtT(k,d[k])}</span></div>`}).join('');
     el.querySelectorAll('.trow').forEach(r=>{const go=()=>pickTeam(+r.dataset.i);r.onclick=go;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
     const on=el.querySelector('.on');if(on)el.scrollTop=on.offsetTop-el.offsetTop-el.clientHeight/2;
   }
@@ -1382,9 +1385,8 @@ function teams(){
     const time=S['v'+c]==='time',k=S[CARDS[c][0]],card=document.getElementById('tev'+c).closest('.card');
     document.querySelectorAll(`#tv${c} button`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S['v'+c]));
     document.getElementById(CARDS[c][2]).hidden=time;document.getElementById('tev'+c).hidden=!time;
-    card.querySelector('.clk').hidden=time;
+    document.querySelector(CARDS[c][3]).textContent=!time?vxCmp:S.team>=0?`Game by game, oldest first: ${TEAMS[S.team]}${vsLine()?' (top) and '+TEAMS[S.vs]+' (bottom), on the same scale':''}. Dashed line: the team’s season average; dotted line: the league average. The icons under each game open its box score and video.`:'Game by game, for the selected team.';
     if(time){
-      document.querySelector(CARDS[c][3]).textContent=(c===1?TSS:TES)[k]+(S.team>=0?`, game by game: ${TEAMS[S.team]}${vsLine()?' (top) and '+TEAMS[S.vs]+' (bottom), same scale':''}, oldest first`:'');
       if(c>1&&TEDG[k])document.querySelector(`#t${c}pad .def`).textContent=TEDG[k];
       evo('tev'+c,k,c===1&&['fg','p2','p3','ft'].includes(k),AV[CARDS[c][2]]);
     }
