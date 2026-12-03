@@ -822,13 +822,14 @@ const TSEL={BAD:'#1D1D1B',TTT:'#FFE601',AKA:'#0683C2',ELF:'#1C3473',ESP:'#12C329
 const TCOL=code=>code==='BAD'?'light-dark(#1D1D1B,#fff)':TSEL[code];
 let VSDASH=false;
 const rgbOf=c=>{const pr=document.createElement('i');pr.style.color=c;document.body.appendChild(pr);const m=getComputedStyle(pr).color.match(/[\d.]+/g).map(Number);pr.remove();return m.slice(0,3)};
-// comparison between two blue or black teams (Aarau, Elfic, GC, Baden): in light mode Baden takes its secondary red and the blue
-// comparison team turns black; in dark mode the blue comparison team turns white (against Baden, itself white in dark mode, it keeps its blue)
+// the first team always keeps its own colour; only the comparison team adapts when both are blue or black (Aarau, Elfic, GC, Baden):
+// Baden as comparison team takes its secondary red in light mode (white in dark mode); a blue comparison team keeps its blue against Baden,
+// and against another blue team turns black in light mode and white in dark mode
 const BLUES=new Set(['AKA','ELF','GC']),BLUEBLACK=new Set([...BLUES,'BAD']);
 function teamColour(){
   const r=document.documentElement.style,mc=S.team>=0?TCODE[S.team]:'',vc=S.team>=0&&S.vs>=0?TCODE[S.vs]:'',clash=!!vc&&BLUEBLACK.has(mc)&&BLUEBLACK.has(vc);
-  const c=S.team>=0&&(clash&&mc==='BAD'?'light-dark(#E00000,#fff)':TCOL(mc));if(c)r.setProperty('--hi',c);else r.removeProperty('--hi');
-  const v=S.vs>=0&&(!clash?TCOL(TCODE[S.vs]):vc==='BAD'?'light-dark(#E00000,#fff)':mc==='BAD'?`light-dark(#111214,${TSEL[vc]})`:'light-dark(#111214,#fff)');
+  const c=S.team>=0&&TCOL(mc);if(c)r.setProperty('--hi',c);else r.removeProperty('--hi');
+  const v=S.vs>=0&&(!clash?TCOL(vc):vc==='BAD'?'light-dark(#E00000,#fff)':mc==='BAD'?TSEL[vc]:'light-dark(#111214,#fff)');
   if(v){r.setProperty('--vs',v);const a=rgbOf(c),b=rgbOf(v);VSDASH=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])<110}else{r.removeProperty('--vs');VSDASH=false}
   document.documentElement.classList.toggle('teamsel',!!c)}
 // club logos (logos/<code>.png, 64 px, from swiss.basketball): small, on a white tile in dark mode so dark logos stay visible
