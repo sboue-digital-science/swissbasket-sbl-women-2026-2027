@@ -36,6 +36,7 @@ function parseSchedule(html) {
     const sc = r.match(/>\s*(\d+)\s*<\/td>\s*<td[^>]*>\s*:\s*<\/td>\s*<td[^>]*>\s*(\d+)\s*</);
     const dt = txt(r).match(/(\d\d)\.(\d\d)\.(\d\d)(?:\s+(\d\d:\d\d))?/);
     const ls = r.match(/geniussports\.com\/u\/[A-Z]+\/(\d+)/);
+    const yt = r.match(/youtube\.com\/watch\?v=([A-Za-z0-9_-]{11})/);   // the game's video (code only)
     games.push({
       no: no[2], bpId: +no[1],
       date: dt ? `20${dt[3]}-${dt[2]}-${dt[1]}${dt[4] ? ' ' + dt[4] : ''}` : '',
@@ -43,7 +44,7 @@ function parseSchedule(html) {
       home: teams[0]?.name || '', away: teams[1]?.name || '',
       hs: sc ? +sc[1] : null, as: sc ? +sc[2] : null,
       status: sc ? 'played' : txt(r).includes('pas jou') ? 'not played' : 'other',
-      ls: ls ? +ls[1] : null,
+      ls: ls ? +ls[1] : null, yt: yt ? yt[1] : null,
     });
   }
   return games;
@@ -273,7 +274,7 @@ function readCsv(f) {
     plog: (() => { const pi = new Map(players.map((p, i) => [p.team + '|' + p.player, i]));
       return logs.filter(r => r.min > 0 && pi.has(r.team + '|' + r.player)).map(r => [pi.get(r.team + '|' + r.player), r.date, ti.get(norm(r.opponent)), r.home === 'H' ? 1 : 0,
         r.min, r.pts, r.reb, r.ast, r.eff, r.pm, r.result[0] === 'W' ? 1 : 0]); })(),
-    fixtures: sched.map(g => ({ date: g.date.slice(0, 10), day: g.day, h: ti.get(norm(g.home)), a: ti.get(norm(g.away)), hs: g.hs, as: g.as })).filter(g => g.h != null && g.a != null) }));
+    fixtures: sched.map(g => ({ date: g.date.slice(0, 10), day: g.day, h: ti.get(norm(g.home)), a: ti.get(norm(g.away)), hs: g.hs, as: g.as, ls: g.ls || null, yt: g.yt || null })).filter(g => g.h != null && g.a != null) }));   // ls: LiveStats game id, yt: YouTube video code
   // players who played but have no Swiss Basketball profile yet: the workflow then fetches the profiles and rebuilds
   const missing = dp.filter(p => !p.pid && p.gp > 0).map(p => `${p.n} (${TEAMS[p.t]})`);
   writeFileSync('missing_profiles.txt', missing.join('\n') + (missing.length ? '\n' : ''));
