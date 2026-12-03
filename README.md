@@ -26,7 +26,7 @@ The CSV files open directly in Excel or Google Sheets.
 
 ## How it updates
 
-`.github/workflows/refresh-sbl.yml` runs every **Monday morning** (and on demand from the Actions tab → *Run workflow*).
+`.github/workflows/refresh-sbl.yml` runs every **Friday, Saturday and Sunday at 22:00 CET** (and on demand from the Actions tab → *Run workflow*).
 Each run reads the schedule, downloads only the games that have a final score and are not yet in `games/`,
 then rebuilds the tables (and `dash.json`) from all saved games, using the latest `players_info.csv` for ages, heights and citizenships. A download that fails is retried at the next run.
 
