@@ -124,10 +124,10 @@ main.band{padding-top:20px}
 .trow .val{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
 .teams{max-height:460px;overflow-y:auto;padding-right:4px}
 /* team cards: radar first, then the tabs and bar list (full row on desktop, stacked on phones) */
-.cmp{padding:14px 20px}.cmpRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.cmpL{font-size:15px}
-#fVs{font:inherit;font-size:15px;height:38px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;min-width:220px}
-#fVs.act{border:2px solid var(--vs);padding:0 9px}
-.h2h{font-size:14px;color:var(--ink2);margin-top:8px;line-height:1.6}.h2h b{color:var(--ink)}.h2h .w{font-weight:600;color:var(--ink)}
+.h2h{border-collapse:collapse;font-size:14.5px;width:auto;max-width:100%;justify-self:start;align-self:start}.h2h td{padding:8px 10px;border-top:1px solid var(--grid);white-space:nowrap;vertical-align:middle}.h2h tr:first-child td{border-top:0}.h2h td:first-child{padding-left:0}
+.h2h .hd,.h2h .hm{color:var(--ink2)}.h2h .hm{font-size:12.5px}.h2h .tA{text-align:right}.h2h .sc{font-weight:700;text-align:center;font-variant-numeric:tabular-nums}.h2h .on{font-weight:700}.h2h .wl{font-size:12.5px;font-weight:600}
+.h2h .rgls{margin:0;justify-content:flex-start}.h2h .lg{width:18px;height:18px;vertical-align:-4px;margin:0 6px}.h2h .cd{display:none}
+@media(max-width:700px){.h2h{font-size:13.5px}.h2h td{padding:8px 4px}.h2h .hm,.h2h .wl{display:none}.h2h .fn{display:none}.h2h .cd{display:inline}.h2h .lg{margin:0 4px}}
 .tcw{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:28px;align-items:start}
 @media(max-width:860px){.tcw{grid-template-columns:minmax(0,1fr);gap:8px}}
 .rad svg{display:block;width:100%;max-width:440px;margin:0 auto;overflow:visible}
@@ -278,8 +278,9 @@ html.teamsel .bar:not([style*="var(--lo)"]){box-shadow:0 0 0 .25px var(--hiLine)
 
 <main class="band"><div class="wrap" style="display:grid;gap:20px">
   <div class="card cmp" id="cmpCard" hidden>
-      <div class="cmpRow"><span class="cmpL">Compare <b id="cmpA"></b> with</span><select id="fVs" aria-label="Team to compare with"></select></div>
-      <div id="h2h" class="h2h"></div>
+      <h2>Head-to-head record</h2>
+      <p class="sub" id="h2S"></p>
+      <table id="h2h" class="h2h"></table>
   </div>
   <div class="card" id="raceCard">
     <h2>Standings race</h2>
@@ -486,7 +487,7 @@ function init(){
   document.getElementById('szP').onchange=e=>{S.szp=+e.target.value;zones();toURL()};
   fromURL();fillTeams();
   initShare();
-  document.getElementById('fVs').onchange=document.getElementById('fVsF').onchange=e=>{S.vs=+e.target.value;update()};
+  document.getElementById('fVsF').onchange=e=>{S.vs=+e.target.value;update()};
   document.getElementById('stQ').oninput=e=>{S.q=fold(e.target.value);stats();scatter()};
   document.querySelectorAll('#stTabs button').forEach(b=>b.onclick=()=>{ST.mode=b.dataset.k;document.querySelectorAll('#stTabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));stats()});
   document.querySelectorAll('#ldTabs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===S.metric));
@@ -702,8 +703,7 @@ function results(){
   const g=new Map(FIX.map(f=>[f.h+'-'+f.a,f])),ddm=d3.timeFormat('%d-%b-%y');
   const nm=i=>TCODE[i],dim=(h,a)=>sel>=0&&h!==sel&&a!==sel?' dim':'';
   // desktop only: LiveStats and video icons under each score (in the cell's text colour), opening in a new tab
-  const ico=(href,title,body)=>`<a class="rgl" href="${href}" target="_blank" rel="noopener" title="${title}" aria-label="${title}"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><rect x=".6" y=".6" width="14.8" height="14.8" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.2"/>${body}</svg></a>`;
-  const lk=f=>narrow||!(f.ls||f.yt)?'':`<span class="rgls">${f.ls?ico(`https://fibalivestats.dcd.shared.geniussports.com/u/SUI/${f.ls}/`,'Box score (FIBA LiveStats)','<path d="M4 12V8M8 12V4M12 12V6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'):''}${f.yt?ico(`https://www.youtube-nocookie.com/embed/${f.yt}?rel=0`,'Game video (YouTube)','<path d="M6.3 4.8v6.4l5-3.2z" fill="currentColor"/>'):''}</span>`;
+  const lk=f=>narrow?'':GLKS(f);
   T.innerHTML=`<thead><tr><th class="hc">Home ↓<br>Away →</th>${ix.map(a=>`<th scope="col" class="${a===sel?'on':''}" title="${esc(TEAMS[a])}"><span class="rlgc">${LOGO(a)}${esc(TCODE[a])}</span></th>`).join('')}</tr></thead><tbody>`+
     ix.map(h=>`<tr><th scope="row" class="${h===sel?'on':''}" title="${esc(TEAMS[h])}"><span class="rlgc">${LOGO(h)}${esc(nm(h))}</span></th>${ix.map(a=>{if(a===h)return`<td class="x${dim(h,a)}"></td>`;
       const f=g.get(h+'-'+a);if(!f)return`<td class="up${dim(h,a)}">–</td>`;
@@ -800,18 +800,18 @@ function radar(id,n,hlFn){
   document.getElementById('rdK'+n).innerHTML=(sel>=0?`${sw('var(--hi)')}${LOGO(sel)}${esc(TEAMS[sel])}</span>`+(S.vs>=0?`${sw('var(--vs)',VSDASH)}${LOGO(S.vs)}${esc(TEAMS[S.vs])}</span>`:''):`<span>Thin lines: each team in its club colour</span>`)+`${sw(sel>=0&&S.vs>=0?'var(--ink2)':'var(--ink)',1)}League average</span>`+(sel>=0||on.length?`${sw('var(--lo)')}Other teams</span>`:'');
   document.getElementById('rdS'+n).textContent=(sel>=0&&S.vs>=0?`${TEAMS[sel]} against ${TEAMS[S.vs]}; figures: ${TCODE[sel]} · ${TCODE[S.vs]}, the higher in bold. `:sel>=0?`${TEAMS[sel]} against the league; figures are ${TEAMS[sel]}’s. `:'All 9 teams; figures are league averages. Select a team to see its profile. ')+'Each axis runs from the league’s lowest team (centre) to its highest (edge).';
 }
-// ---- team comparison: "Compare with" control and head-to-head line ----
+// LiveStats box-score and video icons for a game (open in a new tab); results grid and head-to-head
+const GICO=(href,title,body)=>`<a class="rgl" href="${href}" target="_blank" rel="noopener" title="${title}" aria-label="${title}"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><rect x=".6" y=".6" width="14.8" height="14.8" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.2"/>${body}</svg></a>`;
+const GLKS=f=>!(f.ls||f.yt)?'':`<span class="rgls">${f.ls?GICO(`https://fibalivestats.dcd.shared.geniussports.com/u/SUI/${f.ls}/`,'Box score (FIBA LiveStats)','<path d="M4 12V8M8 12V4M12 12V6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'):''}${f.yt?GICO(`https://www.youtube-nocookie.com/embed/${f.yt}?rel=0`,'Game video (YouTube)','<path d="M6.3 4.8v6.4l5-3.2z" fill="currentColor"/>'):''}</span>`;
+// ---- head-to-head record: shown only in comparison view (team and "Compare with" both chosen in the filters) ----
 function compare(){
-  const card=document.getElementById('cmpCard'),on=S.team>=0&&!document.getElementById('teamCards').hidden;card.hidden=!on;if(!on)return;
-  const sel=document.getElementById('fVs'),a=S.team;
-  sel.innerHTML='<option value="-1">No comparison</option>'+TEAMS.map((t,i)=>i===a?'':`<option value="${i}">${esc(t)}</option>`).join('');
-  sel.value=S.vs;sel.classList.toggle('act',S.vs>=0);document.getElementById('cmpA').textContent=TEAMS[a];
-  const h=document.getElementById('h2h');if(S.vs<0){h.innerHTML='Pick a second team to compare their radars, rankings, standings and head-to-head.';return}
-  const b=S.vs,gs=FIX.filter(f=>(f.h===a&&f.a===b)||(f.h===b&&f.a===a)).sort((x,y)=>(x.date||'9').localeCompare(y.date||'9'));
-  const dm=d=>d?fdate(pdate(d)):'date to be set';
-  const items=gs.map(f=>{const home=f.h===a,where=home?'home':'away';if(f.hs==null)return`next: ${dm(f.date)} (${where})`;
-    const my=home?f.hs:f.as,th=home?f.as:f.hs,won=my>th;return`<span class="w">${won?'won':'lost'} ${my}–${th}</span> on ${dm(f.date)} (${where})`});
-  h.innerHTML=`<b>Head-to-head, ${esc(TEAMS[a])} v ${esc(TEAMS[b])}:</b> `+(items.length?items.join(' · '):'no game scheduled');
+  const card=document.getElementById('cmpCard'),a=S.team,b=S.vs,on=a>=0&&b>=0;card.hidden=!on;if(!on)return;
+  const gs=FIX.filter(f=>(f.h===a&&f.a===b)||(f.h===b&&f.a===a)).sort((x,y)=>(x.date||'9').localeCompare(y.date||'9'));
+  const dm=d=>d?fdate(pdate(d)):'Date to be set',pl=gs.filter(f=>f.hs!=null),w=pl.filter(f=>(f.h===a?f.hs>f.as:f.as>f.hs)).length;
+  document.getElementById('h2S').textContent=`${TEAMS[a]} against ${TEAMS[b]} this season: `+(pl.length?`${w} won, ${pl.length-w} lost`:'not played yet')+(gs.length>pl.length?`, ${gs.length-pl.length} still to play`:'')+'. Home team first; icons open the box score and the video in a new tab.';
+  const tm=(t,c)=>{const n=`<span class="fn">${esc(TEAMS[t])}</span><span class="cd">${esc(TCODE[t])}</span>`;return`<td class="${c}${t===a?' on':''}" title="${esc(TEAMS[t])}">${c==='tA'?n+LOGO(t):LOGO(t)+n}</td>`};
+  document.getElementById('h2h').innerHTML=gs.length?gs.map(f=>{const played=f.hs!=null,won=played&&(f.h===a?f.hs>f.as:f.as>f.hs);
+    return`<tr><td class="hd">${dm(f.date)}</td><td class="hm">${f.h===a?'Home':'Away'}</td>${tm(f.h,'tA')}<td class="sc">${played?f.hs+'–'+f.as:'vs'}</td>${tm(f.a,'tB')}<td class="wl">${played?(won?'Won':'Lost'):'To play'}</td><td>${GLKS(f)}</td></tr>`}).join(''):'<tr><td class="empty">No game scheduled between these teams.</td></tr>';
 }
 // ---- team colours (from the clubs' logos and websites; Nyon and Ravens as chosen) ----
 // team values: bench minutes as a %, rotation as a whole number, the rest with one decimal
