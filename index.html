@@ -684,7 +684,7 @@ function results(){
   T.innerHTML=`<thead><tr><th class="hc">Home ↓<br>Away →</th>${ix.map(a=>`<th scope="col" class="${a===sel?'on':''}" title="${esc(TEAMS[a])}"><span class="rlgc">${LOGO(a)}${esc(TCODE[a])}</span></th>`).join('')}</tr></thead><tbody>`+
     ix.map(h=>`<tr><th scope="row" class="${h===sel?'on':''}" title="${esc(TEAMS[h])}"><span class="rlgc">${LOGO(h)}${esc(nm(h))}</span></th>${ix.map(a=>{if(a===h)return`<td class="x${dim(h,a)}"></td>`;
       const f=g.get(h+'-'+a);if(!f)return`<td class="up${dim(h,a)}">–</td>`;
-      if(f.hs==null)return`<td class="up${dim(h,a)}" data-k="${h}-${a}">${f.date?ddm(pdate(f.date)):'–'}</td>`;
+      if(f.hs==null)return`<td class="up${dim(h,a)}" data-k="${h}-${a}">${f.date?ddm(pdate(f.date)):'–'}${lk(f)}</td>`;   // links too, as soon as basketplan lists them
       // selected team's games: its colour when it won, charcoal when it lost
       const mine=sel>=0&&(h===sel||a===sel),won=mine&&((h===sel)===(f.hs>f.as));
       // no team selected: each result in the winner's club colour
