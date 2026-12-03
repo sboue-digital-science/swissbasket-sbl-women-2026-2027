@@ -168,7 +168,7 @@ footer{color:var(--ink2);font-size:13px}.credit{margin:0 0 6px;font-size:14px;co
 .szg{display:inline-flex;align-items:center;gap:6px}.szg i{width:120px!important;height:10px!important;border-radius:5px!important;display:inline-block}
 .szc{display:flex;flex-wrap:wrap;gap:18px 28px;justify-content:center}.szc figure{margin:0;flex:1 1 300px;max-width:520px}.szc figcaption{font-weight:600;font-size:15px;margin:0 0 6px;display:flex;align-items:center;gap:6px}
 .szc figcaption .lg{width:20px;height:20px}.szc figcaption i{width:10px;height:10px;border-radius:2px;display:inline-block}.szc svg{display:block;width:100%;height:auto}
-.evtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:-4px 0 2px}.evkey{margin:0}.evkey .lg{width:16px;height:16px;margin-right:4px}
+.evtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:-4px 0 2px}.evkey{margin:0}a.glk{cursor:pointer}a.glk:hover rect{stroke:var(--ink);fill:var(--grid)}a.glk:hover path{stroke:var(--ink)}a.glk:hover path[fill]{fill:var(--ink)}.evkey .lg{width:16px;height:16px;margin-right:4px}
 .evzb{font:inherit;font-size:12px;height:28px;padding:0 10px;border:1px solid var(--line);border-radius:14px;background:transparent;color:var(--ink2);cursor:pointer}
 .evzb:hover{color:var(--ink);border-color:var(--ink2)}
 .evz{position:fixed;inset:0;z-index:60;background:var(--bg);padding:20px 24px;overflow:auto}
@@ -1090,11 +1090,11 @@ function evo(id,k,pct,av,box,H=300){
   // comparison mode: one chart per team, stacked, on the same y scale
   const tms=vsLine()?[[S.team,'var(--hi)'],[S.vs,'var(--vs)']]:[[S.team,'var(--hi)']],two=tms.length>1;
   if(box&&two)H=Math.max(220,(H-50)/2);
-  else if(two)H=190;   // in the card, two compact charts: the trend matters more than the height (plot area about half the single chart's)
+  else if(two)H=212;   // in the card, two compact charts: the trend matters more than the height (plot area about half the single chart's)
   const val=x=>pct?(x[k][1]?x[k][0]/x[k][1]*100:0):x[k],fmt=v=>pct?f1(v)+'%':Number.isInteger(v)&&k!=='net'?String(v):fmtT(k,v),ddm=d3.timeFormat('%d-%b-%y');
   const GS=tms.map(([t])=>TG.filter(x=>x.t===t).sort((a,b)=>a.d.localeCompare(b.d)));
   if(!d3.sum(GS,g=>g.length)){el.innerHTML='<div class="empty">No box scores yet for this team.</div>';return}
-  const isP=pct||PCTN.has(k)||k==='bminp',m={t:isP?36:20,r:8,b:58,l:38},Wa=Math.max(200,(el.clientWidth||600)-m.l);
+  const isP=pct||PCTN.has(k)||k==='bminp',m={t:isP?36:20,r:8,b:80,l:38},Wa=Math.max(200,(el.clientWidth||600)-m.l);
   const lo=Math.min(0,d3.min(GS.flat(),val)||0),hi=Math.max(0,d3.max(GS.flat(),val)||0,av||0);
   const y=d3.scaleLinear().domain(isP?[0,100]:[lo?lo-(hi-lo)*.12:0,hi*1.08||1]).nice().range([H-m.b,m.t]),ticks=y.ticks(4);
   const ax=`<svg class="evy" width="${m.l}" height="${H}" aria-hidden="true">`+ticks.map(t=>`<text x="${m.l-6}" y="${y(t)}" dy=".32em" text-anchor="end" font-size="11" fill="var(--ink2)">${pct||k==='bminp'||PCTN.has(k)?t+'%':t}</text>`).join('')+'</svg>';
@@ -1108,7 +1108,7 @@ function evo(id,k,pct,av,box,H=300){
     s+=G.map((g,i)=>{const x0=x(i),y0=y(val(g)),yb=y(0),h=Math.abs(yb-y0),rr=Math.min(r,h),dn=y0>yb;   // dn: negative value, bar hangs below zero
       return (dn?`<path d="M${x0},${yb}V${y0-rr}Q${x0},${y0} ${x0+rr},${y0}H${x0+bw-rr}Q${x0+bw},${y0} ${x0+bw},${y0-rr}V${yb}Z" fill="${col}"/>`
         :`<path d="M${x0},${yb}V${y0+rr}Q${x0},${y0} ${x0+rr},${y0}H${x0+bw-rr}Q${x0+bw},${y0} ${x0+bw},${y0+rr}V${yb}Z" fill="${col}"/>`)+
-        `<text x="${x0+bw/2}" y="${H-m.b+16}" text-anchor="middle" font-size="11" fill="var(--ink2)"><tspan x="${x0+bw/2}">${ddm(pdate(g.d))}</tspan><tspan x="${x0+bw/2}" dy="14" fill="var(--ink)" font-weight="600">${esc(TCODE[g.o])}</tspan><tspan x="${x0+bw/2}" dy="14">${g.h?'Home':'Away'}</tspan></text>`}).join('');
+        `<text x="${x0+bw/2}" y="${H-m.b+16}" text-anchor="middle" font-size="11" fill="var(--ink2)"><tspan x="${x0+bw/2}">${ddm(pdate(g.d))}</tspan><tspan x="${x0+bw/2}" dy="14" fill="var(--ink)" font-weight="600">${esc(TCODE[g.o])}</tspan><tspan x="${x0+bw/2}" dy="14">${g.h?'Home':'Away'}</tspan></text>`+glinks(g.d,ti,g.o,x0+bw/2,H-m.b+62)}).join('');
     s+=`<line x1="0" x2="${W-m.r}" y1="${y(0)}" y2="${y(0)}" stroke="var(--axis)"/>`;
     // league average: grey, short dashes; the team's own season average: its club colour, long dashes (percentages: made ÷ attempted over the season)
     const tav=pct?(d3.sum(G,g=>g[k][1])?d3.sum(G,g=>g[k][0])/d3.sum(G,g=>g[k][1])*100:0):d3.mean(G,val);
@@ -1116,7 +1116,7 @@ function evo(id,k,pct,av,box,H=300){
     s+=`<line class="tavg" x1="0" x2="${W-m.r}" y1="${y(tav)}" y2="${y(tav)}" stroke="${col}" stroke-width="2.5" stroke-dasharray="8 4"/>`;
     // value above each bar; for percentages a second row with made/attempted
     if(bw>=26)s+=G.map((g,i)=>`<text x="${x(i)+bw/2}" y="${val(g)<0?y(val(g))+13:y(val(g))-(pct?19:5)}" text-anchor="middle" font-size="11" fill="var(--ink)" stroke="var(--bg)" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${fmt(val(g))}${pct?`<tspan x="${x(i)+bw/2}" dy="13" font-size="10" fill="var(--ink2)">${g[k][0]}/${g[k][1]}</tspan>`:''}</text>`).join('');
-    s+=G.map((g,i)=>`<rect class="evh" data-n="${n}" data-i="${i}" x="${x(i)-x.step()*x.paddingInner()/2}" y="${m.t}" width="${x.step()}" height="${H-m.t}" fill="transparent"/>`).join('')+'</svg>';
+    s+=G.map((g,i)=>`<rect class="evh" data-n="${n}" data-i="${i}" x="${x(i)-x.step()*x.paddingInner()/2}" y="${m.t}" width="${x.step()}" height="${H-m.b+50-m.t}" fill="transparent"/>`).join('')+'</svg>';
     return `<div class="evw">${ax}<div class="evs">${s}</div></div>`;
   };
   const lkey=`<div class="key evkey"><span><b class="lnk" style="border-top:2px dashed ${tms[0][1]}"></b>${two?'Each team’s':'Team’s'} season average</span><span><b class="lnk" style="border-top:1.5px dotted var(--ink2)"></b>League average</span></div>`;
@@ -1196,6 +1196,14 @@ function zones(){
       onHover(g,e=>showTip(e,`<b>${SZN[SHZ.z[i]]}</b><br>${c[0]}/${c[1]} · <b>${f1(c[1]?c[0]/c[1]*100:0)}%</b><br>${f1(c[1]/tot*100)}% of the shots<br>League in this zone: ${f1(r[1]?r[0]/r[1]*100:0)}% (${r[0]}/${r[1]})`),'sz'+f+'-'+i)})});
 }
 addEventListener('resize',()=>{if(SHZ&&!document.getElementById('szCard').hidden)zones()});
+// ---- under each game in the game-by-game charts: LiveStats and video links (from the basketplan schedule), opening in a new tab ----
+function glinks(d,t,o,cx,cy){
+  const f=FIX.find(f=>f.date===d&&((f.h===t&&f.a===o)||(f.h===o&&f.a===t)));if(!f)return'';
+  const ic=(href,title,body,dx)=>`<a href="${href}" target="_blank" rel="noopener" class="glk"><title>${title}</title><g transform="translate(${(cx+dx-8).toFixed(1)},${(cy-8).toFixed(1)})"><rect width="16" height="16" rx="3.5" fill="transparent" stroke="var(--ink2)" stroke-width="1.2"/>${body}</g></a>`;
+  const both=f.ls&&f.yt,dx=both?10:0;
+  return (f.ls?ic(`https://fibalivestats.dcd.shared.geniussports.com/u/SUI/${f.ls}/`,'Box score (FIBA LiveStats)',`<path d="M4 12V8M8 12V4M12 12V6.5" stroke="var(--ink2)" stroke-width="1.8" stroke-linecap="round"/>`,-dx):'')+
+    (f.yt?ic(`https://www.youtube-nocookie.com/embed/${f.yt}?rel=0`,'Game video (YouTube)',`<path d="M6.3 4.8v6.4l5-3.2z" fill="var(--ink2)"/>`,dx):'');
+}
 // ---- player game by game: click a player's name (stats table, leaders) ----
 const PLM=[['min','Minutes'],['pts','Points'],['reb','Rebounds'],['ast','Assists'],['eff','Efficiency'],['pm','Plus-minus'],['shots','Shooting map']];
 let PLZ=null,PLK='pts';   // open player index, metric shown
@@ -1222,7 +1230,7 @@ function plChart(p){
   const el=document.getElementById('plzC'),k=PLK,G=p.log.slice().sort((a,b)=>a.d.localeCompare(b.d)),col=TCOL(TCODE[p.t])||'var(--all)';
   if(!G.length){el.innerHTML='<div class="empty">No games with minutes yet.</div>';return}
   const fmt=v=>k==='pm'?(v>0?'+':v<0?'−':'')+(Number.isInteger(v)?Math.abs(v):f1(Math.abs(v))):Number.isInteger(v)?String(v):f1(v),ddm=d3.timeFormat('%d-%b-%y');
-  const H=Math.max(260,Math.min(460,innerHeight-230)),m={t:20,r:8,b:58,l:38},Wa=Math.max(200,(el.clientWidth||600)-m.l),W=Math.max(Wa,m.r+G.length*58);
+  const H=Math.max(280,Math.min(480,innerHeight-230)),m={t:20,r:8,b:80,l:38},Wa=Math.max(200,(el.clientWidth||600)-m.l),W=Math.max(Wa,m.r+G.length*58);
   // same y scale for every player: 0 (or the league's lowest, for plus-minus) up to the league's highest single-game value
   const ALL=D.flatMap(q=>q.log),av=d3.mean(G,g=>g[k]),lo=Math.min(0,d3.min(ALL,g=>g[k])),hi=Math.max(0,d3.max(ALL,g=>g[k]));
   const y=d3.scaleLinear().domain([lo?lo-(hi-lo)*.12:0,hi*1.08||1]).nice().range([H-m.b,m.t]),ticks=y.ticks(4);
@@ -1232,7 +1240,7 @@ function plChart(p){
   s+=G.map((g,i)=>{const x0=x(i),y0=y(g[k]),yb=y(0),h=Math.abs(yb-y0),rr=Math.min(r,h),dn=y0>yb;
     return (dn?`<path d="M${x0},${yb}V${y0-rr}Q${x0},${y0} ${x0+rr},${y0}H${x0+bw-rr}Q${x0+bw},${y0} ${x0+bw},${y0-rr}V${yb}Z" fill="${col}"/>`
       :`<path d="M${x0},${yb}V${y0+rr}Q${x0},${y0} ${x0+rr},${y0}H${x0+bw-rr}Q${x0+bw},${y0} ${x0+bw},${y0+rr}V${yb}Z" fill="${col}"/>`)+
-      `<text x="${x0+bw/2}" y="${H-m.b+16}" text-anchor="middle" font-size="11" fill="var(--ink2)"><tspan x="${x0+bw/2}">${ddm(pdate(g.d))}</tspan><tspan x="${x0+bw/2}" dy="14" fill="var(--ink)" font-weight="600">${esc(TCODE[g.o])}</tspan><tspan x="${x0+bw/2}" dy="14">${g.h?'Home':'Away'}</tspan></text>`}).join('');
+      `<text x="${x0+bw/2}" y="${H-m.b+16}" text-anchor="middle" font-size="11" fill="var(--ink2)"><tspan x="${x0+bw/2}">${ddm(pdate(g.d))}</tspan><tspan x="${x0+bw/2}" dy="14" fill="var(--ink)" font-weight="600">${esc(TCODE[g.o])}</tspan><tspan x="${x0+bw/2}" dy="14">${g.h?'Home':'Away'}</tspan></text>`+glinks(g.d,p.t,g.o,x0+bw/2,H-m.b+62)}).join('');
   // three averages per game played: hers (club colour like her bars, dashed), her team's players (grey, long dashes), the league's players (grey, dotted)
   const tav=d3.mean(D.filter(q=>q.t===p.t).flatMap(q=>q.log),g=>g[k]),lav=d3.mean(ALL,g=>g[k]),hl=v=>y(v).toFixed(1);
   s+=`<line x1="0" x2="${W-m.r}" y1="${y(0)}" y2="${y(0)}" stroke="var(--axis)"/>`+
@@ -1240,7 +1248,7 @@ function plChart(p){
     `<line x1="0" x2="${W-m.r}" y1="${hl(tav)}" y2="${hl(tav)}" stroke="var(--ink2)" stroke-width="1.5" stroke-dasharray="8 4"/>`+
     `<line x1="0" x2="${W-m.r}" y1="${hl(av)}" y2="${hl(av)}" stroke="${col}" stroke-width="2.5" stroke-dasharray="5 4"/>`;
   if(bw>=26)s+=G.map((g,i)=>`<text x="${x(i)+bw/2}" y="${g[k]<0?y(g[k])+13:y(g[k])-5}" text-anchor="middle" font-size="11" fill="var(--ink)" stroke="var(--bg)" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${fmt(g[k])}</text>`).join('');
-  s+=G.map((g,i)=>`<rect class="plh" data-i="${i}" x="${x(i)-x.step()*x.paddingInner()/2}" y="${m.t}" width="${x.step()}" height="${H-m.t}" fill="transparent"/>`).join('')+'</svg>';
+  s+=G.map((g,i)=>`<rect class="plh" data-i="${i}" x="${x(i)-x.step()*x.paddingInner()/2}" y="${m.t}" width="${x.step()}" height="${H-m.b+50-m.t}" fill="transparent"/>`).join('')+'</svg>';
   const key=`<div class="key evkey"><span><b class="lnk" style="border-top:2px dashed ${col}"></b>Her average</span><span><b class="lnk" style="border-top:1.5px dashed var(--ink2)"></b>${LOGO(p.t)}Team average</span><span><b class="lnk" style="border-top:1.5px dotted var(--ink2)"></b>League average</span></div>`;
   el.innerHTML=`${key}<div class="evw">${ax}<div class="evs">${s}</div></div>`;
   const sc=el.querySelector('.evs');sc.scrollLeft=sc.scrollWidth;
