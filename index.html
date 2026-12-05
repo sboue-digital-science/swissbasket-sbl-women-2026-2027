@@ -950,8 +950,8 @@ function compare(){
 const fmtT=(k,v)=>k==='net'?(v>0?'+':v<0?'−':'')+f1(Math.abs(v)):PCTN.has(k)?f1(v)+'%':k==='lead'?f1(v)+' min':k==='bminp'?Math.round(v)+'%':k==='rot'&&Number.isInteger(v)?String(v):f1(v);
 // club colour used for highlights when a team is selected (readable on light and dark backgrounds)
 const TSEL={BAD:'#1D1D1B',TTT:'#FFE601',AKA:'#0683C2',ELF:'#1C3473',ESP:'#12C329',GC:'#025791',HEL:'#EE7F1F',NBF:'#DF79B1',GEN:'#E50270'};
-// chart colour: as TSEL, except Baden turns white and Elfic's navy a lighter slate blue in dark mode so their marks and lines stay visible (results grid keeps TSEL)
-const TCOL=code=>code==='BAD'?'light-dark(#1D1D1B,#fff)':code==='ELF'?'light-dark(#1C3473,#7E92C4)':TSEL[code];
+// chart colour: as TSEL, except Baden turns white, Elfic's navy a lighter slate blue and GC's blue a lighter blue in dark mode so their marks and lines stay visible (results grid keeps TSEL)
+const TCOL=code=>code==='BAD'?'light-dark(#1D1D1B,#fff)':code==='ELF'?'light-dark(#1C3473,#7E92C4)':code==='GC'?'light-dark(#025791,#5AA9F0)':TSEL[code];
 let VSDASH=false;
 const rgbOf=c=>{const pr=document.createElement('i');pr.style.color=c;document.body.appendChild(pr);const m=getComputedStyle(pr).color.match(/[\d.]+/g).map(Number);pr.remove();return m.slice(0,3)};
 // the first team always keeps its own colour; only the comparison team adapts when both are blue or black (Aarau, Elfic, GC, Baden):
