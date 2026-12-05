@@ -254,7 +254,7 @@ html.teamsel .bar:not([style*="var(--lo)"]){box-shadow:0 0 0 .25px var(--hiLine)
 .qt td,.fmt td{text-align:center}.qt td:first-child,.fmt td:first-child{text-align:left;white-space:nowrap}.qt th,.fmt th{text-align:center}.qt th:first-child,.fmt th:first-child{text-align:left}
 .qt td.hc{font-weight:600;border-radius:4px}.qt tr.sel td:first-child,.fmt tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--hi)}.qt tr.sel td,.fmt tr.sel td{font-weight:700}
 .qt tr.vsel td:first-child,.fmt tr.vsel td:first-child{box-shadow:inset 3px 0 0 var(--vs)}.qt tr.vsel td,.fmt tr.vsel td{font-weight:700}
-.fmt .wl{display:inline-flex;gap:2px}.fmt .wl i{display:inline-block;width:15px;height:15px;border-radius:3px;font-style:normal;font-size:10px;line-height:15px;color:#fff;font-weight:700}.fmt .wl .w{background:#2E7D4F}.fmt .wl .l{background:#B8433A}
+.fmt .wl{display:inline-flex;gap:2px}.fmt .wl i{display:inline-block;width:15px;height:15px;border-radius:3px;font-style:normal;font-size:10px;line-height:15px;color:#fff;font-weight:700}.fmt .wl .w{background:#2B6CB0}.fmt .wl .l{background:#C0392B}
 .fmt td small,.qt td small{color:var(--ink2);font-weight:400}.qt td:first-child,.fmt td:first-child{font-weight:600}
 .tcd{display:none}@media(max-width:600px){.qt .tfn,.fmt .tfn{display:none}.qt .tcd,.fmt .tcd{display:inline}.qt td:first-child,.fmt td:first-child{min-width:0}}
 .qt .lg,.fmt .lg{margin-right:6px}.qt .nwr,.fmt .nwr{white-space:nowrap}
@@ -950,8 +950,8 @@ function compare(){
 const fmtT=(k,v)=>k==='net'?(v>0?'+':v<0?'−':'')+f1(Math.abs(v)):PCTN.has(k)?f1(v)+'%':k==='lead'?f1(v)+' min':k==='bminp'?Math.round(v)+'%':k==='rot'&&Number.isInteger(v)?String(v):f1(v);
 // club colour used for highlights when a team is selected (readable on light and dark backgrounds)
 const TSEL={BAD:'#1D1D1B',TTT:'#FFE601',AKA:'#0683C2',ELF:'#1C3473',ESP:'#12C329',GC:'#025791',HEL:'#EE7F1F',NBF:'#DF79B1',GEN:'#E50270'};
-// chart colour: as TSEL, except Baden turns white in dark mode so its marks and lines stay visible (results grid keeps TSEL)
-const TCOL=code=>code==='BAD'?'light-dark(#1D1D1B,#fff)':TSEL[code];
+// chart colour: as TSEL, except Baden turns white and Elfic's navy a lighter slate blue in dark mode so their marks and lines stay visible (results grid keeps TSEL)
+const TCOL=code=>code==='BAD'?'light-dark(#1D1D1B,#fff)':code==='ELF'?'light-dark(#1C3473,#7E92C4)':TSEL[code];
 let VSDASH=false;
 const rgbOf=c=>{const pr=document.createElement('i');pr.style.color=c;document.body.appendChild(pr);const m=getComputedStyle(pr).color.match(/[\d.]+/g).map(Number);pr.remove();return m.slice(0,3)};
 // the first team always keeps its own colour; only the comparison team adapts when both are blue or black (Aarau, Elfic, GC, Baden):
@@ -1326,15 +1326,16 @@ function evo(id,k,pct,av,box,H=300){
 // straight up to 2.99 m). Zones as in the weekly script (zoneOf in refresh-sbl.mjs): paint; mid-range L/C/R; 3-pointers L/C/R,
 // centre = within 25° of straight out from the basket.
 const SZN={paint:'Paint',m2L:'Mid-range left',m2C:'Mid-range centre',m2R:'Mid-range right',t3L:'3-pointers left (incl. corner)',t3C:'3-pointers centre',t3R:'3-pointers right (incl. corner)'};
-const SZC={good:'#4f9d63',mid:'#d9b43c',bad:'#d0603f',few:'var(--lo)'};
-const SZLO=.25,SZHI=.55,SZT=v=>Math.max(0,Math.min(1,(v-SZLO)/(SZHI-SZLO))),SZSCALE=d3.interpolateRgbBasis([SZC.bad,SZC.mid,SZC.good]);
+// blue (good) – white (40%) – red (poor): a diverging scale readable with colour blindness
+const SZC={good:'#2B6CB0',mid:'#F7F5F2',bad:'#D0453B',few:'var(--lo)'};
+const SZLO=.25,SZHI=.55,SZT=v=>Math.max(0,Math.min(1,(v-SZLO)/(SZHI-SZLO))),SZSCALE=d3.piecewise(d3.interpolateRgb,[SZC.bad,SZC.mid,SZC.good]);   // straight blends, so 40% is exactly white (as in the key)
 let SZID=0;
 function zcourt(Z,ref,mode,W){
   // Z: [made, att] per zone; ref: league [made, att] per zone; mode: 't' taken, 'o' conceded (low is good), 'l' league view
   const id='sz'+(SZID++),k=W/15,Xm=10.4,H=Math.round(Xm*k),bx=7.5,by=1.575,P=(Y,X)=>`${(Y*k).toFixed(1)},${(X*k).toFixed(1)}`;
   const zi=z=>SHZ.z.indexOf(z),pc=(c)=>c[1]?c[0]/c[1]:0,lgAll=ref.reduce((a,c,i)=>a+c[0]*(SHZ.z[i].endsWith('3')||/^[cwt]3/.test(SHZ.z[i])?3:2),0)/(d3.sum(ref,c=>c[1])||1);
   const is3=z=>/3/.test(z);
-  // colour = the zone's FG% on a red–yellow–green scale (25% or less → 55% or more); for shots conceded the scale is reversed
+  // colour = the zone's FG% on a red–white–blue scale (25% or less → 55% or more); for shots conceded the scale is reversed
   const col=z=>{const c=Z[zi(z)];if(!c||c[1]<5)return SZC.few;return SZSCALE(mode==='o'?1-SZT(pc(c)):SZT(pc(c)))};
   const wedge=(side,a1,a2)=>{const pt=a=>{const r=30,t=a*Math.PI/180;return P(bx+(side==='L'?-1:1)*r*Math.sin(t),by+r*Math.cos(t))};const st=[];for(let a=a1;a<=a2;a+=5)st.push(pt(a));st.push(pt(a2));return`M${P(bx,by)}L${st.join('L')}Z`};
   const both=(a)=>`M${P(bx,by)}L${[-a,-a/2,0,a/2,a].map(t=>{const r=30,tt=t*Math.PI/180;return P(bx+r*Math.sin(tt),by+r*Math.cos(tt))}).join('L')}Z`;
@@ -1380,7 +1381,7 @@ function zones(){
   if(sel<0){const Z=ZZ(-1),n=d3.sum(Z,c=>c[1]),m=d3.sum(Z,c=>c[0]);el.innerHTML=`<figure><figcaption>${pf?esc(flabel()):'All teams'} · ${m}/${n} (${f1(n?m/n*100:0)}%)</figcaption>${n?zcourt(Z,lg,'l',W):'<div class="empty">No shots for players matching these filters.</div>'}</figure>`}
   else el.innerHTML=one(sel,'var(--hi)')+(vsLine()?one(S.vs,'var(--vs)'):'');
   const who=(pf?`only players matching the filters (${flabel()}): `:'')+(sel<0?'every shot in the league':S.sz==='o'?`shots taken by ${TEAMS[sel]}’s opponents`+(vsLine()?` (and ${TEAMS[S.vs]}’s)`:''):S.szp>=0?`${D[S.szp].n}’s shots`:`${TEAMS[sel]}’s shots`+(vsLine()?` and ${TEAMS[S.vs]}’s`:''));
-  document.getElementById('szS').textContent=`Field goals by zone, from the official shot charts: ${who}. Each zone shows made/attempted and FG%. `+(S.sz==='o'&&sel>=0?'Colour: the opponents’ FG% in the zone, reversed so that green = opponents shoot poorly there (25% or less) and red = they shoot well (55% or more).':'Colour: FG% in the zone, from red (25% or less) through yellow (40%) to green (55% or more).')+(sel<0?' Select a team to see its own chart.':'')+' Zones with fewer than 5 attempts are grey.';
+  document.getElementById('szS').textContent=`Field goals by zone, from the official shot charts: ${who}. Each zone shows made/attempted and FG%. `+(S.sz==='o'&&sel>=0?'Colour: the opponents’ FG% in the zone, reversed so that blue = opponents shoot poorly there (25% or less) and red = they shoot well (55% or more).':'Colour: FG% in the zone, from red (25% or less) through white (40%) to blue (55% or more).')+(sel<0?' Select a team to see its own chart.':'')+' Zones with fewer than 5 attempts are grey.';
   const sw=(c,t)=>`<span><i style="background:${c}"></i>${t}</span>`;
   const rev=S.sz==='o'&&sel>=0,grad=`<span class="szg"><b>${rev?'Opponents’ FG%':'FG%'}</b> ≤25%<i style="background:linear-gradient(90deg,${rev?[SZC.good,SZC.mid,SZC.bad]:[SZC.bad,SZC.mid,SZC.good]})"></i>≥55%</span>`;
   document.getElementById('szK').innerHTML=grad+sw('var(--lo)','Fewer than 5 shots');
