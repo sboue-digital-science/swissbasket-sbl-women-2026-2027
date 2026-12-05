@@ -249,6 +249,8 @@ html.teamsel .bar:not([style*="var(--lo)"]){box-shadow:0 0 0 .25px var(--hiLine)
 #stQ{font:inherit;font-size:14px;height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:220px;max-width:100%}
 #stQ:focus{outline:2px solid var(--hi);outline-offset:1px}
 /* situations: tab groups with headings; quarter heat table and form table */
+.crow{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:10px;align-items:center;padding:3px 0}.crow .cn{font-size:14px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbs{display:grid;gap:2px}.cb{display:flex;align-items:center;gap:6px}.cb .bar{height:12px;border-radius:0 3px 3px 0;flex:none}.cbs .cb+.cb .bar{height:8px}.cb span{font-size:13px;font-variant-numeric:tabular-nums;color:var(--ink)}.cbs:has(.cb+.cb) .bar{height:8px}
 .prof3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 32px;align-items:start}.prof3 .ph{margin-top:0}.ctd{margin:4px 0 10px}
 @media(max-width:1100px){.prof3{grid-template-columns:minmax(0,1fr)}.prof3>div+div{margin-top:8px}}
 .sitabs .tg{width:100%;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);margin:4px 0 -2px}.sitabs .tg:first-child{margin-top:0}
@@ -1241,6 +1243,8 @@ function map(){
   document.getElementById('mpS').textContent=(on?`Coloured: places whose teams have ${desc(2)}${top?`; most in ${city(top)} (${top.c})`:''}. `:`The ${TEAMS.length} teams and their home towns. `)+(Z.s>1?'Zoomed to the coloured places. ':canZoom?'Showing all of Europe. ':'')+'Click a dot to select a team.';
   document.getElementById('mpKey').innerHTML=on?`<span><i style="background:var(--hi)"></i>${S.team>=0?LOGO(S.team)+esc(TEAMS[S.team]):'Has matching players'}</span>${vsOn?`<span><i style="background:var(--vs)"></i>${LOGO(S.vs)}${esc(TEAMS[S.vs])}</span>`:''}<span><i style="background:var(--lo)"></i>${S.team>=0?'Other teams':'None'}</span>`:'';
 }
+// citizenships: name and flag on the axis, then a bar with its share of the players (the longest bar leaves room for its label)
+const cbar=(v,mx,st)=>`<div class="cb"><div class="bar" style="width:${v/mx*82}%;min-width:${v?2:0}px;${st}"></div><span>${v>0&&v<.005?'<1%':pct(v)}</span></div>`;
 function cits(){
   // legend: the selected team (and the comparison team) by colour and name
   document.getElementById('ctK').innerHTML=S.team>=0?`<span><i style="background:var(--hi)"></i>${LOGO(S.team)}${esc(TEAMS[S.team])}</span>`+(vsLine()?`<span><i style="background:var(--vs)"></i>${LOGO(S.vs)}${esc(TEAMS[S.vs])}</span>`:''):'';
@@ -1248,16 +1252,16 @@ function cits(){
   // comparison mode: both teams' players, one bar each (selected team, then the comparison team in its colour)
   if(vsLine()){
     const vp=P.filter(p=>p.t===S.vs),A=cnt(ps),B=cnt(vp),keys=[...new Set([...A.keys(),...B.keys()])].sort((a,b)=>((B.get(b)||0)+(A.get(b)||0))-((B.get(a)||0)+(A.get(a)||0))||a.localeCompare(b)).slice(0,12);
-    const mx=d3.max(keys,k=>Math.max(A.get(k)||0,B.get(k)||0))||1;
-    document.getElementById('ctS').textContent=`Top citizenships among the ${ps.length} ${desc(ps.length)} and the ${vp.length} ${TEAMS[S.vs]} players (in its colour). A dual national counts for each passport.`;
+    const cmx=d3.max(keys,k=>Math.max((A.get(k)||0)/(ps.length||1),(B.get(k)||0)/(vp.length||1)))||1;
+    document.getElementById('ctS').textContent=`Top citizenships among the ${ps.length} ${desc(ps.length)} and the ${vp.length} ${TEAMS[S.vs]} players (in its colour): share of each team’s players. A dual national counts for each passport.`;
     document.getElementById('cit').innerHTML=keys.length?keys.map(k=>{const a=A.get(k)||0,b=B.get(k)||0;
-      return `<div class="row"><div class="who">${esc(CN[k]||k)}${flags({c:[k]})}</div><div class="val">${a} · ${b}</div><div class="bw2"><div class="bar" style="width:${a/mx*100}%;min-width:${a?2:0}px"></div><div class="bar" style="width:${b/mx*100}%;min-width:${b?2:0}px;background:var(--vs)"></div></div></div>`}).join(''):'<div class="empty">No players match these filters.</div>';
+      return `<div class="crow" title="${esc(CN[k]||k)}: ${a} of ${ps.length} ${esc(TCODE[S.team])} players, ${b} of ${vp.length} ${esc(TCODE[S.vs])} players"><div class="cn">${esc(CN[k]||k)}${flags({c:[k]})}</div><div class="cbs">${cbar(a/(ps.length||1),cmx,'')}${cbar(b/(vp.length||1),cmx,'background:var(--vs)')}</div></div>`}).join(''):'<div class="empty">No players match these filters.</div>';
     return;
   }
   const c=[...cnt(ps)].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,12);
-  const mx=c[0]?c[0][1]:1;
-  document.getElementById('ctS').textContent=`Top citizenships among the ${ps.length} ${desc(ps.length)}. A dual national counts for each passport.`;
-  document.getElementById('cit').innerHTML=c.length?c.map(([k,n])=>`<div class="row"><div class="who">${esc(CN[k]||k)}${flags({c:[k]})} <small>— ${pct(n/ps.length)} of players</small></div><div class="val">${n}</div><div class="bar ${S.team<0?'all':''}" style="width:${n/mx*100}%"></div></div>`).join(''):'<div class="empty">No players match these filters.</div>';
+  const cmx=c[0]?c[0][1]/ps.length:1;
+  document.getElementById('ctS').textContent=`Top citizenships among the ${ps.length} ${desc(ps.length)}: share of the players. A dual national counts for each passport.`;
+  document.getElementById('cit').innerHTML=c.length?c.map(([k,n])=>`<div class="crow" title="${esc(CN[k]||k)}: ${n} of ${ps.length} players"><div class="cn">${esc(CN[k]||k)}${flags({c:[k]})}</div><div class="cbs">${cbar(n/ps.length,cmx,S.team<0?'background:var(--all)':'')}</div></div>`).join(''):'<div class="empty">No players match these filters.</div>';
 }
 // pace, offensive / defensive rating (points per 100 possessions) and Dean Oliver's Four Factors, from totals over n games
 const ADV=(pts,opp,poss,fg,tpm,ft,oreb,odreb,to,n)=>({pace:poss/n,ortg:poss?100*pts/poss:0,drtg:poss?100*opp/poss:0,
