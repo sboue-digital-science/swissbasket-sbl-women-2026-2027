@@ -14,7 +14,7 @@ listed on the [basketplan.ch schedule](https://basketplan.ch/showLeagueSchedule.
 | `games.csv` | Every scheduled game: date, phase, teams, score, whether its box score is saved, LiveStats link |
 | `player_games.csv` | Game log: one row per player per game |
 | `data.json` | The same tables in one file |
-| `dash.json` | What the dashboard reads: player totals joined with their profiles, plus every game result (for the standings race) |
+| `dash.json` | What the dashboard reads: player totals joined with their profiles, plus every game result (for the standings race) and each played game's quarter scores (for the situations, quarter and form sections) |
 | `index.html`, `europe.json`, `flags.json` | The dashboard, its basemap and flags |
 | `preview.png`, `make-preview.mjs` | The 1200×630 picture shown when the link is shared, re-drawn after each weekly update |
 | `games/<game number>.json` | The saved box score of each game (downloaded once, never again) |

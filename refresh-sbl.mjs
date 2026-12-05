@@ -130,6 +130,10 @@ if (missing.length) console.log(`Played but no LiveStats link yet: ${missing.joi
 const saved = readdirSync('games').filter(f => f.endsWith('.json')).map(f => JSON.parse(readFileSync('games/' + f, 'utf8')))
   .filter(g => !PART || (PART === 'po') === isPO(g))
   .sort((a, b) => a.date.localeCompare(b.date) || a.no.localeCompare(b.no));
+// quarter scores of each saved game, by LiveStats id: [home Q1–Q4, away Q1–Q4] (all saved games, whatever the season part; the box score lists the home team first; checked against the final score)
+const QSC = new Map(readdirSync('games').filter(f => f.endsWith('.json')).map(f => JSON.parse(readFileSync('games/' + f, 'utf8'))).filter(g => g.ls && g.tm?.[0]?.q?.length >= 4 && g.tm?.[1]?.q?.length >= 4).map(g => {
+  const [x, y] = g.tm[0].score === g.hs && g.tm[1].score === g.as ? [g.tm[0], g.tm[1]] : [g.tm[1], g.tm[0]];
+  return [String(g.ls), [x.q.slice(0, 4), y.q.slice(0, 4)]]; }));
 const secs = m => { if (!m) return 0; const [a, b] = String(m).split(':').map(Number); return (a || 0) * 60 + (b || 0); };
 const norm = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 const eff = p => p.pts + p.reb + p.ast + p.stl + p.blk - (p.fga - p.fgm) - (p.fta - p.ftm) - p.to;
@@ -299,7 +303,7 @@ function readCsv(f) {
     plog: (() => { const pi = new Map(players.map((p, i) => [p.team + '|' + p.player, i]));
       return logs.filter(r => r.min > 0 && pi.has(r.team + '|' + r.player)).map(r => [pi.get(r.team + '|' + r.player), r.date, ti.get(norm(r.opponent)), r.home === 'H' ? 1 : 0,
         r.min, r.pts, r.reb, r.ast, r.eff, r.pm, r.result[0] === 'W' ? 1 : 0]); })(),
-    fixtures: sched.map(g => ({ date: g.date.slice(0, 10), day: g.day, h: ti.get(norm(g.home)), a: ti.get(norm(g.away)), hs: g.hs, as: g.as, ls: g.ls || null, yt: g.yt || null, ...(/play-?off/i.test(g.phase) ? { po: 1 } : {}) })).filter(g => g.h != null && g.a != null) }));   // ls: LiveStats game id, yt: YouTube video code
+    fixtures: sched.map(g => ({ date: g.date.slice(0, 10), day: g.day, h: ti.get(norm(g.home)), a: ti.get(norm(g.away)), hs: g.hs, as: g.as, ls: g.ls || null, yt: g.yt || null, ...(/play-?off/i.test(g.phase) ? { po: 1 } : {}), ...(g.status === 'played' && QSC.get(String(g.ls)) ? { q: QSC.get(String(g.ls)) } : {}) })).filter(g => g.h != null && g.a != null) }));   // ls: LiveStats game id, yt: YouTube video code, q: quarter scores [home Q1–Q4, away Q1–Q4] from the box score (overtime not included)
   // players who played but have no Swiss Basketball profile yet: the workflow then fetches the profiles and rebuilds
   const missing = dp.filter(p => !p.pid && p.gp > 0).map(p => `${p.n} (${TEAMS[p.t]})`);
   if (!PART) writeFileSync('missing_profiles.txt', missing.join('\n') + (missing.length ? '\n' : ''));

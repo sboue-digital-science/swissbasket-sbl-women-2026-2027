@@ -248,6 +248,16 @@ html.teamsel .bar:not([style*="var(--lo)"]){box-shadow:0 0 0 .25px var(--hiLine)
 .stbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:12px}.stbar .tabs{margin:0}
 #stQ{font:inherit;font-size:14px;height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:220px;max-width:100%}
 #stQ:focus{outline:2px solid var(--hi);outline-offset:1px}
+/* situations: tab groups with headings; quarter heat table and form table */
+.sitabs .tg{width:100%;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);margin:4px 0 -2px}.sitabs .tg:first-child{margin-top:0}
+.sil{max-height:none;overflow:visible}#siD{margin-bottom:12px}
+.qt td,.fmt td{text-align:center}.qt td:first-child,.fmt td:first-child{text-align:left;white-space:nowrap}.qt th,.fmt th{text-align:center}.qt th:first-child,.fmt th:first-child{text-align:left}
+.qt td.hc{font-weight:600;border-radius:4px}.qt tr.sel td:first-child,.fmt tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--hi)}.qt tr.sel td,.fmt tr.sel td{font-weight:700}
+.qt tr.vsel td:first-child,.fmt tr.vsel td:first-child{box-shadow:inset 3px 0 0 var(--vs)}.qt tr.vsel td,.fmt tr.vsel td{font-weight:700}
+.fmt .wl{display:inline-flex;gap:2px}.fmt .wl i{display:inline-block;width:15px;height:15px;border-radius:3px;font-style:normal;font-size:10px;line-height:15px;color:#fff;font-weight:700}.fmt .wl .w{background:#2E7D4F}.fmt .wl .l{background:#B8433A}
+.fmt td small,.qt td small{color:var(--ink2);font-weight:400}.qt td:first-child,.fmt td:first-child{font-weight:600}
+.tcd{display:none}@media(max-width:600px){.qt .tfn,.fmt .tfn{display:none}.qt .tcd,.fmt .tcd{display:inline}.qt td:first-child,.fmt td:first-child{min-width:0}}
+.qt .lg,.fmt .lg{margin-right:6px}.qt .nwr,.fmt .nwr{white-space:nowrap}
 .stw{overflow:auto;max-height:max(320px,calc(100vh - 230px));scroll-margin-top:200px;margin:0 -4px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .st{border-collapse:separate;border-spacing:0;width:auto;min-width:100%;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .st th,.st td{padding:7px 5px;text-align:right;border-bottom:1px solid var(--line)}
@@ -299,7 +309,7 @@ html.teamsel .bar:not([style*="var(--lo)"]){box-shadow:0 0 0 .25px var(--hiLine)
     <label>Age range<select id="fAge"><option value="0">All ages</option></select></label>
 
     <button id="fClr" class="clr" type="button">Clear filters</button>
-</div><nav class="wrap snav" id="snav" aria-label="Sections"><a href="#raceCard">Standings</a><a href="#resCard">Results</a><a href="#poCard">Play-offs</a><a href="#teamCards">Teams</a><a href="#szCard">Shooting</a><a href="#profCard">Players</a><a href="#stCard">Player stats</a><a href="#mapCard">Map</a></nav></div>
+</div><nav class="wrap snav" id="snav" aria-label="Sections"><a href="#raceCard">Standings</a><a href="#resCard">Results</a><a href="#poCard">Play-offs</a><a href="#teamCards">Teams</a><a href="#sitCard">Situations</a><a href="#qCard">Quarters</a><a href="#fmCard">Form</a><a href="#szCard">Shooting</a><a href="#profCard">Players</a><a href="#stCard">Player stats</a><a href="#mapCard">Map</a></nav></div>
 
 <!-- key figures row: hidden for now (remove "hidden" to bring it back) -->
 <section class="figband" hidden><div class="wrap figs" id="figs"></div></section>
@@ -376,6 +386,26 @@ html.teamsel .bar:not([style*="var(--lo)"]){box-shadow:0 0 0 .25px var(--hiLine)
       </div>
     </div>
   </div>
+  <div class="grid grid2" id="sitCards">
+    <div class="card" id="sitCard">
+      <h2>Team situations, form and schedule</h2>
+      <p class="sub" id="siS"></p>
+      <div class="tabs sitabs" id="siTabs" role="group" aria-label="Statistic"></div>
+      <p class="def" id="siD"></p>
+      <div class="teams sil" id="siL"></div>
+    </div>
+    <div class="card" id="qCard">
+      <h2>Scoring by quarter</h2>
+      <p class="sub" id="qS"></p>
+      <div class="tabs" id="qT" role="group" aria-label="What to show"></div>
+      <div class="stw"><table class="st qt" id="qTab"></table></div>
+    </div>
+  </div>
+  <div class="card" id="fmCard">
+    <h2>Form, home and away, and game situations</h2>
+    <p class="sub" id="fmS"></p>
+    <div class="stw"><table class="st fmt" id="fmT"></table></div>
+  </div>
   <div class="card" id="szCard">
     <h2 id="szT">Shooting by court zone</h2>
     <p class="sub" id="szS"></p>
@@ -443,7 +473,8 @@ html.teamsel .bar:not([style*="var(--lo)"]){box-shadow:0 0 0 .25px var(--hiLine)
 {
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f1=d3.format('.1f'),pct=d3.format('.0%');
-const S={part:'all',sz:'t',szp:-1,v1:'cmp',v2:'cmp',v3:'cmp',vs:-1,te:'epg',ts:'pts',td:'opp',age:0,stg:0,lc:'',cit:'',team:-1,pos:'A',gp:2,q:'',metric:'eff',sort:'eff',dir:-1,all:false};
+const QBLUE='light-dark(#2B6CB0,#5B9BE6)',QRED='light-dark(#D0453B,#E5675D)';   // heat colours: blue (better) to red (worse), readable with colour blindness
+const S={si:'qw',part:'all',sz:'t',szp:-1,v1:'cmp',v2:'cmp',v3:'cmp',vs:-1,te:'epg',ts:'pts',td:'opp',age:0,stg:0,lc:'',cit:'',team:-1,pos:'A',gp:2,q:'',metric:'eff',sort:'eff',dir:-1,all:false};
 const M=[['eff','Efficiency'],['pts','Points'],['ast','Assists'],['reb','Rebounds'],['stl','Steals'],['blk','Blocks'],['fg','FG%'],['min','Minutes'],['pm','Plus-minus']];
 const sgn=t=>/^[-−]/.test(t)?'−'+t.slice(1):(/^0(\.0+)?$/.test(t)?'':'+')+t;   // +4.5, −2.0, 0
 const tip=document.getElementById('tip');
@@ -572,6 +603,7 @@ function fromURL(){
   const ls=g('stat');if(M.some(m=>m[0]===ls))S.metric=ls;
   const ts=g('scoring');if(TSM.some(m=>m[0]===ts))S.ts=ts;else if(ts==='ortg')S.te=ts;   // older links: Off. rating used to be under scoring
   const te=g('teamstat');if(TEM.some(m=>m[0]===te))S.te=te;else if(TDM.some(m=>m[0]===te))S.td=te;   // older links: defensive stats used to be under teamstat
+  const si=g('situation');if(SSTAT[si])S.si=si;
   const td=g('defstat');if(TDM.some(m=>m[0]===td))S.td=td;
   if(g('shots')==='conceded')S.sz='o';{const sp=g('shooter');if(sp){const p=D.find(p=>slug(p.n)===sp);if(p)S.szp=p.ix}}
   if(g('scoringview')==='time')S.v1='time';if(g('teamstatview')==='time')S.v2='time';if(g('defview')==='time')S.v3='time';
@@ -585,7 +617,7 @@ function toURL(){
   if(S.stg)q.set('stage',STGK[S.stg]);if(S.lc)q.set('league',S.lc);if(S.cit)q.set('citizenship',S.cit);
   if(S.pos!=='A')q.set('position',POSK[S.pos]);if(S.age)q.set('age',`${S.age}-${S.age+4}`);if(S.gp!==2)q.set('games',S.gp);
   if(S.metric!=='eff')q.set('stat',S.metric);if(S.ts!=='pts')q.set('scoring',S.ts);if(S.te!=='epg')q.set('teamstat',S.te);
-  if(S.td!=='opp')q.set('defstat',S.td);if(S.sz==='o')q.set('shots','conceded');if(S.szp>=0&&D[S.szp])q.set('shooter',slug(D[S.szp].n));
+  if(S.td!=='opp')q.set('defstat',S.td);if(S.si!=='qw')q.set('situation',S.si);if(S.sz==='o')q.set('shots','conceded');if(S.szp>=0&&D[S.szp])q.set('shooter',slug(D[S.szp].n));
   if(S.v1==='time')q.set('scoringview','time');if(S.v2==='time')q.set('teamstatview','time');if(S.v3==='time')q.set('defview','time');
   const u=location.pathname+(q.toString()?'?'+q.toString().replace(/%2C/g,','):'')+location.hash;
   if(u!==location.pathname+location.search+location.hash)try{history.replaceState(null,'',u)}catch(e){}
@@ -955,6 +987,8 @@ function update(){
   const rOff=S.pos!=='A'||!!S.cit||!!S.age||S.part==='po';document.getElementById('raceCard').hidden=rOff;if(rOff)stopRace();
   // team scoring / efficiency are hidden with a position or age filter
   const tOff=S.pos!=='A'||!!S.age;document.getElementById('teamCards').hidden=tOff;
+  // situations, quarters and form: about teams, hidden like the team cards
+  for(const id of ['sitCards','fmCard'])document.getElementById(id).hidden=tOff;if(!tOff){situations();quarters();form()}
   // results grid: about teams, so hidden while a player filter (citizenship, position or age) is on
   const resOff=!!S.cit||S.pos!=='A'||!!S.age;document.getElementById('resCard').hidden=resOff||S.part==='po';document.getElementById('poCard').hidden=resOff||S.part==='pre'||!HASPO;
   figs();scatter();leaders();ages();cits();map();if(!tOff)teams();document.getElementById('szCard').hidden=!SHZ;if(SHZ)zones();compare();counts();if(!rOff)race(0);stats();if(!resOff){if(S.part!=='po')results();if(S.part!=='pre'&&HASPO)playoffs()}shares();
@@ -1451,6 +1485,110 @@ function alignTeams(){
   if(dy>0)pad.style.minHeight=(pad.offsetHeight+dy)+'px';else if(dy<0)pad1.style.minHeight=(pad1.offsetHeight-dy)+'px';
 }
 addEventListener('resize',()=>{if(TM.length)alignTeams()});
+// ---- team situations, form and schedule; scoring by quarter; form table (from the results and the box scores' quarter scores) ----
+// all follow the season-part filter; a game decided by 5 points or less is "close"; overtime is not in the quarter scores
+const isClose=g=>Math.abs(g.hs-g.as)<=5;
+function sitMetrics(){
+  const G=GAMES.filter(partOk),F=FIX.filter(partOk);
+  const base=TEAMS.map((n,i)=>{const gs=G.filter(g=>g.h===i||g.a===i),w=gs.filter(g=>(g.h===i)===(g.hs>g.as)).length;return{i,gp:gs.length,wp:gs.length?w/gs.length*100:null}});
+  const wp=new Map(base.map(t=>[t.i,t.wp]));
+  return base.map(t=>{const i=t.i,mine=g=>g.h===i||g.a===i,won=g=>(g.h===i)===(g.hs>g.as);
+    const gs=G.filter(mine).sort((a,b)=>a.date.localeCompare(b.date)),hm=gs.filter(g=>g.h===i),aw=gs.filter(g=>g.a===i);
+    const rec=a=>({w:a.filter(won).length,l:a.length-a.filter(won).length,n:a.length}),pf=g=>g.h===i?g.hs:g.as,pa=g=>g.h===i?g.as:g.hs;
+    const cl=gs.filter(isClose),last=gs.slice(-5);
+    let st=0;for(let k=gs.length-1;k>=0;k--){if(won(gs[k])===won(gs[gs.length-1]))st++;else break}
+    // quarters (games with quarter scores), from this team's side
+    const fq=F.filter(f=>f.q&&f.hs!=null&&mine(f)).map(f=>{const [a,b]=f.h===i?f.q:[f.q[1],f.q[0]];return{a,b,won:(f.h===i)===(f.hs>f.as),close:isClose(f)}});
+    const ht=fq.map(g=>({...g,d:g.a[0]+g.a[1]-g.b[0]-g.b[1]})),lead=ht.filter(g=>g.d>0),trail=ht.filter(g=>g.d<0);
+    const q4=fq.filter(g=>g.a[3]>g.b[3]).length,q4c=fq.filter(g=>g.close),q4cw=q4c.filter(g=>g.a[3]>g.b[3]).length;
+    const qs=[0,1,2,3].map(k=>({pf:fq.length?d3.mean(fq,g=>g.a[k]):null,pa:fq.length?d3.mean(fq,g=>g.b[k]):null}));
+    const qw=fq.length?d3.sum(fq,g=>g.a.filter((v,k)=>v>g.b[k]).length)/fq.length:null;
+    // schedule: opponents' current win % (in this season part), averaged over the games played and the games still to play
+    const opp=f=>f.h===i?f.a:f.h,fut=F.filter(f=>mine(f)&&f.hs==null);
+    const ow=a=>a.length?d3.mean(a,f=>wp.get(opp(f))??0):null;
+    // players (box-score totals for this season part): 3-pointers' share of the team's points, top scorer's share
+    const ps=D.filter(p=>p.t===i),tp=d3.sum(ps,p=>p.pts||0),top=d3.max(ps,p=>p.pts||0)||0,p3=d3.sum(ps,p=>p.tpm||0);
+    return{...t,home:rec(hm),away:rec(aw),hppg:hm.length?d3.mean(hm,pf):null,appg:aw.length?d3.mean(aw,pf):null,hopp:hm.length?d3.mean(hm,pa):null,aopp:aw.length?d3.mean(aw,pa):null,
+      close:rec(cl),clp:cl.length?cl.filter(won).length/cl.length*100:null,last:last.map(won),l5:last.length?d3.mean(last,g=>pf(g)-pa(g)):null,streak:gs.length?(won(gs[gs.length-1])?'W':'L')+st:'–',
+      lead:{n:lead.length,w:lead.filter(g=>g.won).length},trail:{n:trail.length,w:trail.filter(g=>g.won).length},
+      leadp:lead.length?lead.filter(g=>g.won).length/lead.length*100:null,comeb:trail.filter(g=>g.won).length,
+      qw,q4:fq.length?q4/fq.length*100:null,q4c:{n:q4c.length,w:q4cw},qs,sos:ow(gs),sosr:ow(fut),nfut:fut.length,
+      p3s:tp?p3*3/tp*100:null,tops:tp?top/tp*100:null}});
+}
+const SGRP={qw:'Quarters and situations',l5:'Form and schedule',p3s:'Players'};
+// key: [label, definition, sort lowest first, percentage]
+const SSTAT={qw:['Quarters won','Quarters won per game, out of 4 (a tied quarter is not won; overtime not counted).'],
+  q4:['4th quarters won','Share of games in which the team won the 4th quarter.',0,1],
+  leadp:['Won when leading at half','Of the games the team led at half-time, the share it won. Teams that never led at half-time are left out.',0,1],
+  comeb:['Comebacks','Games won after trailing at half-time (number).'],
+  clp:['Close games','Win % in games decided by 5 points or less. Teams without a close game are left out.',0,1],
+  l5:['Last 5 games','Point difference per game over the team’s last 5 games.'],
+  sos:['Opponents so far','Average win % of the opponents already played, one value per game: higher means a harder schedule so far.',0,1],
+  sosr:['Opponents to come','Average win % of the opponents still to play: lower means an easier end of the phase. Lowest first; teams with no game left are left out.',1,1],
+  p3s:['3-pt share of points','Share of the team’s points scored from 3-pointers (box-score totals).',0,1],
+  tops:['Top scorer’s share','Share of the team’s points scored by its top scorer: high means the team relies on one player.',0,1]};
+const SORD=['qw','q4','leadp','comeb','clp','l5','sos','sosr','p3s','tops'];
+const rowc=i=>i===S.team?'sel':S.team>=0&&i===S.vs?'vsel':'';
+const sitHl=()=>{   // teams highlighted: as in the team cards (stage, league country, team, citizenship on the roster)
+  const rost=S.cit?new Set(D.filter(p=>!p.gone&&p.c.includes(S.cit)).map(p=>p.t)):null,tf=S.stg||S.lc||S.team>=0||rost;
+  return i=>!tf||(stgOk(i)&&(!S.lc||TC[i]===S.lc)&&(S.team<0||i===S.team)&&(!rost||rost.has(i)))};
+const PRT=()=>S.part==='all'?'':` (${PNAME[S.part]})`;
+function situations(){
+  const k=S.si,[lab,def,low,pc]=SSTAT[k],T=sitMetrics().filter(t=>t.gp&&t[k]!=null).sort((a,b)=>low?a[k]-b[k]:b[k]-a[k]),keep=sitHl();
+  document.getElementById('siTabs').innerHTML=SORD.map(kk=>(SGRP[kk]?`<div class="tg">${SGRP[kk]}</div>`:'')+`<button type="button" data-k="${kk}" aria-pressed="${kk===k}">${SSTAT[kk][0]}</button>`).join('');
+  document.querySelectorAll('#siTabs button').forEach(b=>b.onclick=()=>{S.si=b.dataset.k;situations();toURL()});
+  document.getElementById('siD').textContent=def;
+  const el=document.getElementById('siL');if(!T.length){el.innerHTML='<div class="empty">No team to show for this statistic yet.</div>';return}
+  const vv=d=>d[k],dv=k==='l5',mn=dv?Math.min(0,d3.min(T,vv)):0,mx=pc?100:k==='qw'?4:Math.max(0,d3.max(T,vv)),rg=(mx-mn)||1,bl=v=>(Math.min(v,0)-mn)/rg*100,bw=v=>Math.abs(v)/rg*100;
+  const av=k==='comeb'?d3.mean(T,vv):d3.sum(T,t=>t[k]*t.gp)/d3.sum(T,t=>t.gp),fmt=v=>pc?Math.round(v)+'%':k==='comeb'?(Number.isInteger(v)?String(v):f1(v)):dv?sgn0(v):f1(v);
+  const ax=(av-mn)/rg*100,al=ax<18?'l':ax>82?'r':'c';
+  el.innerHTML=`<div class="trow avgr" aria-hidden="true"><span></span><div class="tb"><div class="bw"><span style="visibility:hidden;display:flex">${LOGO(T[0].i)}</span><div class="bt"><span class="avlab ${al}" style="left:${ax}%">League average: ${fmt(av)}</span></div></div></div><span></span></div>`+
+    T.map((d,j)=>`<div class="trow ${d.i===S.team?'on':d.i===S.vs?'on2':''}" tabindex="0" role="button" data-i="${d.i}"><span class="rk">${j+1}</span><div class="tb"><span>${esc(TEAMS[d.i])} <small style="color:var(--ink2)">— ${d.gp} games</small></span><div class="bw">${LOGO(d.i)}<div class="bt"><div class="bar" style="margin-left:${bl(vv(d))}%;width:${Math.max(.5,bw(vv(d)))}%${S.team>=0&&d.i===S.vs?';background:var(--vs)':keep(d.i)?'':';background:var(--lo)'}"></div><i class="avgl" style="left:${ax}%"></i></div></div></div><span class="val">${fmt(vv(d))}</span></div>`).join('');
+  el.querySelectorAll('.trow[data-i]').forEach(r=>{const go=()=>pickTeam(+r.dataset.i);r.onclick=go;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+  document.getElementById('siS').textContent=`The ${T.length} teams ranked by the statistic chosen below${PRT()}; the dashed line is the league average (weighted by games played; for comebacks, the average per team). From the results and the quarter scores of the FIBA LiveStats box scores. Click a team to select it.`;
+}
+const sgn0=v=>(v>0?'+':'')+f1(v).replace('-','−');
+// ---- scoring by quarter: average points scored / conceded / difference in each quarter (heat colours: blue = better, red = worse) ----
+let QV='dif';
+function quarters(){
+  const T=sitMetrics().filter(t=>t.qs[0].pf!=null),V={dif:'Difference',pf:'Points scored',pa:'Points conceded'};
+  document.getElementById('qT').innerHTML=Object.entries(V).map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${k===QV}">${l}</button>`).join('');
+  document.querySelectorAll('#qT button').forEach(b=>b.onclick=()=>{QV=b.dataset.k;quarters()});
+  const val=(t,k)=>QV==='dif'?t.qs[k].pf-t.qs[k].pa:t.qs[k][QV],tot=t=>d3.sum([0,1,2,3],k=>val(t,k));
+  T.sort((a,b)=>QV==='pa'?tot(a)-tot(b):tot(b)-tot(a));
+  const all=T.flatMap(t=>[0,1,2,3].map(k=>val(t,k))),lg=[0,1,2,3].map(k=>d3.mean(T,t=>val(t,k)));
+  const mean=d3.mean(all),mx=QV==='dif'?d3.max(all,Math.abs)||1:d3.max(all,v=>Math.abs(v-mean))||1;
+  const col=v=>{let z=QV==='dif'?v/mx:(v-mean)/mx;if(QV==='pa')z=-z;z=Math.max(-1,Math.min(1,z));const a=Math.round(Math.abs(z)*55);return z>=0?`color-mix(in srgb,${QBLUE} ${a}%,transparent)`:`color-mix(in srgb,${QRED} ${a}%,transparent)`};
+  const fmt=v=>QV==='dif'?sgn0(v):f1(v);
+  document.getElementById('qTab').innerHTML=`<thead><tr><th>Team</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th><th>Game</th></tr></thead><tbody>`+
+    T.map(t=>`<tr class="${rowc(t.i)}"><td><span class="nwr">${LOGO(t.i)}<span class="tfn">${esc(TEAMS[t.i])}</span><span class="tcd">${esc(TCODE[t.i])}</span></span></td>${[0,1,2,3].map(k=>`<td class="hc" style="background:${col(val(t,k))}" title="Q${k+1}: ${f1(t.qs[k].pf)} scored, ${f1(t.qs[k].pa)} conceded">${fmt(val(t,k))}</td>`).join('')}<td><b>${fmt(tot(t))}</b></td></tr>`).join('')+
+    `<tr><td><small>League average</small></td>${lg.map(v=>`<td><small>${fmt(v)}</small></td>`).join('')}<td><small>${fmt(d3.sum(lg))}</small></td></tr></tbody>`;
+  document.querySelectorAll('#qTab tbody tr').forEach((tr,j)=>{if(T[j]){tr.style.cursor='pointer';tr.onclick=()=>pickTeam(T[j].i)}});
+  const F=FIX.filter(f=>partOk(f)&&f.q&&f.hs!=null),ot=F.filter(f=>d3.sum(f.q[0])!==f.hs||d3.sum(f.q[1])!==f.as).length;
+  document.getElementById('qS').textContent=`Average ${V[QV].toLowerCase()} per game in each quarter${PRT()}, from the quarter scores of the ${F.length} games with a box score. `+(QV==='dif'?'Blue: the team wins that quarter on average; red: it loses it. ':QV==='pf'?'Bluer: more points than the league average; redder: fewer. ':'Bluer: fewer points conceded than the league average; redder: more. ')+(ot?`${ot} game${ot>1?'s':''} went to overtime; overtime points are not included. `:'')+'Hover a cell for points scored and conceded; click a team to select it.';
+}
+// ---- form, home and away, situations: one sortable row per team ----
+let FM={k:'wp',dir:-1};
+const FMC=[['n','Team'],['wp','Record'],['last','Last 5'],['streak','Streak'],['l5','Last 5<br>diff/game'],['hw','Home'],['aw','Away'],['hp','Home<br>pts for–against'],['ap','Away<br>pts for–against'],
+  ['clp','Close games<br>(≤ 5 pts)'],['leadp','Leading at half<br>→ won'],['tr','Trailing at half<br>→ won'],['q4','4th quarter<br>won'],['q4c','4th quarter won<br>in close games'],['sos','Opponents’<br>win % so far'],['sosr','Opponents’ win %<br>to come']];
+function form(){
+  const T=sitMetrics().filter(t=>t.gp),pct=v=>v==null?'–':Math.round(v)+'%',r=o=>`${o.w}–${o.l}`;
+  const v=(t,k)=>k==='n'?TEAMS[t.i]:k==='last'?d3.sum(t.last,w=>w?1:0):k==='streak'?(t.streak[0]==='W'?1:-1)*+t.streak.slice(1):k==='hw'?(t.home.n?t.home.w/t.home.n:-1):k==='aw'?(t.away.n?t.away.w/t.away.n:-1):
+    k==='hp'?(t.hppg??-99)-(t.hopp??0):k==='ap'?(t.appg??-99)-(t.aopp??0):k==='tr'?(t.trail.n?t.trail.w/t.trail.n:-1):k==='q4c'?(t.q4c.n?t.q4c.w/t.q4c.n:-1):(t[k]??-1);
+  T.sort((a,b)=>{const x=v(a,FM.k),y=v(b,FM.k);return(typeof x==='string'?x.localeCompare(y):x-y)*FM.dir});
+  const c=(t,k)=>k==='n'?`<span class="nwr">${LOGO(t.i)}<span class="tfn">${esc(TEAMS[t.i])}</span><span class="tcd">${esc(TCODE[t.i])}</span></span>`:k==='wp'?`${t.home.w+t.away.w}–${t.home.l+t.away.l} <small>(${pct(t.wp)})</small>`:k==='last'?`<span class="wl">${t.last.map(w=>`<i class="${w?'w':'l'}">${w?'W':'L'}</i>`).join('')}</span>`:k==='streak'?t.streak:
+    k==='l5'?(t.l5==null?'–':sgn0(t.l5)):k==='hw'?`${r(t.home)} <small>(${t.home.n?pct(t.home.w/t.home.n*100):'–'})</small>`:k==='aw'?`${r(t.away)} <small>(${t.away.n?pct(t.away.w/t.away.n*100):'–'})</small>`:
+    k==='hp'?(t.hppg==null?'–':`${f1(t.hppg)}–${f1(t.hopp)}`):k==='ap'?(t.appg==null?'–':`${f1(t.appg)}–${f1(t.aopp)}`):k==='clp'?(t.close.n?`${r(t.close)} <small>(${pct(t.clp)})</small>`:'–'):
+    k==='leadp'?(t.lead.n?`${t.lead.w}/${t.lead.n} <small>(${pct(t.leadp)})</small>`:'–'):k==='tr'?(t.trail.n?`${t.trail.w}/${t.trail.n} <small>(${pct(t.trail.w/t.trail.n*100)})</small>`:'–'):k==='q4'?pct(t.q4):
+    k==='q4c'?(t.q4c.n?`${t.q4c.w}/${t.q4c.n}`:'–'):k==='sos'?pct(t.sos):k==='sosr'?(t.nfut?`${pct(t.sosr)} <small>(${t.nfut})</small>`:'–'):'';
+  const Tb=document.getElementById('fmT');
+  Tb.innerHTML=`<thead><tr>${FMC.map(([k,l])=>`<th data-k="${k}"${FM.k===k?` aria-sort="${FM.dir<0?'descending':'ascending'}"`:''}>${l}</th>`).join('')}</tr></thead><tbody>`+
+    T.map(t=>`<tr class="${rowc(t.i)}">${FMC.map(([k])=>`<td>${c(t,k)}</td>`).join('')}</tr>`).join('')+'</tbody>';
+  Tb.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;FM.dir=FM.k===k?-FM.dir:(k==='n'?1:-1);FM.k=k;form()});
+  Tb.querySelectorAll('tbody tr').forEach((tr,j)=>{tr.style.cursor='pointer';tr.onclick=()=>pickTeam(T[j].i)});
+  document.getElementById('fmS').textContent=`Record${PRT()} and last five results (oldest to newest), current streak, and point difference per game over the last five; home and away records with points scored–conceded per game; close games: decided by 5 points or less; `+
+    'leading or trailing at half-time: how many of those games the team won (from the quarter scores); 4th quarter won: share of games, and in close games; opponents’ win %: their current win %, averaged over the games already played and over the games still to play (number of games in brackets). Click a column title to sort, a team to select it.';
+}
 function teams(){
   const pc=['fg','p2','p3','ft'].includes(S.ts),nt=TM.filter(t=>t.gp).length;
   // stage, league country, team, citizenship and age range narrow the lists; ranks stay those of the full table.
