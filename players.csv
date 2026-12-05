@@ -1,29 +1,32 @@
 ﻿team,player,no,pos,gp,gs,min,pts,fgm,fga,tpm,tpa,ftm,fta,oreb,dreb,reb,ast,stl,blk,to,pf,pm,eff,min_pg,pts_pg,reb_pg,ast_pg,eff_pg,fg_pct,tp_pct,ft_pct
-Baden Basket 54,Skylar Vann,0,Forward,9,8,289.7,175,75,133,6,19,19,29,37,38,75,36,18,4,22,11,162,218,32.2,19.4,8.3,4,24.2,56.4,31.6,65.5
+Baden Basket 54,Skylar Vann,0,Forward,10,9,322.9,201,85,149,7,22,24,34,37,46,83,42,19,4,22,12,196,253,32.3,20.1,8.3,4.2,25.3,57,31.8,70.6
+Baden Basket 54,Annika Soltau,12,Guard,10,5,283,183,65,128,6,17,47,61,25,60,85,27,16,15,24,12,178,225,28.3,18.3,8.5,2.7,22.5,50.8,35.3,77
+Baden Basket 54,Cinzia Ferrari,7,Point guard,10,9,271.6,49,17,39,5,16,10,15,4,19,23,32,13,2,23,21,129,69,27.2,4.9,2.3,3.2,6.9,43.6,31.3,66.7
 Baden Basket 54,Sharline Hulliger,9,Guard,9,9,262.9,129,48,109,13,34,20,43,13,30,43,29,28,5,30,29,150,120,29.2,14.3,4.8,3.2,13.3,44,38.2,46.5
-Baden Basket 54,Annika Soltau,12,Guard,9,4,247.7,162,58,117,6,17,40,52,24,53,77,21,15,14,21,10,152,197,27.5,18,8.6,2.3,21.9,49.6,35.3,76.9
 Baden Basket 54,Leilani Kapinus,0,Guard,8,8,242.7,192,75,115,7,18,35,55,29,73,102,37,32,6,31,21,177,278,30.3,24,12.8,4.6,34.8,65.2,38.9,63.6
-Baden Basket 54,Cinzia Ferrari,7,Point guard,9,8,232.6,38,14,33,4,15,6,9,4,14,18,26,13,0,20,18,105,53,25.8,4.2,2,2.9,5.9,42.4,26.7,66.7
-Baden Basket 54,Klara Bartkowska,3,Small forward,9,7,198.2,48,20,48,3,16,5,7,7,12,19,9,8,2,19,20,45,37,22,5.3,2.1,1,4.1,41.7,18.8,71.4
-Baden Basket 54,Ana Volk,4,Point guard,7,1,112.4,9,4,19,1,7,0,4,5,3,8,11,4,1,14,8,42,0,16.1,1.3,1.1,1.6,0,21.1,14.3,0
-Baden Basket 54,Giulia Simeone,2,Guard,8,0,105.7,21,7,19,4,7,3,4,1,10,11,8,8,0,10,9,59,25,13.2,2.6,1.4,1,3.1,36.8,57.1,75
+Baden Basket 54,Klara Bartkowska,3,Small forward,10,8,222.7,55,22,56,3,18,8,13,8,14,22,11,10,2,20,24,49,41,22.3,5.5,2.2,1.1,4.1,39.3,16.7,61.5
+Baden Basket 54,Ana Volk,4,Point guard,8,2,134.6,16,6,25,2,9,2,6,5,5,10,12,5,1,14,11,64,7,16.8,2,1.3,1.5,0.9,24,22.2,33.3
+Baden Basket 54,Giulia Simeone,2,Guard,9,0,121.5,25,9,22,4,7,3,4,2,11,13,8,9,0,10,11,59,31,13.5,2.8,1.4,0.9,3.4,40.9,57.1,75
 Baden Basket 54,Klara Majdandzic,16,Guard,6,0,62.2,12,6,17,0,1,0,0,3,4,7,1,2,1,5,7,23,7,10.4,2,1.2,0.2,1.2,35.3,0,
-Baden Basket 54,Lena Sakotic,19,Point guard,5,0,30.5,3,1,5,0,3,1,1,2,2,4,1,0,0,3,2,11,1,6.1,0.6,0.8,0.2,0.2,20,0,100
+Baden Basket 54,Lena Sakotic,19,Point guard,6,0,33.5,9,3,7,2,5,1,1,2,2,4,1,0,0,3,3,15,7,5.6,1.5,0.7,0.2,1.2,42.9,40,100
+Baden Basket 54,Cinzia Tomezzoli,8,Guard,1,0,27,7,3,5,1,3,0,2,2,4,6,3,1,0,1,3,11,12,27,7,6,3,12,60,33.3,0
 Baden Basket 54,Luana Liebi,8,,1,0,10.1,2,1,3,0,2,0,0,1,0,1,0,1,0,1,0,2,1,10.1,2,1,0,1,33.3,0,
 Baden Basket 54,Nora Brunner,5,G,1,0,5.3,2,1,2,0,0,0,0,0,0,0,0,0,0,1,0,2,0,5.3,2,0,0,0,50,,
 Baden Basket 54,Laura Rodriguez Da Cruz,11,Guard,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,,
-BBC Troistorrents-Chablais,Evan Miller,0,Small forward,9,9,320.5,157,61,156,18,64,17,22,7,47,54,21,8,3,29,13,-121,114,35.6,17.4,6,2.3,12.7,39.1,28.1,77.3
-BBC Troistorrents-Chablais,Lydia Melaschenko,33,Point guard,9,9,300.4,107,28,86,19,59,32,39,10,19,29,23,19,2,22,29,-86,93,33.4,11.9,3.2,2.6,10.3,32.6,32.2,82.1
-BBC Troistorrents-Chablais,Yeinny Dihigo Bravo,11,Forward,9,8,261.4,105,46,93,0,3,13,28,22,52,74,11,8,1,21,16,-115,116,29,11.7,8.2,1.2,12.9,49.5,0,46.4
-BBC Troistorrents-Chablais,Nadia Constantin,4,Point guard,8,8,225.4,85,32,101,12,47,9,12,8,14,22,11,5,0,17,17,-66,34,28.2,10.6,2.8,1.4,4.3,31.7,25.5,75
-BBC Troistorrents-Chablais,Alice Mauler,10,Guard,8,3,162.8,43,17,46,4,13,5,8,9,27,36,6,10,3,17,15,-80,49,20.4,5.4,4.5,0.8,6.1,37,30.8,62.5
-BBC Troistorrents-Chablais,Ivanie Tacconi,15,Forward,9,4,160.1,21,7,33,1,7,6,10,6,27,33,12,11,5,14,17,-90,38,17.8,2.3,3.7,1.3,4.2,21.2,14.3,60
+BBC Troistorrents-Chablais,Evan Miller,0,Small forward,10,10,359.3,178,70,175,20,73,18,23,7,50,57,21,9,3,32,14,-144,126,35.9,17.8,5.7,2.1,12.6,40,27.4,78.3
+BBC Troistorrents-Chablais,Lydia Melaschenko,33,Point guard,10,10,316.2,110,29,89,20,61,32,39,10,21,31,23,19,2,24,29,-89,94,31.6,11,3.1,2.3,9.4,32.6,32.8,82.1
+BBC Troistorrents-Chablais,Yeinny Dihigo Bravo,11,Forward,10,9,289.6,118,51,105,0,3,16,32,24,55,79,11,9,1,22,19,-136,126,29,11.8,7.9,1.1,12.6,48.6,0,50
+BBC Troistorrents-Chablais,Nadia Constantin,4,Point guard,9,9,251.4,93,35,109,13,49,10,14,10,16,26,14,6,0,19,21,-86,42,27.9,10.3,2.9,1.6,4.7,32.1,26.5,71.4
+BBC Troistorrents-Chablais,Alice Mauler,10,Guard,9,4,182.4,44,17,49,4,15,6,12,9,31,40,6,10,3,17,16,-103,48,20.3,4.9,4.4,0.7,5.3,34.7,26.7,50
+BBC Troistorrents-Chablais,Ivanie Tacconi,15,Forward,10,4,176.9,23,8,35,1,7,6,10,6,27,33,12,12,5,16,21,-94,38,17.7,2.3,3.3,1.2,3.8,22.9,14.3,60
 BBC Troistorrents-Chablais,Tyasia Freeman,2,Forward,5,4,136.2,56,24,47,0,0,8,12,14,21,35,10,10,5,9,8,-18,80,27.2,11.2,7,2,16,51.1,,66.7
-BBC Troistorrents-Chablais,Jade Krummenacher,5,Small forward,9,0,111.5,12,4,20,2,9,2,4,7,9,16,6,3,0,17,10,-37,2,12.4,1.3,1.8,0.7,0.2,20,22.2,50
+BBC Troistorrents-Chablais,Jade Krummenacher,5,Small forward,10,0,131.5,17,5,21,3,10,4,6,8,11,19,7,4,0,18,14,-42,11,13.2,1.7,1.9,0.7,1.1,23.8,30,66.7
 BBC Troistorrents-Chablais,Naomie Djitik,7,Guard,6,0,74,7,2,14,1,8,2,2,7,8,15,3,4,0,4,15,-38,13,12.3,1.2,2.5,0.5,2.2,14.3,12.5,100
+BBC Troistorrents-Chablais,Reagan Bradley,2,Point guard,1,0,28.7,11,4,11,0,1,3,4,0,3,3,1,0,0,2,3,-16,5,28.7,11,3,1,5,36.4,0,75
 BBC Troistorrents-Chablais,Reagan Elizabeth Bradley,2,Point guard,1,0,20.3,4,1,6,0,2,2,2,0,1,1,0,0,0,6,2,-6,-6,20.3,4,1,0,-6,16.7,0,100
 BBC Troistorrents-Chablais,Andrea Maric,8,Guard,2,0,16.6,1,0,1,0,0,1,2,1,2,3,0,0,0,3,1,-5,-1,8.3,0.5,1.5,0,-0.5,0,,50
 BBC Troistorrents-Chablais,Lucile Monti,6,Small forward,3,0,10.8,0,0,1,0,1,0,0,0,0,0,2,1,0,1,0,-3,1,3.6,0,0,0.7,0.3,0,0,
+BBC Troistorrents-Chablais,Zoya Esperance Clavel,8,,1,0,6.3,0,0,1,0,0,0,0,0,0,0,0,0,0,0,3,-10,-1,6.3,0,0,0,-1,0,,
 BC Alte Kanti Aarau,Ella Elizabeth Murphy Wiebe,0,Forward,9,9,307.9,167,66,114,2,5,33,47,29,47,76,21,14,5,36,23,-33,185,34.2,18.6,8.4,2.3,20.6,57.9,40,70.2
 BC Alte Kanti Aarau,Martina Guthauser,21,Guard,9,9,289.7,68,26,72,10,39,6,6,2,44,46,22,24,2,27,22,-61,89,32.2,7.6,5.1,2.4,9.9,36.1,25.6,100
 BC Alte Kanti Aarau,Enisa Semanjaku,13,Small forward,8,7,237.5,105,42,117,4,34,17,27,15,32,47,27,28,1,29,22,-28,94,29.7,13.1,5.9,3.4,11.8,35.9,11.8,63
@@ -50,22 +53,22 @@ BCF Elfic Fribourg,Martha Balunga,2,Point guard,7,0,71.9,15,4,15,0,2,7,10,1,10,1
 BCF Elfic Fribourg,Sara Van Der Kaaij,3,Point guard,5,0,23.7,0,0,3,0,2,0,0,1,1,2,4,1,1,2,3,11,3,4.7,0,0.4,0.8,0.6,0,0,
 BCF Elfic Fribourg,Nadine Furrer,7,Guard,2,0,4.2,0,0,0,0,0,0,0,0,2,2,0,0,0,0,0,-5,2,2.1,0,1,0,1,,,
 BCF Elfic Fribourg,Veronika Bernardini,1,Small forward,1,0,1.6,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,-1,-1,1.6,0,0,0,-1,0,,
+Espérance Sportive Pully,Mujinga Vader,2,Guard,9,9,247.4,42,20,65,2,18,0,2,16,31,47,10,17,0,43,26,-238,26,27.5,4.7,5.2,1.1,2.9,30.8,11.1,0
 Espérance Sportive Pully,Malvina Mroczek,0,Guard,7,7,225.5,58,22,61,8,25,6,11,9,20,29,13,7,0,33,15,-232,30,32.2,8.3,4.1,1.9,4.3,36.1,32,54.5
-Espérance Sportive Pully,Mujinga Vader,2,Guard,8,8,225.3,38,18,63,2,18,0,2,15,27,42,10,17,0,42,25,-249,18,28.2,4.8,5.3,1.3,2.3,28.6,11.1,0
-Espérance Sportive Pully,Anna Brenna,0,Small forward,7,7,172.2,60,20,80,7,24,13,19,8,19,27,2,9,0,18,16,-186,14,24.6,8.6,3.9,0.3,2,25,29.2,68.4
+Espérance Sportive Pully,Anna Brenna,24,Small forward,8,8,203.2,77,24,87,9,27,20,27,8,27,35,4,13,0,19,20,-159,40,25.4,9.6,4.4,0.5,5,27.6,33.3,74.1
+Espérance Sportive Pully,Gabriela Pimentel De Barros Falcao,33,Forward,5,5,177.9,75,32,78,7,14,4,6,8,39,47,18,11,4,18,16,-138,89,35.6,15,9.4,3.6,17.8,41,50,66.7
+Espérance Sportive Pully,Lashonda Monk,0,Point guard,5,5,160.3,138,47,107,3,14,41,55,14,32,46,19,26,2,13,9,-70,144,32.1,27.6,9.2,3.8,28.8,43.9,21.4,74.5
+Espérance Sportive Pully,Giulia Elisa Von Burg,3,Guard,7,2,146.3,42,14,38,5,13,9,12,1,5,6,3,1,1,29,8,-144,-3,20.9,6,0.9,0.4,-0.4,36.8,38.5,75
 Espérance Sportive Pully,Naomi Yenoth,41,Point guard,8,2,143.1,18,7,26,1,7,3,8,9,9,18,3,5,0,28,19,-174,-8,17.9,2.3,2.3,0.4,-1,26.9,14.3,37.5
-Espérance Sportive Pully,Gabriela Pimentel De Barros Falcao,33,Forward,4,4,140.9,48,22,57,1,6,3,4,7,32,39,12,8,4,16,12,-157,59,35.2,12,9.8,3,14.8,38.6,16.7,75
-Espérance Sportive Pully,Giulia Elisa Von Burg,3,Guard,6,2,136,35,12,35,4,12,7,10,1,5,6,3,1,1,29,7,-143,-9,22.7,5.8,1,0.5,-1.5,34.3,33.3,70
-Espérance Sportive Pully,Lashonda Monk,0,Point guard,4,4,122.3,109,38,88,2,9,31,42,13,22,35,7,24,2,10,7,-89,106,30.6,27.3,8.8,1.8,26.5,43.2,22.2,73.8
-Espérance Sportive Pully,Nora Ebassi,15,Forward,6,2,94.8,17,7,22,1,1,2,4,7,15,22,1,2,0,4,10,-108,21,15.8,2.8,3.7,0.2,3.5,31.8,100,50
+Espérance Sportive Pully,Nora Ebassi,42,Forward,7,2,106.2,19,8,23,1,1,2,6,7,15,22,1,2,0,5,12,-109,20,15.2,2.7,3.1,0.1,2.9,34.8,100,33.3
+Espérance Sportive Pully,Lea Julia Aurelia Hauser,4,Guard,4,2,75.4,14,5,17,4,13,0,0,0,4,4,4,2,0,7,5,-34,5,18.9,3.5,1,1,1.3,29.4,30.8,
 Espérance Sportive Pully,Besma El Bekachi,12,Small forward,4,0,70.8,23,7,23,5,13,4,7,0,10,10,2,1,0,4,9,-60,13,17.7,5.8,2.5,0.5,3.3,30.4,38.5,57.1
 Espérance Sportive Pully,Manon Gaudry,26,Small forward,5,0,60.5,0,0,4,0,0,0,0,5,3,8,2,1,0,7,8,-64,0,12.1,0,1.6,0.4,0,0,,
-Espérance Sportive Pully,Lea Julia Aurelia Hauser,4,Guard,3,2,51.2,3,1,9,1,7,0,0,0,3,3,3,2,0,6,4,-53,-3,17.1,1,1,1,-1,11.1,14.3,
-Espérance Sportive Pully,Elena Paris,7,Guard,2,1,45.3,10,5,10,0,1,0,0,0,2,2,3,1,0,5,1,-51,6,22.7,5,1,1.5,3,50,0,
+Espérance Sportive Pully,Elena Paris,7,Guard,3,1,54,10,5,12,0,3,0,0,1,2,3,3,2,0,5,1,-53,6,18,3.3,1,1,2,41.7,0,
+Espérance Sportive Pully,Stacy Mazeko,70,Point guard,3,1,29.1,5,2,4,1,3,0,0,0,0,0,1,0,0,3,3,-26,1,9.7,1.7,0,0.3,0.3,50,33.3,
 Espérance Sportive Pully,Daïna Aly,25,Point guard,2,0,25.5,3,1,6,0,0,1,2,0,2,2,0,2,0,7,2,-35,-6,12.7,1.5,1,0,-3,16.7,,50
-Espérance Sportive Pully,Sophie Azahar Lanfranchi Rio,10,Point guard,2,0,21.1,6,2,6,2,6,0,0,2,1,3,3,1,0,4,3,-15,5,10.5,3,1.5,1.5,2.5,33.3,33.3,
-Espérance Sportive Pully,Stacy Mazeko,70,Point guard,2,0,20.7,3,1,3,1,3,0,0,0,0,0,1,0,0,3,2,-14,-1,10.3,1.5,0,0.5,-0.5,33.3,33.3,
-Espérance Sportive Pully,Sofia Gaillard,13,Point guard,1,1,19.8,3,1,7,1,2,0,0,1,0,1,0,0,0,0,3,-40,-2,19.8,3,1,0,-2,14.3,50,
+Espérance Sportive Pully,Sofia Gaillard,13,Point guard,2,1,24.9,5,2,11,1,3,0,0,1,0,1,0,0,0,2,3,-38,-5,12.5,2.5,0.5,0,-2.5,18.2,33.3,
+Espérance Sportive Pully,Sophie Azahar Lanfranchi Rio,10,Point guard,3,0,24.7,6,2,6,2,6,0,0,2,2,4,4,1,0,4,4,-16,7,8.2,2,1.3,1.3,2.3,33.3,33.3,
 Espérance Sportive Pully,Julia Casas Figueroa,10,,1,0,18.5,2,1,4,0,0,0,0,1,1,2,1,0,0,3,1,-23,-1,18.5,2,2,1,-1,25,,
 Espérance Sportive Pully,Zilan Ozüpekçe,25,Point guard,1,0,6.7,1,0,4,0,0,1,2,0,1,1,0,0,0,3,1,-12,-6,6.7,1,1,0,-6,0,,50
 GC Zürich,Briahanna Jackson,0,Point guard,9,9,348.2,184,78,158,8,25,20,28,10,69,79,44,25,1,46,36,-25,199,38.7,20.4,8.8,4.9,22.1,49.4,32,71.4
@@ -84,16 +87,17 @@ GC Zürich,Leonora Alushi,6,Guard,1,0,6,0,0,2,0,1,0,0,0,0,0,0,0,0,0,0,-11,-2,6,0
 GC Zürich,Rona Avdiu,8,Small forward,1,0,5,0,0,1,0,1,0,0,0,0,0,0,1,0,0,0,0,0,5,0,0,0,0,0,0,
 GC Zürich,Lina Maria Ayun Aguayo Ebert,12,Point guard,1,0,1.5,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,-3,-1,1.5,0,0,0,-1,0,,
 GC Zürich,Nihan Fiz,14,Guard,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,,,
-Hélios VS Basket,Kylie Lavelle,14,Forward,9,9,323.3,188,70,132,17,47,31,39,23,55,78,11,18,13,26,25,-70,212,35.9,20.9,8.7,1.2,23.6,53,36.2,79.5
-Hélios VS Basket,Louise Forsyth,0,Small forward,9,9,320.1,204,78,158,11,25,37,61,23,51,74,29,11,2,36,24,-84,180,35.6,22.7,8.2,3.2,20,49.4,44,60.7
-Hélios VS Basket,Maeve Marie St John,13,Point guard,9,9,308.7,119,39,107,18,58,23,25,9,44,53,66,32,3,41,16,-42,162,34.3,13.2,5.9,7.3,18,36.4,31,92
-Hélios VS Basket,Tess Corthay,6,Point guard,9,4,251.1,83,30,76,10,38,13,18,9,19,28,14,12,0,20,15,-50,66,27.9,9.2,3.1,1.6,7.3,39.5,26.3,72.2
-Hélios VS Basket,Cécilia De Preux,9,Forward,9,9,195.8,30,13,51,1,10,3,6,5,12,17,6,5,0,14,16,-35,3,21.8,3.3,1.9,0.7,0.3,25.5,10,50
+Hélios VS Basket,Louise Forsyth,0,Small forward,10,10,356.7,229,87,179,14,29,41,67,28,55,83,32,12,2,36,26,-97,204,35.7,22.9,8.3,3.2,20.4,48.6,48.3,61.2
+Hélios VS Basket,Kylie Lavelle,14,Forward,10,10,353.9,202,76,146,19,53,31,39,24,64,88,12,20,13,28,31,-77,229,35.4,20.2,8.8,1.2,22.9,52.1,35.8,79.5
+Hélios VS Basket,Maeve Marie St John,13,Point guard,10,10,343.9,134,44,119,23,67,23,25,10,48,58,71,32,3,44,20,-52,177,34.4,13.4,5.8,7.1,17.7,37,34.3,92
+Hélios VS Basket,Tess Corthay,6,Point guard,10,5,287.6,96,34,86,11,42,17,23,9,23,32,18,14,1,26,19,-69,77,28.8,9.6,3.2,1.8,7.7,39.5,26.2,73.9
+Hélios VS Basket,Cécilia De Preux,9,Forward,10,10,216.5,34,15,55,1,10,3,7,5,14,19,7,5,0,15,17,-42,6,21.6,3.4,1.9,0.7,0.6,27.3,10,42.9
 Hélios VS Basket,Virginie Bruchez,8,Guard,5,5,140.7,36,12,42,8,29,4,5,2,16,18,9,1,0,5,6,-14,28,28.1,7.2,3.6,1.8,5.6,28.6,27.6,80
-Hélios VS Basket,Louise Prada,15,Small forward,9,0,78.7,13,6,19,0,2,1,3,12,7,19,1,0,0,7,4,-26,11,8.7,1.4,2.1,0.1,1.2,31.6,0,33.3
-Hélios VS Basket,Aurélie Roduit,12,Guard,8,0,62,12,5,13,0,0,2,4,3,3,6,1,3,0,7,11,-46,5,7.8,1.5,0.8,0.1,0.6,38.5,,50
+Hélios VS Basket,Louise Prada,15,Small forward,10,0,82.3,13,6,22,0,2,1,3,13,7,20,1,0,0,7,6,-28,9,8.2,1.3,2,0.1,0.9,27.3,0,33.3
+Hélios VS Basket,Aurélie Roduit,12,Guard,9,0,68.2,12,5,13,0,0,2,4,3,3,6,1,3,0,7,12,-51,5,7.6,1.3,0.7,0.1,0.6,38.5,,50
 Hélios VS Basket,Tiffany Murisier,7,Guard,4,0,53.6,0,0,5,0,4,0,0,0,2,2,1,4,0,0,5,-19,2,13.4,0,0.5,0.3,0.5,0,0,
 Hélios VS Basket,Cassiopée Burri,4,Guard,5,0,42.7,8,2,10,0,1,4,4,3,7,10,2,2,0,5,4,7,9,8.5,1.6,2,0.4,1.8,20,0,100
+Hélios VS Basket,Mame Diop,33,Forward,1,0,30.3,14,4,12,2,5,4,5,3,6,9,2,2,1,4,0,-17,15,30.3,14,9,2,15,33.3,40,80
 Hélios VS Basket,Kanda Diop,33,Forward,1,0,20.5,11,5,11,1,2,0,2,4,3,7,1,1,0,4,5,7,8,20.5,11,7,1,8,45.5,50,0
 Hélios VS Basket,Louise Chehab,8,,1,0,2.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,-1,0,2.5,0,0,0,0,,,
 Hélios VS Basket,Célia Wicky,10,Small forward,1,0,0.4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0.4,0,0,0,0,,,
