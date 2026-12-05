@@ -32,6 +32,22 @@ const EXTRA_IDS = ['112234' /* Louise Forsyth, Hélios VS Basket */, ...(process
 for (const id of EXTRA_IDS) if (!roster.some(p => p.id === id)) roster.push({ id, teams: [], extra: true });
 console.log(`Player list: ${roster.length} players`);
 
+// "trained in Switzerland" (formé en Suisse): from each team's roster on swiss.basketball (only this flag is read)
+const TRAINED = new Map();   // "personId|teamId" -> true / false
+for (const tid of [...new Set(roster.flatMap(p => p.teams.map(t => t.teamId)).filter(Boolean))]) {
+  try {
+    const x = await get(`${BASE}findTeamById.do?lang=fr&xmlView=rss&teamId=${tid}&resultType=big`);
+    const members = (x.match(/<teamMembers>([\s\S]*?)<\/teamMembers>/) || ['', ''])[1];
+    for (const m of members.matchAll(/<TeamPersonRSS ([^>]*)>/g)) {
+      const pid = (m[1].match(/\bpersonId="(\d+)"/) || [])[1], tr = (m[1].match(/\btrainedInSwiss="(true|false)"/) || [])[1];
+      if (pid && tr) TRAINED.set(`${pid}|${tid}`, tr === 'true');
+    }
+    await sleep(200);
+  } catch (e) { console.log(`  ! team roster ${tid}: ${e.message}`); }
+}
+console.log(`Team rosters: ${TRAINED.size} players with "trained in Switzerland"`);
+const trainedOf = p => { const v = p.teams.map(t => TRAINED.get(`${p.id}|${t.teamId}`)).find(v => v != null); return v == null ? '' : String(v); };
+
 const rows = [], failed = [];
 for (const p of roster) {
   try {
@@ -78,6 +94,7 @@ for (const p of roster) {
       history: past.sort((a, b) => b.season.localeCompare(a.season)).map(h => `${h.season} ${h.league} – ${h.team} (${h.g})`).join('; '),
       photo_url: pic ? 'https://www.basketplan.ch/' + pic : '',
       profile_url: `https://swiss.basketball/national-competitions/sbl/women/players?pid=${p.id}&league=LNAF`,
+      trained_in_switzerland: trainedOf(p),   // true / false from the team roster; empty when the player is on no SBL roster
     });
     await sleep(300);
   } catch (e) { failed.push(p.id); console.log(`  ! ${p.id} ${p.name}: ${e.message}`); }
