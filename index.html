@@ -1081,10 +1081,11 @@ function shareTree(){
       const nm=w>=78&&h>=36?esc(p.n):w>=46&&h>=36?esc(p.fam||p.n.split(' ').slice(-1)[0]):'';
       const fs=w>=110&&h>=50?13:11.5;
       return`<g class="trc" data-i="${i}"><rect x="${n.x0}" y="${n.y0}" width="${w}" height="${h}" rx="3" fill="${m?c:'var(--lo)'}"/>`+
-        (nm?`<text x="${n.x0+6}" y="${n.y0+fs+4}" font-size="${fs}" font-weight="600" fill="${ink}" clip-path="inset(0)">${nm}</text>`:'')+
-        (w>=30&&h>=(nm?50:20)?`<text x="${n.x0+6}" y="${n.y0+(nm?2*fs+10:fs+4)}" font-size="${fs}" fill="${ink}" style="font-variant-numeric:tabular-nums">${ps}</text>`:'')+'</g>'}).join('');
+        (nm?`<text class="tnm" x="${n.x0+6}" y="${n.y0+fs+4}" font-size="${fs}" font-weight="600" fill="${ink}">${nm}</text>`:'')+
+        (w>=30&&h>=(nm?50:20)?`<text x="${n.x0+6}" y="${n.y0+(nm?2*fs+10:fs+4)}" font-size="${fs}" fill="${ink}" class="tpc" style="font-variant-numeric:tabular-nums">${ps}</text>`:'')+'</g>'}).join('');
     // the name may be wider than its rectangle: cut it at the rectangle's edge
-    svg.querySelectorAll('.trc').forEach(g=>{const n=root.leaves()[+g.dataset.i],tx=g.querySelector('text');
+    svg.querySelectorAll('.trc').forEach(g=>{const n=root.leaves()[+g.dataset.i],tx=g.querySelector('.tnm'),tp=g.querySelector('.tpc');
+      if(tp&&tp.getComputedTextLength()>n.x1-n.x0-8)tp.remove();   // no room for the %: hover only
       if(tx&&tx.getComputedTextLength()>n.x1-n.x0-10){let s=tx.textContent;while(s.length>2&&tx.getComputedTextLength()>n.x1-n.x0-10){s=s.slice(0,-1);tx.textContent=s+'…'}}
       const p=n.data,pc=p[k]/tot*100;
       onHover(g,e=>showTip(e,`<b>${pname(p)}</b>${flags(p)} — ${esc(TEAMS[p.t])}<br>${esc(lab)}: <b>${nf(p[k])}</b> of ${nf(tot)} (${pc<1?'<1':f1(pc)}%)<br>${f1(p[k]/(p.gp||1))} per game played · ${p.gp} game${p.gp===1?'':'s'} played${p.gl!=null?` of ${p.gl} on the sheet`:''}${pf&&!trOk(p)?'<br><i>Not in the filtered selection</i>':''}`),'tr'+t+'_'+p.ix)});
