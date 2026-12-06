@@ -1061,7 +1061,8 @@ const trOk=p=>posOk(p)&&ageOk(p)&&(!S.cit||p.c.includes(S.cit))&&chOk(p);
 const resolveCol=c=>{const [r,g,b]=rgbOf(c);return d3.rgb(r,g,b)};
 function shareTree(){
   const card=document.getElementById('trCard'),on=S.team>=0;card.hidden=!on;if(!on)return;
-  const k=S.tr,lab=TRS.find(t=>t[0]===k)[1],vsOn=vsLine(),pf=S.pos!=='A'||S.cit||S.age||S.ch;
+  const k=S.tr,lab=TRS.find(t=>t[0]===k)[1],vsOn=S.team>=0&&S.vs>=0&&S.vs!==S.team,   // the comparison stays even when a position or age filter hides the team cards
+    pf=S.pos!=='A'||S.cit||S.age||S.ch;
   document.getElementById('trTabs').innerHTML=TRS.map(([kk,l])=>`<button type="button" data-k="${kk}" aria-pressed="${kk===k}">${l}</button>`).join('');
   document.querySelectorAll('#trTabs button').forEach(b=>b.onclick=()=>{S.tr=b.dataset.k;shareTree();toURL()});
   const teamsShown=vsOn?[S.team,S.vs]:[S.team],box=document.getElementById('trF');
