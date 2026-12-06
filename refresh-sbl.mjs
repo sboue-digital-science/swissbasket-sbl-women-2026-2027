@@ -270,7 +270,7 @@ function readCsv(f) {
     const c = r ? [code(r.nationality_1, r.nationality_1_iso2), code(r.nationality_2, r.nationality_2_iso2)].filter(Boolean) : [];
     return { t: ti.get(norm(p.team)), n: p.player, gone: false, no: p.no || null, p: posOf(r, p.pos), pos: r ? r.positions_label : (p.pos || ''),
       by: r && +r.birth_year || null, age: r && +r.birth_year ? year - +r.birth_year : null, h: r && +r.height_cm || null, c: [...new Set(c)],
-      gp: p.gp, gl: p.gl, min: p.min, pts: p.pts, reb: p.reb, ast: p.ast, stl: p.stl, blk: p.blk, to: p.to, eff: p.eff,
+      gp: p.gp, gl: p.gl, min: p.min, pts: p.pts, oreb: p.oreb, dreb: p.dreb, reb: p.reb, ast: p.ast, stl: p.stl, blk: p.blk, to: p.to, eff: p.eff,
       fgm: p.fgm, fga: p.fga, tpm: p.tpm, tpa: p.tpa, ftm: p.ftm, fta: p.fta, sbl: r && r.seasons_in_sbl !== '' ? +r.seasons_in_sbl : null,
       fam: r && r.family_name ? r.family_name : p.player.split(' ').slice(-1)[0], pid: r ? r.player_id : null, pm: p.pm, pf: p.pf, fd: FD.get(p.team + '|' + p.player) || 0, last: LAST.get(p.team + '|' + p.player) || null,
       ch: r && r.trained_in_switzerland === 'true' ? true : r && r.trained_in_switzerland === 'false' ? false : null };   // trained in Switzerland (team roster)

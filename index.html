@@ -242,6 +242,8 @@ html.teamsel .bar:not([style*="var(--lo)"]){box-shadow:0 0 0 .25px var(--hiLine)
 .rs td.x{background:repeating-linear-gradient(135deg,transparent 0 5px,var(--line) 5px 6px)}
 .rs .dim{opacity:.22}.rs tbody th.on,.rs thead th.on:not(.hc){font-weight:700;box-shadow:inset 0 0 0 2px var(--hi)}
 
+.trF{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;margin-top:12px}.trF.two{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:860px){.trF.two{grid-template-columns:minmax(0,1fr)}}
+.trf{min-height:0}.trf>svg{position:static;width:100%;display:block}.trw .ph{display:flex;align-items:center;gap:6px;margin:0 0 6px}.trc{cursor:default}
 .gls{color:var(--ink2);font-size:.85em}
 .bt .zl{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--axis);transform:translateX(-.5px)}   /* zero line when some values are negative */
 .shg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:980px;margin:0 auto}
@@ -319,7 +321,7 @@ html.teamsel .bar:not([style*="var(--lo)"]){box-shadow:0 0 0 .25px var(--hiLine)
     <label>Trained in Switzerland<select id="fCh"><option value="">All players</option><option value="y">Trained in Switzerland</option><option value="n">Not trained in Switzerland</option></select></label>
 
     <button id="fClr" class="clr" type="button">Clear filters</button>
-</div><nav class="wrap snav" id="snav" aria-label="Sections"><a href="#raceCard">Standings</a><a href="#resCard">Results</a><a href="#poCard">Play-offs</a><a href="#teamCards">Teams</a><a href="#sitCard">Situations</a><a href="#qCard">Quarters</a><a href="#fmCard">Form</a><a href="#szCard">Shooting</a><a href="#profCard">Players</a><a href="#stCard">Player stats</a><a href="#mapCard">Map</a></nav></div>
+</div><nav class="wrap snav" id="snav" aria-label="Sections"><a href="#raceCard">Standings</a><a href="#resCard">Results</a><a href="#poCard">Play-offs</a><a href="#teamCards">Teams</a><a href="#sitCard">Situations</a><a href="#qCard">Quarters</a><a href="#fmCard">Form</a><a href="#szCard">Shooting</a><a href="#profCard">Players</a><a href="#trCard">Share of team</a><a href="#stCard">Player stats</a><a href="#mapCard">Map</a></nav></div>
 
 <!-- key figures row: hidden for now (remove "hidden" to bring it back) -->
 <section class="figband" hidden><div class="wrap figs" id="figs"></div></section>
@@ -445,6 +447,12 @@ html.teamsel .bar:not([style*="var(--lo)"]){box-shadow:0 0 0 .25px var(--hiLine)
       </div>
     </div>
   </div>
+  <div class="card" id="trCard" hidden>
+    <h2>Share of the team</h2>
+    <p class="sub" id="trS"></p>
+    <div class="tabs" id="trTabs" role="group" aria-label="Statistic"></div>
+    <div id="trF" class="trF"></div>
+  </div>
   <div class="grid grid2">
     <div class="card">
       <h2>Minutes against efficiency</h2>
@@ -485,7 +493,7 @@ html.teamsel .bar:not([style*="var(--lo)"]){box-shadow:0 0 0 .25px var(--hiLine)
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f1=d3.format('.1f'),pct=d3.format('.0%');
 const QBLUE='light-dark(#2B6CB0,#5B9BE6)',QRED='light-dark(#D0453B,#E5675D)';   // heat colours: blue (better) to red (worse), readable with colour blindness
-const S={ch:'',si:'qw',part:'all',sz:'t',szp:-1,v1:'cmp',v2:'cmp',v3:'cmp',vs:-1,te:'epg',ts:'pts',td:'opp',age:0,stg:0,lc:'',cit:'',team:-1,pos:'A',gp:2,q:'',metric:'eff',sort:'eff',dir:-1,all:false};
+const S={tr:'min',ch:'',si:'qw',part:'all',sz:'t',szp:-1,v1:'cmp',v2:'cmp',v3:'cmp',vs:-1,te:'epg',ts:'pts',td:'opp',age:0,stg:0,lc:'',cit:'',team:-1,pos:'A',gp:2,q:'',metric:'eff',sort:'eff',dir:-1,all:false};
 const M=[['eff','Efficiency'],['pts','Points'],['ast','Assists'],['reb','Rebounds'],['stl','Steals'],['blk','Blocks'],['fg','FG%'],['min','Minutes'],['pm','Plus-minus']];
 const sgn=t=>/^[-−]/.test(t)?'−'+t.slice(1):(/^0(\.0+)?$/.test(t)?'':'+')+t;   // +4.5, −2.0, 0
 const tip=document.getElementById('tip');
@@ -616,7 +624,7 @@ function fromURL(){
   const ls=g('stat');if(M.some(m=>m[0]===ls))S.metric=ls;
   const ts=g('scoring');if(TSM.some(m=>m[0]===ts))S.ts=ts;else if(ts==='ortg')S.te=ts;   // older links: Off. rating used to be under scoring
   const te=g('teamstat');if(TEM.some(m=>m[0]===te))S.te=te;else if(TDM.some(m=>m[0]===te))S.td=te;   // older links: defensive stats used to be under teamstat
-  const si=g('situation');if(SSTAT[si])S.si=si;
+  const si=g('situation');if(SSTAT[si])S.si=si;const tr=g('share');if(TRS.some(t=>t[0]===tr))S.tr=tr;
   const td=g('defstat');if(TDM.some(m=>m[0]===td))S.td=td;
   if(g('shots')==='conceded')S.sz='o';{const sp=g('shooter');if(sp){const p=D.find(p=>slug(p.n)===sp);if(p)S.szp=p.ix}}
   if(g('scoringview')==='time')S.v1='time';if(g('teamstatview')==='time')S.v2='time';if(g('defview')==='time')S.v3='time';
@@ -630,7 +638,7 @@ function toURL(){
   if(S.stg)q.set('stage',STGK[S.stg]);if(S.lc)q.set('league',S.lc);if(S.cit)q.set('citizenship',S.cit);if(S.ch)q.set('trained-in-ch',S.ch==='y'?'yes':'no');
   if(S.pos!=='A')q.set('position',POSK[S.pos]);if(S.age)q.set('age',`${S.age}-${S.age+4}`);if(S.gp!==2)q.set('games',S.gp);
   if(S.metric!=='eff')q.set('stat',S.metric);if(S.ts!=='pts')q.set('scoring',S.ts);if(S.te!=='epg')q.set('teamstat',S.te);
-  if(S.td!=='opp')q.set('defstat',S.td);if(S.si!=='qw')q.set('situation',S.si);if(S.sz==='o')q.set('shots','conceded');if(S.szp>=0&&D[S.szp])q.set('shooter',slug(D[S.szp].n));
+  if(S.td!=='opp')q.set('defstat',S.td);if(S.si!=='qw')q.set('situation',S.si);if(S.tr!=='min'&&S.team>=0)q.set('share',S.tr);if(S.sz==='o')q.set('shots','conceded');if(S.szp>=0&&D[S.szp])q.set('shooter',slug(D[S.szp].n));
   if(S.v1==='time')q.set('scoringview','time');if(S.v2==='time')q.set('teamstatview','time');if(S.v3==='time')q.set('defview','time');
   const u=location.pathname+(q.toString()?'?'+q.toString().replace(/%2C/g,','):'')+location.hash;
   if(u!==location.pathname+location.search+location.hash)try{history.replaceState(null,'',u)}catch(e){}
@@ -1006,7 +1014,7 @@ function update(){
   for(const id of ['sitCards','fmCard'])document.getElementById(id).hidden=tOff;if(!tOff){situations();quarters();form()}
   // results grid: about teams, so hidden while a player filter (citizenship, position or age) is on
   const resOff=!!S.cit||S.pos!=='A'||!!S.age||!!S.ch;document.getElementById('resCard').hidden=resOff||S.part==='po';document.getElementById('poCard').hidden=resOff||S.part==='pre'||!HASPO;
-  figs();scatter();leaders();ages();cits();map();if(!tOff)teams();document.getElementById('szCard').hidden=!SHZ;if(SHZ)zones();compare();counts();if(!rOff)race(0);stats();if(!resOff){if(S.part!=='po')results();if(S.part!=='pre'&&HASPO)playoffs()}shares();
+  figs();shareTree();scatter();leaders();ages();cits();map();if(!tOff)teams();document.getElementById('szCard').hidden=!SHZ;if(SHZ)zones();compare();counts();if(!rOff)race(0);stats();if(!resOff){if(S.part!=='po')results();if(S.part!=='pre'&&HASPO)playoffs()}shares();
   { // "Compare with" filter: shown whenever a team is selected, same choice as the box at the top
     const L=document.getElementById('fVsL'),fs=document.getElementById('fVsF'),on=S.team>=0;L.hidden=!on;const fg=document.getElementById('fgrid');fg.style.setProperty('--fn',[...fg.querySelectorAll(':scope>label')].filter(l=>!l.hidden).length);
     if(on){fs.innerHTML='<option value="-1">No comparison</option>'+TEAMS.map((t,i)=>i===S.team?'':`<option value="${i}">${esc(t)}</option>`).join('');fs.value=S.vs}
@@ -1042,6 +1050,48 @@ function figs(){
     [ps.length?Math.round(d3.mean(ps.filter(p=>p.h),p=>p.h)||0)+' cm':'–','average height, where listed'],
     [c.size,'citizenships'],[ps.length?pct(multi/ps.length):'–','hold two or more passports']];
   document.getElementById('figs').innerHTML=items.map(([v,l])=>`<div><span class="num">${esc(v)}</span><span>${esc(l)}</span></div>`).join('');
+}
+// ---- team share: when a team is selected, each player's part of the team's season total for one statistic (treemap);
+// with "Compare with", the second team's treemap next to it. Each player keeps one shade (by her share of the minutes) in every statistic;
+// players not matching the position, citizenship, age or trained-in-Switzerland filters are grey ----
+const TRS=[['min','Minutes'],['pts','Points'],['reb','Rebounds'],['oreb','Offensive rebounds'],['dreb','Defensive rebounds'],['ast','Assists'],['stl','Steals'],['blk','Blocks'],['to','Turnovers'],['fga','Field-goal attempts'],['tpm','3-pointers made']];
+const trOk=p=>posOk(p)&&ageOk(p)&&(!S.cit||p.c.includes(S.cit))&&chOk(p);
+const resolveCol=c=>{const [r,g,b]=rgbOf(c);return d3.rgb(r,g,b)};
+function shareTree(){
+  const card=document.getElementById('trCard'),on=S.team>=0;card.hidden=!on;if(!on)return;
+  const k=S.tr,lab=TRS.find(t=>t[0]===k)[1],vsOn=vsLine(),pf=S.pos!=='A'||S.cit||S.age||S.ch;
+  document.getElementById('trTabs').innerHTML=TRS.map(([kk,l])=>`<button type="button" data-k="${kk}" aria-pressed="${kk===k}">${l}</button>`).join('');
+  document.querySelectorAll('#trTabs button').forEach(b=>b.onclick=()=>{S.tr=b.dataset.k;shareTree();toURL()});
+  const teamsShown=vsOn?[S.team,S.vs]:[S.team],box=document.getElementById('trF');
+  box.innerHTML=teamsShown.map((t,j)=>`<div class="trw">${vsOn?`<div class="ph">${LOGO(t)} ${esc(TEAMS[t])}</div>`:''}<div class="fig trf"><svg role="img" aria-label="${esc(lab)}: each player's share at ${esc(TEAMS[t])}"></svg></div></div>`).join('');
+  box.classList.toggle('two',vsOn);
+  const nf=x=>(Number.isInteger(x)?x:Math.round(x)).toLocaleString('en-US').replace(/,/g,'’');
+  teamsShown.forEach((t,j)=>{
+    const wrap=box.children[j],fig=wrap.querySelector('.trf'),svg=fig.querySelector('svg');
+    const all=D.filter(p=>p.t===t),tot=d3.sum(all,p=>p[k]||0);
+    // one shade per player, from her share of the team's minutes: the most-used players strongest
+    const base=resolveCol(j?'var(--vs)':'var(--hi)'),byMin=[...all].sort((a,b)=>b.min-a.min),bg=resolveCol('var(--bg)'),sh=new Map(byMin.map((p,i)=>[p.ix,d3.interpolateRgb(base,bg)(i/Math.max(1,byMin.length-1)*.55)]));   // fading towards the card's background (white, or dark in dark mode)
+    const W=fig.clientWidth,H=W<500?300:vsOn?380:400;fig.style.height=H+'px';svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('width',W);svg.setAttribute('height',H);
+    const ps=all.filter(p=>(p[k]||0)>0);
+    if(!tot||!ps.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="14" fill="var(--ink2)">No ${esc(lab.toLowerCase())} yet</text>`;return}
+    const root=d3.hierarchy({children:ps}).sum(d=>d[k]||0).sort((a,b)=>b.value-a.value);
+    d3.treemap().size([W,H]).paddingInner(2).round(true)(root);
+    svg.innerHTML=root.leaves().map((n,i)=>{const p=n.data,w=n.x1-n.x0,h=n.y1-n.y0,m=!pf||trOk(p),c=m?sh.get(p.ix):null;
+      const ink=m?(d3.lab(c).l>58?'#111214':'#fff'):'var(--ink2)',pc=p[k]/tot*100,ps=pc<1?'<1%':Math.round(pc)+'%';
+      const nm=w>=78&&h>=36?esc(p.n):w>=46&&h>=36?esc(p.fam||p.n.split(' ').slice(-1)[0]):'';
+      const fs=w>=110&&h>=50?13:11.5;
+      return`<g class="trc" data-i="${i}"><rect x="${n.x0}" y="${n.y0}" width="${w}" height="${h}" rx="3" fill="${m?c:'var(--lo)'}"/>`+
+        (nm?`<text x="${n.x0+6}" y="${n.y0+fs+4}" font-size="${fs}" font-weight="600" fill="${ink}" clip-path="inset(0)">${nm}</text>`:'')+
+        (w>=30&&h>=(nm?50:20)?`<text x="${n.x0+6}" y="${n.y0+(nm?2*fs+10:fs+4)}" font-size="${fs}" fill="${ink}" style="font-variant-numeric:tabular-nums">${ps}</text>`:'')+'</g>'}).join('');
+    // the name may be wider than its rectangle: cut it at the rectangle's edge
+    svg.querySelectorAll('.trc').forEach(g=>{const n=root.leaves()[+g.dataset.i],tx=g.querySelector('text');
+      if(tx&&tx.getComputedTextLength()>n.x1-n.x0-10){let s=tx.textContent;while(s.length>2&&tx.getComputedTextLength()>n.x1-n.x0-10){s=s.slice(0,-1);tx.textContent=s+'…'}}
+      const p=n.data,pc=p[k]/tot*100;
+      onHover(g,e=>showTip(e,`<b>${pname(p)}</b>${flags(p)} — ${esc(TEAMS[p.t])}<br>${esc(lab)}: <b>${nf(p[k])}</b> of ${nf(tot)} (${pc<1?'<1':f1(pc)}%)<br>${f1(p[k]/(p.gp||1))} per game played · ${p.gp} game${p.gp===1?'':'s'} played${p.gl!=null?` of ${p.gl} on the sheet`:''}${pf&&!trOk(p)?'<br><i>Not in the filtered selection</i>':''}`),'tr'+t+'_'+p.ix)});
+  });
+  const pt=S.part==='all'?'this season':`in the ${PNAME[S.part]}`;
+  document.getElementById('trS').textContent=`Each rectangle is a player, sized by her share of ${vsOn?'each':'the'} team’s total ${lab.toLowerCase()} ${pt} (all its players’ box-score totals${k==='min'?': 200 minutes a game, plus overtime':''}). `+
+    `Each player keeps her shade in every statistic: the strongest for the players with the most minutes.`+(pf?' Players not matching the filters are grey.':'')+` Hover a rectangle for the numbers.`;
 }
 function scatter(){
   const box=document.getElementById('sc'),svg=box.querySelector('svg');if(!D)return;
@@ -1515,6 +1565,7 @@ function plShots(p){
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&PLZ!=null)plClose()});
 addEventListener('resize',()=>{if(PLZ!=null)plChart(D[PLZ])});
+{let tw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==tw){tw=innerWidth;if(S.team>=0)shareTree()}})}
 function evzOpen(){
   const [id,k,pct,av]=EVZ,o=document.getElementById('evz'),c=+id.slice(3);
   document.getElementById('evzT').textContent=`${TEAMS[S.team]}${vsLine()?' vs '+TEAMS[S.vs]:''} · ${CARDS[c][1].find(t=>t[0]===k)[1]}`;
