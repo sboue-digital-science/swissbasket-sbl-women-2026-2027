@@ -305,6 +305,9 @@ function readCsv(f) {
     plog: (() => { const pi = new Map(players.map((p, i) => [p.team + '|' + p.player, i]));
       return logs.filter(r => r.min > 0 && pi.has(r.team + '|' + r.player)).map(r => [pi.get(r.team + '|' + r.player), r.date, ti.get(norm(r.opponent)), r.home === 'H' ? 1 : 0,
         r.min, r.pts, r.reb, r.ast, r.eff, r.pm, r.result[0] === 'W' ? 1 : 0]); })(),
+    // games on the sheet without playing (0:00 in the box score): [player index, date, opponent, home, won]
+    dnp: (() => { const pi = new Map(players.map((p, i) => [p.team + '|' + p.player, i]));
+      return logs.filter(r => !(r.min > 0) && pi.has(r.team + '|' + r.player)).map(r => [pi.get(r.team + '|' + r.player), r.date, ti.get(norm(r.opponent)), r.home === 'H' ? 1 : 0, r.result[0] === 'W' ? 1 : 0]); })(),
     fixtures: sched.map(g => ({ date: g.date.slice(0, 10), day: g.day, h: ti.get(norm(g.home)), a: ti.get(norm(g.away)), hs: g.hs, as: g.as, ls: g.ls || null, yt: g.yt || null, ...(/play-?off/i.test(g.phase) ? { po: 1 } : {}), ...(g.status === 'played' && QSC.get(String(g.ls)) ? { q: QSC.get(String(g.ls)) } : {}) })).filter(g => g.h != null && g.a != null) }));   // ls: LiveStats game id, yt: YouTube video code, q: quarter scores [home Q1–Q4, away Q1–Q4] from the box score (overtime not included)
   // players who played but have no Swiss Basketball profile yet: the workflow then fetches the profiles and rebuilds
   const missing = dp.filter(p => !p.pid && p.gp > 0).map(p => `${p.n} (${TEAMS[p.t]})`);
