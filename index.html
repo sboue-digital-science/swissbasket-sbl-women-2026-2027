@@ -1528,7 +1528,7 @@ function plOpen(){
   const PN={PG:'Point guard',SG:'Shooting guard',G:'Guard',SF:'Small forward',PF:'Power forward',F:'Forward',C:'Centre'};
   document.getElementById('plzI').innerHTML=[LOGO(p.t)+esc(TEAMS[p.t]),p.age?`${p.age} years`:'',p.h?`${p.h} cm`:'',p.pos?esc(p.pos.split('/').map(x=>PN[x]||x).join(' / ')):'',
     p.c&&p.c.length?`${flags(p)} ${esc(p.c.map(c=>CN[c]||c).join(', '))}`:''].filter(Boolean).map(x=>`<span>${x}</span>`).join('');
-  document.getElementById('plzS').textContent=`${PLK==='shots'?'Shooting map: her field goals by court zone, season to date.':'Evolution over time: game by game, oldest first (games she played). Lines: averages per game played, hers (club colour), her team’s players (grey, dashed) and all players in the league (grey, dotted). Same scale for every player, up to the league’s best single game.'} ${p.log.length} game${p.log.length===1?'':'s'} · ${f1(pg(p,'min'))} min · ${f1(pg(p,'pts'))} pts · ${f1(pg(p,'eff'))} efficiency per game.`;
+  document.getElementById('plzS').textContent=`${PLK==='shots'?'Shooting map: her field goals by court zone, season to date.':'Evolution over time: game by game, oldest first (games she played; under Minutes, also the games she was on the sheet but did not play, marked DNP). Lines: averages per game played, hers (club colour), her team’s players (grey, dashed) and all players in the league (grey, dotted). Same scale for every player, up to the league’s best single game.'} ${p.log.length} game${p.log.length===1?'':'s'} · ${f1(pg(p,'min'))} min · ${f1(pg(p,'pts'))} pts · ${f1(pg(p,'eff'))} efficiency per game.`;
   document.getElementById('plzTabs').innerHTML=PLM.filter(([k])=>k!=='shots'||(SHZ&&SHZ.p[PLZ])).map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${k===PLK}">${l}</button>`).join('');
   document.querySelectorAll('#plzTabs button').forEach(b=>b.onclick=()=>{PLK=b.dataset.k;plOpen()});
   o.hidden=false;document.body.style.overflow='hidden';plChart(p);document.getElementById('plzX').focus({preventScroll:true});
@@ -1549,7 +1549,7 @@ function plChart(p){
   let s=`<svg width="${W}" height="${H}" role="img" aria-label="${esc(p.n)} game by game">`+poBand(G,x,H,p.t)+ticks.map(t=>`<line x1="0" x2="${W-m.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)"/>`).join('');
   s+=G.map((g,i)=>{const x0=x(i);
     const lbl=`<text x="${x0+bw/2}" y="${H-m.b+16}" text-anchor="middle" font-size="11" fill="var(--ink2)"><tspan x="${x0+bw/2}">${ddm(pdate(g.d))}</tspan><tspan x="${x0+bw/2}" dy="14" fill="var(--ink)" font-weight="600">${esc(TCODE[g.o])}</tspan><tspan x="${x0+bw/2}" dy="14">${g.h?'Home':'Away'}</tspan></text>`+glinks(g.d,p.t,g.o,x0+bw/2,H-m.b+62);
-    if(g.dnp)return`<text transform="translate(${x0+bw/2+4},${y(0)-8}) rotate(-90)" font-size="12" fill="var(--ink2)" font-style="italic">DNP – coach decision</text>`+lbl;
+    if(g.dnp)return`<text transform="translate(${x0+bw/2+4},${y(0)-8}) rotate(-90)" font-size="12" fill="var(--ink2)" font-style="italic" stroke="var(--bg)" stroke-width="4" paint-order="stroke" stroke-linejoin="round">DNP – coach decision</text>`+lbl;
     const y0=y(g[k]),yb=y(0),h=Math.abs(yb-y0),rr=Math.min(r,h),dn=y0>yb;
     return (dn?`<path d="M${x0},${yb}V${y0-rr}Q${x0},${y0} ${x0+rr},${y0}H${x0+bw-rr}Q${x0+bw},${y0} ${x0+bw},${y0-rr}V${yb}Z" fill="${col}"/>`
       :`<path d="M${x0},${yb}V${y0+rr}Q${x0},${y0} ${x0+rr},${y0}H${x0+bw-rr}Q${x0+bw},${y0} ${x0+bw},${y0+rr}V${yb}Z" fill="${col}"/>`)+lbl}).join('');
