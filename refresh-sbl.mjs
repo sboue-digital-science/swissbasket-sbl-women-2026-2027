@@ -191,15 +191,16 @@ for (const g of saved) {
       logs.push({ game: g.no, date: g.date.slice(0, 10), phase: g.phase, team, opponent: oppName, home: i === 0 ? 'H' : 'A', result: `${win ? 'W' : 'L'} ${t.score}-${opp.score}`,
         player: name, no: p.no, starter: p.starter ? 1 : 0, min: r1(s.sec / 60), ...Object.fromEntries(STAT.map(k => [k, s[k]])), eff: eff(s) });
       const pk = tk + '|' + norm(name);
-      if (!P.has(pk)) P.set(pk, { team, player: name, no: p.no, pos: p.pos || '', gp: 0, gs: 0, sec: 0, ...Object.fromEntries(STAT.map(k => [k, 0])) });
+      if (!P.has(pk)) P.set(pk, { team, player: name, no: p.no, pos: p.pos || '', gp: 0, gl: 0, gs: 0, sec: 0, ...Object.fromEntries(STAT.map(k => [k, 0])) });
       const pp = P.get(pk); pp.no = p.no || pp.no; pp.pos = p.pos || pp.pos;
+      pp.gl++;   // on the game sheet (the box score lists every player on it, 0:00 for those who did not play)
       if (s.sec > 0) { pp.gp++; if (p.starter) pp.gs++; const lk = team + '|' + name, d = g.date.slice(0, 10); if (!(LAST.get(lk) >= d)) LAST.set(lk, d); }
       pp.sec += s.sec; for (const k of STAT) pp[k] += s[k];
       FD.set(team + '|' + name, (FD.get(team + '|' + name) || 0) + (+p.sFoulsOn || 0));
     }
   });
 }
-const players = [...P.values()].map(p => ({ team: p.team, player: p.player, no: p.no, pos: p.pos, gp: p.gp, gs: p.gs, min: r1(p.sec / 60),
+const players = [...P.values()].map(p => ({ team: p.team, player: p.player, no: p.no, pos: p.pos, gp: p.gp, gl: p.gl, gs: p.gs, min: r1(p.sec / 60),
   ...Object.fromEntries(STAT.map(k => [k, p[k]])), eff: eff(p),
   min_pg: p.gp ? r1(p.sec / 60 / p.gp) : 0, pts_pg: p.gp ? r1(p.pts / p.gp) : 0, reb_pg: p.gp ? r1(p.reb / p.gp) : 0, ast_pg: p.gp ? r1(p.ast / p.gp) : 0, eff_pg: p.gp ? r1(eff(p) / p.gp) : 0,
   fg_pct: pct(p.fgm, p.fga), tp_pct: pct(p.tpm, p.tpa), ft_pct: pct(p.ftm, p.fta) }))
@@ -269,7 +270,7 @@ function readCsv(f) {
     const c = r ? [code(r.nationality_1, r.nationality_1_iso2), code(r.nationality_2, r.nationality_2_iso2)].filter(Boolean) : [];
     return { t: ti.get(norm(p.team)), n: p.player, gone: false, no: p.no || null, p: posOf(r, p.pos), pos: r ? r.positions_label : (p.pos || ''),
       by: r && +r.birth_year || null, age: r && +r.birth_year ? year - +r.birth_year : null, h: r && +r.height_cm || null, c: [...new Set(c)],
-      gp: p.gp, min: p.min, pts: p.pts, reb: p.reb, ast: p.ast, stl: p.stl, blk: p.blk, to: p.to, eff: p.eff,
+      gp: p.gp, gl: p.gl, min: p.min, pts: p.pts, reb: p.reb, ast: p.ast, stl: p.stl, blk: p.blk, to: p.to, eff: p.eff,
       fgm: p.fgm, fga: p.fga, tpm: p.tpm, tpa: p.tpa, ftm: p.ftm, fta: p.fta, sbl: r && r.seasons_in_sbl !== '' ? +r.seasons_in_sbl : null,
       fam: r && r.family_name ? r.family_name : p.player.split(' ').slice(-1)[0], pid: r ? r.player_id : null, pm: p.pm, pf: p.pf, fd: FD.get(p.team + '|' + p.player) || 0, last: LAST.get(p.team + '|' + p.player) || null,
       ch: r && r.trained_in_switzerland === 'true' ? true : r && r.trained_in_switzerland === 'false' ? false : null };   // trained in Switzerland (team roster)
