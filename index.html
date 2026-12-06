@@ -189,7 +189,7 @@ footer{color:var(--ink2);font-size:13px}.credit{margin:0 0 6px;font-size:14px;co
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 @media(max-width:560px){.seg{display:flex;flex-wrap:nowrap}.seg button{flex:1;font-size:12px;padding:4px 8px;line-height:1.2}}
 .tev svg{display:block}
-.evw{display:flex}.evy{flex:none}.evs{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden}
+.evw{display:flex}.evy{flex:none}.evr{flex:none}.evs{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden}
 .evt{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;margin:10px 0 2px}.evt i{width:10px;height:10px;border-radius:2px;display:inline-block}
 .pbtn{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left;text-decoration:underline dotted var(--ink2);text-underline-offset:3px}
 .pbtn:hover{text-decoration:underline solid}.pico{margin-left:4px;vertical-align:-1px;color:var(--ink2)}.pbtn:hover .pico{color:var(--ink)}
@@ -1390,6 +1390,10 @@ function poBand(G,x,H,t){
   const pad=x.step()*x.paddingInner()/2,x0=x(ix[0])-pad,x1=x(ix[ix.length-1])+x.bandwidth()+pad;
   return`<rect x="${x0}" y="0" width="${x1-x0}" height="${H}" rx="6" fill="light-dark(#eceef1,#2a2c31)"/><text x="${x1-6}" y="12" text-anchor="end" font-size="11" font-weight="600" fill="var(--ink2)">Play-offs</text>`;
 }
+// the averages' values at the right of an over-time chart, each level with its line (pushed apart when too close), in its line's colour
+const avgCol=(items,H,y,fmt)=>{const L=items.filter(o=>o.v!=null&&isFinite(o.v)).map(o=>({...o,y:y(o.v)})).sort((a,b)=>a.y-b.y);
+  for(let i=1;i<L.length;i++)if(L[i].y-L[i-1].y<13)L[i].y=L[i-1].y+13;
+  return`<svg class="evr" width="78" height="${H}" aria-hidden="true">`+L.map(o=>`<text x="6" y="${o.y}" dy=".32em" font-size="11" fill="${o.col}"><tspan font-weight="600">${fmt(o.v)}</tspan> ${o.lab}</text>`).join('')+'</svg>'};
 function evo(id,k,pct,av,box,H=300){
   const el=box||document.getElementById(id);
   if(S.team<0){el.innerHTML='<div class="empty">Select a team (team filter, or click a team in “Comparison to other teams”) to see its game-by-game evolution.</div>';return}
@@ -1423,7 +1427,7 @@ function evo(id,k,pct,av,box,H=300){
     // value above each bar; for percentages a second row with made/attempted
     if(bw>=26)s+=G.map((g,i)=>`<text x="${x(i)+bw/2}" y="${val(g)<0?y(val(g))+13:y(val(g))-(pct?19:5)}" text-anchor="middle" font-size="11" fill="var(--ink)" stroke="var(--bg)" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${fmt(val(g))}${pct?`<tspan x="${x(i)+bw/2}" dy="13" font-size="10" fill="var(--ink2)">${g[k][0]}/${g[k][1]}</tspan>`:''}</text>`).join('');
     s+=G.map((g,i)=>`<rect class="evh" data-n="${n}" data-i="${i}" x="${x(i)-x.step()*x.paddingInner()/2}" y="${m.t}" width="${x.step()}" height="${H-m.b+50-m.t}" fill="transparent"/>`).join('')+'</svg>';
-    return `<div class="evw">${ax}<div class="evs">${s}</div></div>`;
+    return `<div class="evw">${ax}<div class="evs">${s}</div>${avgCol([{v:tav,col,lab:'Team'},{v:av,col:'var(--ink2)',lab:'League'}],H,y,v=>fmt(Math.round(v*10)/10))}</div>`;
   };
   const lkey=`<div class="key evkey"><span><b class="lnk" style="border-top:2px dashed ${tms[0][1]}"></b>${two?'Each team’s':'Team’s'} season average</span><span><b class="lnk" style="border-top:1.5px dotted var(--ink2)"></b>League average</span></div>`;
   el.innerHTML=(box?lkey:`<div class="evtop">${lkey}<button type="button" class="evzb" aria-label="Open this chart in full screen">⤢ Full screen</button></div>`)+
@@ -1562,7 +1566,7 @@ function plChart(p){
   if(bw>=26)s+=G.map((g,i)=>g.dnp?'':`<text x="${x(i)+bw/2}" y="${g[k]<0?y(g[k])+13:y(g[k])-5}" text-anchor="middle" font-size="11" fill="var(--ink)" stroke="var(--bg)" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${fmt(g[k])}</text>`).join('');
   s+=G.map((g,i)=>`<rect class="plh" data-i="${i}" x="${x(i)-x.step()*x.paddingInner()/2}" y="${m.t}" width="${x.step()}" height="${H-m.b+50-m.t}" fill="transparent"/>`).join('')+'</svg>';
   const key=`<div class="key evkey"><span><b class="lnk" style="border-top:2px dashed ${col}"></b>Her average</span><span><b class="lnk" style="border-top:1.5px dashed var(--ink2)"></b>${LOGO(p.t)}Team average</span><span><b class="lnk" style="border-top:1.5px dotted var(--ink2)"></b>League average</span>${G.some(g=>g.dnp)?'<span><b>DNP</b>&nbsp;Did not play (on the game sheet)</span>':''}</div>`;
-  el.innerHTML=`${key}<div class="evw">${ax}<div class="evs">${s}</div></div>`;
+  el.innerHTML=`${key}<div class="evw">${ax}<div class="evs">${s}</div>${avgCol([{v:av,col,lab:'Her'},{v:tav,col:'var(--ink2)',lab:'Team'},{v:lav,col:'var(--ink2)',lab:'League'}],H,y,v=>fmt(Math.round(v*10)/10))}</div>`;
   const sc=el.querySelector('.evs');sc.scrollLeft=sc.scrollWidth;
   el.querySelectorAll('.plh').forEach(rc=>{const g=G[+rc.dataset.i];
     onHover(rc,e=>showTip(e,g.dnp?`<b>${fdate(pdate(g.d))}</b> · ${g.h?'Home vs':'Away at'} ${esc(TEAMS[g.o])} · ${g.w?'Won':'Lost'}<br>DNP: did not play (on the game sheet)`:`<b>${fdate(pdate(g.d))}</b> · ${g.h?'Home vs':'Away at'} ${esc(TEAMS[g.o])} · ${g.w?'Won':'Lost'}<br>${f1(g.min)} min · ${g.pts} pts · ${g.reb} reb · ${g.ast} ast<br>Efficiency ${g.eff} · plus-minus ${(g.pm>0?'+':g.pm<0?'−':'')+Math.abs(g.pm)}<br>${PLM.find(t=>t[0]===k)[1]} per game: her ${fmt(Math.round(av*10)/10)} · team ${fmt(Math.round(tav*10)/10)} · league ${fmt(Math.round(lav*10)/10)}`),'pl'+rc.dataset.i)});
