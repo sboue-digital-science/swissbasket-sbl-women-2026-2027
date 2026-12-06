@@ -51,3 +51,7 @@ Positions use the 1–5 numbering: 1 PG, 2 SG, 3 SF, 4 PF, 5 C. Only the birth y
 - A game counts as played for a player when she was on court (minutes > 0); players listed but not used are kept with 0 games.
 - Players are matched across games by team and full name — LiveStats has no player ID. A player who changes team gets one row per team.
 - Box scores have no date of birth, height or citizenship.
+
+## Copyright
+
+© 2026 S Boue Digital Science. All rights reserved. This repository is published for viewing only: no licence is granted to copy, modify, reuse or republish its code, design or texts, in whole or in part, without written permission. The data shown come from the sources listed in the dashboard's footer and remain theirs.
