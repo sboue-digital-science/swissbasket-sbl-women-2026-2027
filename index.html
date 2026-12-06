@@ -1404,13 +1404,14 @@ function evo(id,k,pct,av,box,H=300){
   const val=x=>pct?(x[k][1]?x[k][0]/x[k][1]*100:0):x[k],fmt=v=>pct?f1(v)+'%':Number.isInteger(v)&&k!=='net'?String(v):fmtT(k,v),ddm=d3.timeFormat('%d-%b-%y');
   const GS=tms.map(([t])=>TG.filter(x=>x.t===t).sort((a,b)=>a.d.localeCompare(b.d)));
   if(!d3.sum(GS,g=>g.length)){el.innerHTML='<div class="empty">No box scores yet for this team.</div>';return}
-  const isP=pct||PCTN.has(k)||k==='bminp',anyPO=tms.some(([t],n)=>GS[n].some(g=>isPOgame(g.d,t,g.o))),m={t:(isP?36:20)+(anyPO?POTOP:0),r:8,b:80,l:38},Wa=Math.max(200,(el.clientWidth||600)-m.l);
+  const isP=pct||PCTN.has(k)||k==='bminp',anyPO=tms.some(([t],n)=>GS[n].some(g=>isPOgame(g.d,t,g.o))),m={t:(isP?36:20)+(anyPO?POTOP:0),r:8,b:80,l:38},Wa=Math.max(160,(el.clientWidth||600)-m.l-78);   // 78: the averages' values on the right
   const lo=Math.min(0,d3.min(GS.flat(),val)||0),hi=Math.max(0,d3.max(GS.flat(),val)||0,av||0);
   const y=d3.scaleLinear().domain(isP?[0,100]:[lo?lo-(hi-lo)*.12:0,hi*1.08||1]).nice().range([H-m.b,m.t]),ticks=y.ticks(4);
   const ax=`<svg class="evy" width="${m.l}" height="${H}" aria-hidden="true">`+ticks.map(t=>`<text x="${m.l-6}" y="${y(t)}" dy=".32em" text-anchor="end" font-size="11" fill="var(--ink2)">${pct||k==='bminp'||PCTN.has(k)?t+'%':t}</text>`).join('')+'</svg>';
   const one=(G,ti,col,n)=>{
     if(!G.length)return `<div class="empty">No box scores yet for ${esc(TEAMS[ti])}.</div>`;
-    const W=Math.max(Wa,m.r+G.length*(box?50:58));   // full screen packs games a little tighter so a whole season fits
+    // bars get narrower to fit the width; only below 46 px per game (room for the two game icons) does the chart scroll sideways
+    const W=Math.max(Wa,m.r+G.length*46),ddm=(W-m.r)/G.length<54?d3.timeFormat('%d %b'):d3.timeFormat('%d-%b-%y');
     const x=d3.scaleBand().domain(G.map((_,i)=>i)).range([0,W-m.r]).paddingInner(.25).paddingOuter(.1);
     let s=`<svg width="${W}" height="${H}" role="img" aria-label="Bar chart of ${esc(TEAMS[ti])} game by game">`;
     s+=poBand(G,x,H,ti)+ticks.map(t=>`<line x1="0" x2="${W-m.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)"/>`).join('');
@@ -1543,12 +1544,12 @@ function plChart(p){
   // minutes: games on the sheet without playing get their own slot, marked "DNP" (did not play)
   const el=document.getElementById('plzC'),k=PLK,PG=p.log.slice().sort((a,b)=>a.d.localeCompare(b.d)),G=(k==='min'?[...p.log,...p.dnp]:p.log).slice().sort((a,b)=>a.d.localeCompare(b.d)),col=TCOL(TCODE[p.t])||'var(--all)';
   if(!G.length){el.innerHTML='<div class="empty">No games with minutes yet.</div>';return}
-  const fmt=v=>k==='pm'?(v>0?'+':v<0?'−':'')+(Number.isInteger(v)?Math.abs(v):f1(Math.abs(v))):Number.isInteger(v)?String(v):f1(v),ddm=d3.timeFormat('%d-%b-%y');
-  const H=Math.max(280,Math.min(480,innerHeight-230)),m={t:20+(G.some(g=>isPOgame(g.d,p.t,g.o))?POTOP:0),r:8,b:80,l:38},Wa=Math.max(200,(el.clientWidth||600)-m.l),W=Math.max(Wa,m.r+G.length*58);
+  const fmt=v=>k==='pm'?(v>0?'+':v<0?'−':'')+(Number.isInteger(v)?Math.abs(v):f1(Math.abs(v))):Number.isInteger(v)?String(v):f1(v);
+  const H=Math.max(280,Math.min(480,innerHeight-230)),m={t:20+(G.some(g=>isPOgame(g.d,p.t,g.o))?POTOP:0),r:8,b:80,l:38},Wa=Math.max(160,(el.clientWidth||600)-m.l-78),W=Math.max(Wa,m.r+G.length*46);   // narrower bars first; scroll only below 46 px per game
   // same y scale for every player: 0 (or the league's lowest, for plus-minus) up to the league's highest single-game value
   const ALL=D.flatMap(q=>q.log),av=d3.mean(PG,g=>g[k]),lo=Math.min(0,d3.min(ALL,g=>g[k])),hi=Math.max(0,d3.max(ALL,g=>g[k]));
   const y=d3.scaleLinear().domain([lo?lo-(hi-lo)*.12:0,hi*1.08||1]).nice().range([H-m.b,m.t]),ticks=y.ticks(4);
-  const x=d3.scaleBand().domain(G.map((_,i)=>i)).range([0,W-m.r]).paddingInner(.25).paddingOuter(.1),bw=x.bandwidth(),r=Math.min(4,bw/2);
+  const x=d3.scaleBand().domain(G.map((_,i)=>i)).range([0,W-m.r]).paddingInner(.25).paddingOuter(.1),bw=x.bandwidth(),r=Math.min(4,bw/2),ddm=(W-m.r)/G.length<54?d3.timeFormat('%d %b'):d3.timeFormat('%d-%b-%y');
   const ax=`<svg class="evy" width="${m.l}" height="${H}" aria-hidden="true">`+ticks.map(t=>`<text x="${m.l-6}" y="${y(t)}" dy=".32em" text-anchor="end" font-size="11" fill="var(--ink2)">${t}</text>`).join('')+'</svg>';
   let s=`<svg width="${W}" height="${H}" role="img" aria-label="${esc(p.n)} game by game">`+poBand(G,x,H,p.t)+ticks.map(t=>`<line x1="0" x2="${W-m.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)"/>`).join('');
   s+=G.map((g,i)=>{const x0=x(i);
