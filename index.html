@@ -1536,7 +1536,7 @@ function plOpen(){
 function plClose(){document.getElementById('plz').hidden=true;document.body.style.overflow='';PLZ=null;hideTip()}
 function plChart(p){
   if(PLK==='shots')return plShots(p);
-  // minutes: games on the sheet without playing get their own slot, marked "DNP – coach decision"
+  // minutes: games on the sheet without playing get their own slot, marked "DNP" (did not play)
   const el=document.getElementById('plzC'),k=PLK,PG=p.log.slice().sort((a,b)=>a.d.localeCompare(b.d)),G=(k==='min'?[...p.log,...p.dnp]:p.log).slice().sort((a,b)=>a.d.localeCompare(b.d)),col=TCOL(TCODE[p.t])||'var(--all)';
   if(!G.length){el.innerHTML='<div class="empty">No games with minutes yet.</div>';return}
   const fmt=v=>k==='pm'?(v>0?'+':v<0?'−':'')+(Number.isInteger(v)?Math.abs(v):f1(Math.abs(v))):Number.isInteger(v)?String(v):f1(v),ddm=d3.timeFormat('%d-%b-%y');
@@ -1549,7 +1549,7 @@ function plChart(p){
   let s=`<svg width="${W}" height="${H}" role="img" aria-label="${esc(p.n)} game by game">`+poBand(G,x,H,p.t)+ticks.map(t=>`<line x1="0" x2="${W-m.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)"/>`).join('');
   s+=G.map((g,i)=>{const x0=x(i);
     const lbl=`<text x="${x0+bw/2}" y="${H-m.b+16}" text-anchor="middle" font-size="11" fill="var(--ink2)"><tspan x="${x0+bw/2}">${ddm(pdate(g.d))}</tspan><tspan x="${x0+bw/2}" dy="14" fill="var(--ink)" font-weight="600">${esc(TCODE[g.o])}</tspan><tspan x="${x0+bw/2}" dy="14">${g.h?'Home':'Away'}</tspan></text>`+glinks(g.d,p.t,g.o,x0+bw/2,H-m.b+62);
-    if(g.dnp)return`<text transform="translate(${x0+bw/2+4},${y(0)-8}) rotate(-90)" font-size="12" fill="var(--ink2)" font-style="italic" stroke="var(--bg)" stroke-width="4" paint-order="stroke" stroke-linejoin="round">DNP – coach decision</text>`+lbl;
+    if(g.dnp)return`<text x="${x0+bw/2}" y="${y(0)-8}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink2)" stroke="var(--bg)" stroke-width="4" paint-order="stroke" stroke-linejoin="round">DNP</text>`+lbl;
     const y0=y(g[k]),yb=y(0),h=Math.abs(yb-y0),rr=Math.min(r,h),dn=y0>yb;
     return (dn?`<path d="M${x0},${yb}V${y0-rr}Q${x0},${y0} ${x0+rr},${y0}H${x0+bw-rr}Q${x0+bw},${y0} ${x0+bw},${y0-rr}V${yb}Z" fill="${col}"/>`
       :`<path d="M${x0},${yb}V${y0+rr}Q${x0},${y0} ${x0+rr},${y0}H${x0+bw-rr}Q${x0+bw},${y0} ${x0+bw},${y0+rr}V${yb}Z" fill="${col}"/>`)+lbl}).join('');
@@ -1561,11 +1561,11 @@ function plChart(p){
     `<line x1="0" x2="${W-m.r}" y1="${hl(av)}" y2="${hl(av)}" stroke="${col}" stroke-width="2.5" stroke-dasharray="5 4"/>`;
   if(bw>=26)s+=G.map((g,i)=>g.dnp?'':`<text x="${x(i)+bw/2}" y="${g[k]<0?y(g[k])+13:y(g[k])-5}" text-anchor="middle" font-size="11" fill="var(--ink)" stroke="var(--bg)" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${fmt(g[k])}</text>`).join('');
   s+=G.map((g,i)=>`<rect class="plh" data-i="${i}" x="${x(i)-x.step()*x.paddingInner()/2}" y="${m.t}" width="${x.step()}" height="${H-m.b+50-m.t}" fill="transparent"/>`).join('')+'</svg>';
-  const key=`<div class="key evkey"><span><b class="lnk" style="border-top:2px dashed ${col}"></b>Her average</span><span><b class="lnk" style="border-top:1.5px dashed var(--ink2)"></b>${LOGO(p.t)}Team average</span><span><b class="lnk" style="border-top:1.5px dotted var(--ink2)"></b>League average</span></div>`;
+  const key=`<div class="key evkey"><span><b class="lnk" style="border-top:2px dashed ${col}"></b>Her average</span><span><b class="lnk" style="border-top:1.5px dashed var(--ink2)"></b>${LOGO(p.t)}Team average</span><span><b class="lnk" style="border-top:1.5px dotted var(--ink2)"></b>League average</span>${G.some(g=>g.dnp)?'<span><b>DNP</b>&nbsp;Did not play (on the game sheet)</span>':''}</div>`;
   el.innerHTML=`${key}<div class="evw">${ax}<div class="evs">${s}</div></div>`;
   const sc=el.querySelector('.evs');sc.scrollLeft=sc.scrollWidth;
   el.querySelectorAll('.plh').forEach(rc=>{const g=G[+rc.dataset.i];
-    onHover(rc,e=>showTip(e,g.dnp?`<b>${fdate(pdate(g.d))}</b> · ${g.h?'Home vs':'Away at'} ${esc(TEAMS[g.o])} · ${g.w?'Won':'Lost'}<br>DNP – coach decision: on the game sheet, did not play`:`<b>${fdate(pdate(g.d))}</b> · ${g.h?'Home vs':'Away at'} ${esc(TEAMS[g.o])} · ${g.w?'Won':'Lost'}<br>${f1(g.min)} min · ${g.pts} pts · ${g.reb} reb · ${g.ast} ast<br>Efficiency ${g.eff} · plus-minus ${(g.pm>0?'+':g.pm<0?'−':'')+Math.abs(g.pm)}<br>${PLM.find(t=>t[0]===k)[1]} per game: her ${fmt(Math.round(av*10)/10)} · team ${fmt(Math.round(tav*10)/10)} · league ${fmt(Math.round(lav*10)/10)}`),'pl'+rc.dataset.i)});
+    onHover(rc,e=>showTip(e,g.dnp?`<b>${fdate(pdate(g.d))}</b> · ${g.h?'Home vs':'Away at'} ${esc(TEAMS[g.o])} · ${g.w?'Won':'Lost'}<br>DNP: did not play (on the game sheet)`:`<b>${fdate(pdate(g.d))}</b> · ${g.h?'Home vs':'Away at'} ${esc(TEAMS[g.o])} · ${g.w?'Won':'Lost'}<br>${f1(g.min)} min · ${g.pts} pts · ${g.reb} reb · ${g.ast} ast<br>Efficiency ${g.eff} · plus-minus ${(g.pm>0?'+':g.pm<0?'−':'')+Math.abs(g.pm)}<br>${PLM.find(t=>t[0]===k)[1]} per game: her ${fmt(Math.round(av*10)/10)} · team ${fmt(Math.round(tav*10)/10)} · league ${fmt(Math.round(lav*10)/10)}`),'pl'+rc.dataset.i)});
 }
 // her shots by zone, on the same court and colour scale as the Shooting by court zone panel
 function plShots(p){
