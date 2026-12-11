@@ -324,7 +324,7 @@ html.teamsel .bar:not([style*="var(--lo)"]){box-shadow:0 0 0 .25px var(--hiLine)
     <label>Citizenship<select id="fCit"><option value="">All citizenships</option></select></label>
     <label>Age range<select id="fAge"><option value="0">All ages</option></select></label>
     <label>Trained in Switzerland<select id="fCh"><option value="">All players</option><option value="y">Trained in Switzerland</option><option value="n">Not trained in Switzerland</option></select></label>
-    <label class="gpl"><span>Min. seasons in the club: <b id="fYcV">1</b></span><input type="range" id="fYc" min="1" max="11" step="1" value="1" aria-label="Minimum number of consecutive seasons at the club"></label>
+    <label class="gpl"><span>Min. seasons in the club: <b id="fYcV">1</b></span><input type="range" id="fYc" min="1" max="5" step="1" value="1" aria-label="Minimum number of consecutive seasons at the club (5 = 5 or more)"></label>
 
     <button id="fClr" class="clr" type="button">Clear filters</button>
 </div><nav class="wrap snav" id="snav" aria-label="Sections"><a href="#raceCard">Standings</a><a href="#resCard">Results</a><a href="#poCard">Play-offs</a><a href="#teamCards">Teams</a><a href="#sitCard">Situations</a><a href="#qCard">Quarters</a><a href="#fmCard">Form</a><a href="#szCard">Shooting</a><a href="#profCard">Players</a><a href="#trCard">Share of team</a><a href="#stCard">Player stats</a><a href="#mapCard">Map</a></nav></div>
@@ -577,8 +577,8 @@ function init(){
   const sg=document.getElementById('fStg');sg.onchange=()=>{S.stg=+sg.value;if(S.team>=0&&!stgOk(S.team))S.team=-1;fillTeams();update()};
   ct.onchange=()=>{S.cit=ct.value;update()};
   document.getElementById('fCh').onchange=e=>{S.ch=e.target.value;update()};
-  {const ys=document.getElementById('fYc'),yv=document.getElementById('fYcV');ys.max=d3.max(D,p=>p.yc||0)||11;   // 1 = all players
-   ys.oninput=()=>{const v=+ys.value;S.yc=v>1?v:0;yv.textContent=v;update()};}
+  {const ys=document.getElementById('fYc'),yv=document.getElementById('fYcV');   // 1 = all players, 5 = 5 or more seasons
+   ys.oninput=()=>{const v=+ys.value;S.yc=v>1?v:0;yv.textContent=ycLab(v);update()};}
   sel.onchange=()=>{S.team=+sel.value;update()};
   if(D.some(p=>p.p==='U'))document.getElementById('fPos').insertAdjacentHTML('beforeend','<option value="U">Not specified</option>');
   const fb=document.getElementById('fbar'),ft=document.getElementById('fTog');
@@ -626,7 +626,7 @@ function fromURL(){
   const lc=g('league').toUpperCase();if(lc&&TC.includes(lc))S.lc=lc;
   const ct=g('citizenship').toUpperCase();if(ct&&opt('fCit',ct))S.cit=ct;
   const tc={yes:'y',no:'n'}[g('trained-in-ch')];if(tc)S.ch=tc;
-  const yc=+g('years-in-club');if(yc>1)S.yc=yc;
+  const yc=+g('years-in-club');if(yc>1)S.yc=Math.min(yc,5);
   const ps=key(POSK,g('position'));if(ps&&opt('fPos',ps))S.pos=ps;
   const ag=parseInt(g('age'));if(ag&&opt('fAge',ag))S.age=ag;
   const ti=TEAMS.findIndex(t=>slug(t)===g('team'));if(ti>=0&&(!S.lc||TC[ti]===S.lc)&&stgOk(ti))S.team=ti;
@@ -640,7 +640,7 @@ function fromURL(){
   if(g('shots')==='conceded')S.sz='o';{const sp=g('shooter');if(sp){const p=D.find(p=>slug(p.n)===sp);if(p)S.szp=p.ix}}
   if(g('scoringview')==='time')S.v1='time';if(g('teamstatview')==='time')S.v2='time';if(g('defview')==='time')S.v3='time';
   document.getElementById('fPart').value=S.part;document.getElementById('fGp').value=S.gp;document.getElementById('fStg').value=S.stg||'';document.getElementById('fLc').value=S.lc;
-  document.getElementById('fCit').value=S.cit;document.getElementById('fPos').value=S.pos;document.getElementById('fAge').value=S.age;document.getElementById('fCh').value=S.ch;document.getElementById('fYc').value=S.yc||1;document.getElementById('fYcV').textContent=S.yc||1;
+  document.getElementById('fCit').value=S.cit;document.getElementById('fPos').value=S.pos;document.getElementById('fAge').value=S.age;document.getElementById('fCh').value=S.ch;document.getElementById('fYc').value=S.yc||1;document.getElementById('fYcV').textContent=ycLab(S.yc||1);
 }
 function toURL(){
   const q=new URLSearchParams();
@@ -1020,6 +1020,7 @@ const chOk=p=>!S.ch||(S.ch==='y'?p.ch===true:p.ch===false);
 // minimum years in the club (consecutive seasons, this one included); 0 = no filter
 const ycOk=p=>!S.yc||(p.yc!=null&&p.yc>=S.yc);
 const ycTxt=()=>`with ${S.yc}+ seasons at the club`;
+const ycLab=v=>v>=5?'≥5':String(v);
 const ageOk=p=>!S.age||(p.age!=null&&Math.floor(p.age)>=S.age&&Math.floor(p.age)<=S.age+4);
 function fillTeams(){
   const sel=document.getElementById('fTeam'),ids=TEAMS.map((t,i)=>i).filter(i=>(!S.lc||TC[i]===S.lc)&&stgOk(i));
