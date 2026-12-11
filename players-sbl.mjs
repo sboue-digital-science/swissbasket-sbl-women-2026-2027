@@ -48,6 +48,28 @@ for (const tid of [...new Set(roster.flatMap(p => p.teams.map(t => t.teamId)).fi
 console.log(`Team rosters: ${TRAINED.size} players with "trained in Switzerland"`);
 const trainedOf = p => { const v = p.teams.map(t => TRAINED.get(`${p.id}|${t.teamId}`)).find(v => v != null); return v == null ? '' : String(v); };
 
+// "years in the club": the profile lists team names, so each SBL team's club is matched by these patterns
+// (youth, reserve and sponsor names included; Ravens de Genève LPLO = Lancy PLO, whose senior team was Genève Elite Basket / Genève LPLO)
+const CLUBS = [
+  [/^Baden Basket 54/, /^Baden Basket 54/],
+  [/^BC Alte Kanti Aarau/, /^BC Alte Kanti Aarau/],
+  [/Elfic/, /Elfic/],
+  [/Esp[ée]rance (Sportive )?Pully/, /Esp[ée]rance (Sportive )?Pully/],
+  [/^GC Z[üu]rich/, /^GC[Z -]|^GC Z[üu]rich|^GC-Divac/],
+  [/^H[ée]lios/, /^H[ée]lios/],
+  [/^Nyon Basket F[ée]minin/, /^Nyon Basket F[ée]minin/],
+  [/Troistorrents/, /Troistorrents|^Monthey-Chablais/],
+  [/Ravens|LPLO|Lancy/, /Lancy|LPLO|^Ravens|^Gen[eè]ve Elite Basket/i],
+];
+const seasonBefore = s => { const y = +s.slice(0, 4) - 1; return `${y}/${y + 1}`; };
+// consecutive seasons at the club up to this one (this season counts as 1): stops at the first season without any of its teams
+function yearsInClub(teamName, H) {
+  const c = CLUBS.find(([cur]) => cur.test(teamName)); if (!c) return '';
+  const at = new Set(H.filter(h => c[1].test(h.team)).map(h => h.season));
+  let n = 1, s = seasonBefore('2026/2027');
+  while (at.has(s)) { n++; s = seasonBefore(s); }
+  return n;
+}
 const rows = [], failed = [];
 for (const p of roster) {
   try {
@@ -95,6 +117,7 @@ for (const p of roster) {
       photo_url: pic ? 'https://www.basketplan.ch/' + pic : '',
       profile_url: `https://swiss.basketball/national-competitions/sbl/women/players?pid=${p.id}&league=LNAF`,
       trained_in_switzerland: trainedOf(p),   // true / false from the team roster; empty when the player is on no SBL roster
+      years_in_club: p.teams.length ? yearsInClub(p.teams[0].teamName, H) : '',   // consecutive seasons at her (first) SBL team's club, this one included
     });
     await sleep(300);
   } catch (e) { failed.push(p.id); console.log(`  ! ${p.id} ${p.name}: ${e.message}`); }
