@@ -319,7 +319,7 @@ html.teamsel .bar:not([style*="var(--lo)"]){box-shadow:0 0 0 .25px var(--hiLine)
     <label>Citizenship<select id="fCit"><option value="">All citizenships</option></select></label>
     <label>Age range<select id="fAge"><option value="0">All ages</option></select></label>
     <label>Trained in Switzerland<select id="fCh"><option value="">All players</option><option value="y">Trained in Switzerland</option><option value="n">Not trained in Switzerland</option></select></label>
-    <label>Years in the club<select id="fYc"><option value="">All players</option><option value="1">First season at the club</option><option value="2">2–3 seasons</option><option value="4">4 or more seasons</option></select></label>
+    <label>Years in the club<select id="fYc"><option value="">All players</option><option value="1">First season at the club</option><option value="2">2–4 seasons</option><option value="5">5 or more seasons</option></select></label>
 
     <button id="fClr" class="clr" type="button">Clear filters</button>
 </div><nav class="wrap snav" id="snav" aria-label="Sections"><a href="#raceCard">Standings</a><a href="#resCard">Results</a><a href="#poCard">Play-offs</a><a href="#teamCards">Teams</a><a href="#sitCard">Situations</a><a href="#qCard">Quarters</a><a href="#fmCard">Form</a><a href="#szCard">Shooting</a><a href="#profCard">Players</a><a href="#trCard">Share of team</a><a href="#stCard">Player stats</a><a href="#mapCard">Map</a></nav></div>
@@ -620,7 +620,7 @@ function fromURL(){
   const lc=g('league').toUpperCase();if(lc&&TC.includes(lc))S.lc=lc;
   const ct=g('citizenship').toUpperCase();if(ct&&opt('fCit',ct))S.cit=ct;
   const tc={yes:'y',no:'n'}[g('trained-in-ch')];if(tc)S.ch=tc;
-  const yc={first:'1','2-3':'2','4-plus':'4'}[g('years-in-club')];if(yc)S.yc=yc;
+  const yc={first:'1','2-4':'2','5-plus':'5'}[g('years-in-club')];if(yc)S.yc=yc;
   const ps=key(POSK,g('position'));if(ps&&opt('fPos',ps))S.pos=ps;
   const ag=parseInt(g('age'));if(ag&&opt('fAge',ag))S.age=ag;
   const ti=TEAMS.findIndex(t=>slug(t)===g('team'));if(ti>=0&&(!S.lc||TC[ti]===S.lc)&&stgOk(ti))S.team=ti;
@@ -640,7 +640,7 @@ function toURL(){
   const q=new URLSearchParams();
   if(S.part!=='all')q.set('part',S.part==='po'?'play-offs':'preliminary');
   if(S.team>=0)q.set('team',slug(TEAMS[S.team]));if(S.team>=0&&S.vs>=0)q.set('vs',slug(TEAMS[S.vs]));
-  if(S.stg)q.set('stage',STGK[S.stg]);if(S.lc)q.set('league',S.lc);if(S.cit)q.set('citizenship',S.cit);if(S.ch)q.set('trained-in-ch',S.ch==='y'?'yes':'no');if(S.yc)q.set('years-in-club',{'1':'first','2':'2-3','4':'4-plus'}[S.yc]);
+  if(S.stg)q.set('stage',STGK[S.stg]);if(S.lc)q.set('league',S.lc);if(S.cit)q.set('citizenship',S.cit);if(S.ch)q.set('trained-in-ch',S.ch==='y'?'yes':'no');if(S.yc)q.set('years-in-club',{'1':'first','2':'2-4','5':'5-plus'}[S.yc]);
   if(S.pos!=='A')q.set('position',POSK[S.pos]);if(S.age)q.set('age',`${S.age}-${S.age+4}`);if(S.gp!==2)q.set('games',S.gp);
   if(S.metric!=='eff')q.set('stat',S.metric);if(S.ts!=='pts')q.set('scoring',S.ts);if(S.te!=='epg')q.set('teamstat',S.te);
   if(S.td!=='opp')q.set('defstat',S.td);if(S.scy!=='eff')q.set('dots',S.scy);if(S.si!=='qw')q.set('situation',S.si);if(S.tr!=='min'&&S.team>=0)q.set('share',S.tr);if(S.sz==='o')q.set('shots','conceded');if(S.szp>=0&&D[S.szp])q.set('shooter',slug(D[S.szp].n));
@@ -995,9 +995,9 @@ const LOGO=t=>TCODE[t]?`<img class="lg" src="logos/${TCODE[t]}.png" alt="" title
 const posOk=p=>S.pos==='A'||p.p===S.pos;
 // trained in Switzerland ("formé en Suisse", from the team rosters): players without the information match neither choice
 const chOk=p=>!S.ch||(S.ch==='y'?p.ch===true:p.ch===false);
-// years in the club (consecutive seasons, this one included): first season, 2–3, or 4 and more
-const ycOk=p=>!S.yc||(p.yc!=null&&(S.yc==='1'?p.yc===1:S.yc==='2'?p.yc>=2&&p.yc<=3:p.yc>=4));
-const YCT={'1':'in their first season at the club','2':'in their 2nd or 3rd season at the club','4':'with 4+ seasons at the club'};
+// years in the club (consecutive seasons, this one included): first season, 2–4, or 5 and more
+const ycOk=p=>!S.yc||(p.yc!=null&&(S.yc==='1'?p.yc===1:S.yc==='2'?p.yc>=2&&p.yc<=4:p.yc>=5));
+const YCT={'1':'in their first season at the club','2':'in their 2nd to 4th season at the club','5':'with 5+ seasons at the club'};
 const ageOk=p=>!S.age||(p.age!=null&&Math.floor(p.age)>=S.age&&Math.floor(p.age)<=S.age+4);
 function fillTeams(){
   const sel=document.getElementById('fTeam'),ids=TEAMS.map((t,i)=>i).filter(i=>(!S.lc||TC[i]===S.lc)&&stgOk(i));
