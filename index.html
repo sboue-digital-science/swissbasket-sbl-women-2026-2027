@@ -247,9 +247,12 @@ html.teamsel .bar:not([style*="var(--lo)"]){box-shadow:0 0 0 .25px var(--hiLine)
 .trf{min-height:0}.trf>svg{position:static;width:100%;display:block}.trw .ph{display:flex;align-items:center;gap:6px;margin:0 0 6px}.trc{cursor:default}
 .gls{color:var(--ink2);font-size:.85em}
 .bt .zl{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--axis);transform:translateX(-.5px)}   /* zero line when some values are negative */
+.shtb{display:grid;gap:3px;margin:6px auto 0;max-width:300px}.shbr{display:grid;grid-template-columns:62px minmax(0,1fr) 38px;gap:6px;align-items:center;font-size:12.5px;cursor:pointer}.shbr .c{display:flex;align-items:center;gap:4px;white-space:nowrap}.shbr .c .lg{width:16px;height:16px}
+.shbr .b{height:12px;background:var(--lo);border-radius:0 3px 3px 0;overflow:hidden}.shbr .b i{display:block;height:100%;background:var(--hi);border-radius:0 3px 3px 0}.shbr .v{text-align:right;font-variant-numeric:tabular-nums}.shbr:hover .c{text-decoration:underline}
+@media(max-width:600px){.shbr{grid-template-columns:16px minmax(0,1fr) 28px;gap:4px;font-size:11px}.shbr .c{font-size:0}.shbr .b{height:10px}}   /* phones: logos only, so the bars keep some length */
 .shrow+.shrow{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.shrow .ph{display:flex;align-items:center;gap:6px;margin:0 0 4px}
 .shg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:980px;margin:0 auto}
-.shg .fig{min-height:0}.shg .fig>svg{position:static;width:100%;display:block}
+.shg .fig{min-height:0}.shg .fig>svg{position:static;width:100%;height:auto;display:block}
 /* the table scrolls inside its own box so the heading row stays visible going down, and the names going right */
 .stbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:12px}.stbar .tabs{margin:0}
 #stQ{font:inherit;font-size:14px;height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:220px;max-width:100%}
@@ -866,7 +869,7 @@ function shares(){
   document.getElementById('shT').textContent=`Share of players, playing time and points: ${wh}`;
   const n0=D.filter(p=>(rows[0][0]<0||p.t===rows[0][0])&&pick(p)).length;
   document.getElementById('shS').textContent=(rows.length>1?`For ${TEAMS[S.team]} and ${TEAMS[S.vs]} (one row each), the part of each team’s players, minutes and points`:`Of all players ${S.team>=0?'at '+TEAMS[S.team]:'in the league'}, and of all minutes played and points scored this season, the part`)+
-    ` that comes from the players in this selection (${wh}), counting every player whatever her number of games. A dual national counts fully for each citizenship.`;
+    ` that comes from the players in this selection (${wh}), counting every player whatever her number of games.`+(rows[0][0]<0?' Below each ring, the teams ranked by the same share of their own players, minutes and points; click a team to select it.':'')+' A dual national counts fully for each citizenship.';
   const box=document.getElementById('shRows');
   box.innerHTML=rows.map(([t],r)=>`<div class="shrow">${rows.length>1?`<div class="ph">${LOGO(t)} ${esc(TEAMS[t])}</div>`:''}<div class="shg">${['players','minutes','points'].map(u=>`<div class="fig"><svg role="img" aria-label="Share of ${u}${t>=0?' at '+esc(TEAMS[t]):''}"></svg></div>`).join('')}</div></div>`).join('');
   const nf=x=>Math.round(x).toLocaleString('en-US').replace(/,/g,'’');
@@ -882,6 +885,12 @@ function shares(){
         ${r0>=45?`<text text-anchor="middle" dy="1.9em" font-size="13" fill="var(--ink2)">${lab}</text>`:''}</g>
         ${W<200?`<text x="${W/2}" y="${2*R+24}" text-anchor="middle" font-size="11" fill="var(--ink2)"><tspan x="${W/2}">${nf(a)} of ${nf(tt)}</tspan><tspan x="${W/2}" dy="14">${unit}</tspan></text>`:
           `<text x="${W/2}" y="${H-12}" text-anchor="middle" font-size="13" fill="var(--ink2)">${nf(a)} of ${nf(tt)} ${unit}</text>`}`);
+      // no team selected: below the donut, the teams ranked by the selection's share of their own players / minutes / points (bars on 0–100 %)
+      if(t<0){
+        const T=TEAMS.map((n,i)=>{const al=D.filter(p=>p.t===i),sb=al.filter(pick),x=k?d3.sum(sb,p=>p[k]):sb.length,y=k?d3.sum(al,p=>p[k]):al.length;return{i,x,y,f:y?x/y:0}}).sort((a,b)=>b.f-a.f||a.i-b.i);
+        fb.insertAdjacentHTML('beforeend',`<div class="shtb">${T.map(d=>`<div class="shbr" data-i="${d.i}" title="${esc(TEAMS[d.i])}: ${nf(d.x)} of ${nf(d.y)} ${unit}"><span class="c">${LOGO(d.i)}${esc(TCODE[d.i])}</span><div class="b"><i style="width:${d.f*100}%;${d.x?'min-width:2px':''}"></i></div><span class="v">${d.f>0&&d.f<.005?'<1':Math.round(d.f*100)}%</span></div>`).join('')}</div>`);
+        fb.querySelectorAll('.shbr').forEach(r=>r.onclick=()=>pickTeam(+r.dataset.i));
+      }
     });
   });
 }
