@@ -1030,7 +1030,7 @@ const qOk=p=>!S.q||fold(p.n).includes(S.q);
 // ---- radars (team scoring / team efficiency): only stats where more is better ----
 // each axis runs from the league's lowest team (centre) to its highest (edge)
 const RAD={rad1:[['Points',d=>d.pts,'','pts'],['Fast break',d=>d.fast,'','fast'],['Assists',d=>d.ast,'','ast'],['FG %',d=>d.fg[1]?100*d.fg[0]/d.fg[1]:0,'%','fg'],['2-pt %',d=>d.p2[1]?100*d.p2[0]/d.p2[1]:0,'%','p2'],['3-pt %',d=>d.p3[1]?100*d.p3[0]/d.p3[1]:0,'%','p3'],['FT %',d=>d.ft[1]?100*d.ft[0]/d.ft[1]:0,'%','ft']],
-  rad2:[['Efficiency',d=>d.epg,'','epg'],['Net rating',d=>d.net,'','net'],['Off. reb',d=>d.oreb,'','oreb'],['Off. reb %',d=>d.orbp,'%','orbp'],['Rebounds',d=>d.reb,'','reb'],['Bench pts',d=>d.bench,'','bench'],['Time leading',d=>d.lead,' min','lead']],
+  rad2:[['Efficiency',d=>d.epg,'','epg'],['Net rating',d=>d.net,'','net'],['Off. reb',d=>d.oreb,'','oreb'],['Off. reb %',d=>d.orbp,'%','orbp'],['Rebounds',d=>d.reb,'','reb'],['Bench pts',d=>d.bench,'','bench'],['Time leading (min)',d=>d.lead,'','lead']],
   rad3:[['Def. reb',d=>d.dreb,'','dreb'],['Def. reb %',d=>d.drbp,'%','drbp'],['Blocks',d=>d.blk,'','blk'],['Steals',d=>d.stl,'','stl'],['Forced TO %',d=>d.ftov,'%','ftov']]};
 // definition of a radar axis: the same text as under the statistic's tab (scoring card: TSS; the others: TED, else TES)
 const RDEF=(id,k)=>(id==='rad1'?TSS[k]:TED[k]||TES[k])||'';
@@ -1140,7 +1140,7 @@ function compare(){
 }
 // ---- team colours (from the clubs' logos and websites; Nyon and Ravens as chosen) ----
 // team values: bench minutes as a %, rotation as a whole number, the rest with one decimal
-const fmtT=(k,v)=>k==='net'||k==='xch'?(v>0?'+':v<0?'−':'')+f1(Math.abs(v)):PCTN.has(k)?f1(v)+'%':k==='lead'?f1(v)+' min':k==='bminp'?Math.round(v)+'%':k==='rot'&&Number.isInteger(v)?String(v):f1(v);
+const fmtT=(k,v)=>k==='net'||k==='xch'?(v>0?'+':v<0?'−':'')+f1(Math.abs(v)):PCTN.has(k)?f1(v)+'%':k==='bminp'?Math.round(v)+'%':k==='rot'&&Number.isInteger(v)?String(v):f1(v);
 // club colour used for highlights when a team is selected (readable on light and dark backgrounds)
 const TSEL={BAD:'#1D1D1B',TTT:'#FFE601',AKA:'#0683C2',ELF:'#1C3473',ESP:'#12C329',GC:'#025791',HEL:'#EE7F1F',NBF:'#DF79B1',GEN:'#E50270'};
 // chart colour: as TSEL, except Baden turns white, Elfic's navy a lighter slate blue and GC's blue a lighter blue in dark mode so their marks and lines stay visible (results grid keeps TSEL)
@@ -1521,7 +1521,7 @@ const PCTN=new Set(['efg','ftr','tovp','orbp','drbp','ftov','oefg','oftr']);   /
 const TSM=[['pts','Points per game'],['fast','Fast-break points'],['paint','Points in the paint'],['second','Second-chance points'],['fromTo','Points from turnovers'],['ast','Assists'],['fg','FG%'],['p2','2-pt %'],['p3','3-pt %'],['ft','FT %'],['efg','eFG%'],['ftr','FT rate']];
 const TSS={pts:'Points scored, divided by the team’s games played.',fast:'Fast-break points per game (official LiveStats total)',paint:'Points in the paint per game (official LiveStats total)',second:'Second-chance points per game: scored after an offensive rebound (official LiveStats total)',fromTo:'Points from turnovers per game: scored after the opponent turned the ball over (official LiveStats total)',ast:'Assists, divided by the team’s games played.',fg:'Field goal % (made/attempted)',p2:'2-point % (made/attempted)',p3:'3-point % (made/attempted)',ft:'Free throw % (made/attempted)',efg:'Effective field goal % (a made 3 counts as 1.5 makes): (FGM + 0.5 × 3PM) ÷ FGA',ftr:'Free-throw rate: free throws made per 100 field-goal attempts'};
 // team efficiency card: efficiency, then rebounds, blocks, steals (official team totals per game)
-const TEM=[['epg','Efficiency'],['ortg','Off. rating'],['net','Net rating'],['pace','Possessions (pace)'],['xch','Extra chances'],['lead','Time leading'],['oreb','Off. rebounds'],['orbp','Off. reb %'],['reb','Rebounds'],['to','Turnovers'],['tovp','Turnover %'],['bminp','Bench minutes %'],['bench','Bench points'],['rot','Rotation (10+ min)']];
+const TEM=[['epg','Efficiency'],['ortg','Off. rating'],['net','Net rating'],['pace','Possessions (pace)'],['xch','Extra chances'],['lead','Time leading (min)'],['oreb','Off. rebounds'],['orbp','Off. reb %'],['reb','Rebounds'],['to','Turnovers'],['tovp','Turnover %'],['bminp','Bench minutes %'],['bench','Bench points'],['rot','Rotation (10+ min)']];
 // team defensive efficiency card
 const TDM=[['opp','Points allowed'],['drtg','Def. rating'],['dreb','Def. rebounds'],['drbp','Def. reb %'],['blk','Blocks'],['stl','Steals'],['ftov','Forced turnover %'],['oefg','Opp. eFG%'],['oftr','Opp. FT rate'],['opaint','Opp. paint points'],['osecond','Opp. second-chance pts'],['ofromTo','Opp. points off turnovers']];
 // card number → state key, metric list, list element, title span; lower is better for these
