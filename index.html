@@ -319,14 +319,13 @@ html.teamsel .bar:not([style*="var(--lo)"]){box-shadow:0 0 0 .25px var(--hiLine)
 </head>
 <body>
 <header class="band"><div class="wrap">
-  <div class="ktop"><div class="kicker">SB League Women 2026-27 · Swiss championship · season to date · <span id="upd">last updated 26 Nov 2026</span></div>
+  <div class="ktop"><h1 id="title">Swiss Basketball League Women 2026‑27 · season to date</h1>
   <div class="shr"><button class="shb" id="shB" aria-haspopup="true" aria-expanded="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share</button>
   <div class="shm" id="shM" hidden role="menu">
     <a role="menuitem" data-s="email">Email</a><a role="menuitem" data-s="wa" target="_blank" rel="noopener">WhatsApp</a><a role="menuitem" data-s="fb" target="_blank" rel="noopener">Facebook</a><a role="menuitem" data-s="li" target="_blank" rel="noopener">LinkedIn</a><button role="menuitem" data-s="copy">Copy link</button>
   </div>
   <button class="shb thb" id="thB" type="button"></button></div></div>
-  <h1 id="title">Players of the SB League Women 2026-27</h1>
-  <p id="lede">Pick a team to light it up; player charts follow your filters.</p>
+  <p id="lede"><span id="upd">Last updated 26 Nov 2026</span> · Pick a team or player characteristics to browse the data.</p>
 </div></header>
 <div class="fbar" id="fbar"><button id="fTog" class="ftog" type="button" aria-expanded="false" aria-controls="fgrid"><span id="fTogL">Filters</span><span class="chev" aria-hidden="true">▾</span></button><div class="wrap filters" id="fgrid">
     <label id="fPartL">Season part<select id="fPart"><option value="all">All</option><option value="pre">Preliminary phase</option><option value="po">Play-offs</option></select></label>
@@ -579,8 +578,8 @@ function init(){
   // play-offs: season-part filter and the 'preliminary phase' wording only once a play-off game has been played
   document.getElementById('fPartL').hidden=!HASPO;document.getElementById('rcH').textContent='Standings race'+(HASPO?', preliminary phase':'');document.getElementById('rsH').textContent='Results'+(HASPO?', preliminary phase':'');
   const played=D.filter(p=>p.gp>0),nc=new Set(played.flatMap(p=>p.c)).size,nt=TEAMS.length;
-  HDEF=`${played.length} players from ${nc} nationalities in ${nt} teams have stepped on court so far`;document.getElementById('title').textContent=HDEF;
-  document.getElementById('upd').textContent='last updated '+ASOF;document.getElementById('asof2').textContent=ASOF;
+  HDEF='Swiss Basketball League Women 2026‑27 · season to date';document.getElementById('title').textContent=HDEF;
+  document.getElementById('upd').textContent='Last updated '+ASOF;document.getElementById('asof2').textContent=ASOF;
   const sel=document.getElementById('fTeam'),lc=document.getElementById('fLc'),ct=document.getElementById('fCit');
   const cname=k=>CN[k]||k;
   const lcs=d3.rollups(TC,v=>v.length,k=>k).sort((a,b)=>cname(a[0]).localeCompare(cname(b[0])));
