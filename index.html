@@ -50,7 +50,7 @@ header p{margin:0;color:var(--bandink2);max-width:100ch}
 .kicker{color:var(--bandink2);font-size:14px}
 .ftog{display:none}
 @media(max-width:700px){.ftog{display:flex;width:100%;align-items:center;justify-content:space-between;height:44px;padding:0 14px;font:inherit;font-size:16px;font-weight:600;color:var(--bandink);background:#1f2025;border:1px solid #3a3b40;border-radius:8px;cursor:pointer}
-.ftog .chev{transition:transform .2s}.fbar.open .ftog .chev{transform:rotate(180deg)}
+.ftog .chev{display:flex;transition:transform .2s}.fbar.open .ftog .chev{transform:rotate(180deg)}
 .fbar:not(.open) .filters{display:none}.fbar.open .filters{margin-top:10px;max-height:calc(100vh - 90px);overflow-y:auto}}
 .snav{display:flex;gap:4px 6px;overflow-x:auto;scrollbar-width:none;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.1)}.snav::-webkit-scrollbar{display:none}
 .snav a{flex:none;color:#cfd2d8;text-decoration:none;font-size:13px;padding:4px 10px;border-radius:14px;white-space:nowrap}.snav a:hover{background:rgba(255,255,255,.1);color:#fff}.snav a.cur{background:#fff;color:#111214}.snav a[hidden]{display:none}
@@ -233,7 +233,14 @@ html.teamsel[data-theme=dark]{--hiLine:#fff}
 html.teamsel svg [fill="var(--hi)"],html.teamsel svg [fill="var(--vs)"]{stroke:var(--hiLine);stroke-width:.25px}
 html.teamsel svg .rsel{stroke:var(--hi);stroke-width:2.2px}
 html.teamsel .bar:not([style*="var(--lo)"]){box-shadow:0 0 0 .25px var(--hiLine)}
-.rsw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.rsw{overflow-x:auto;-webkit-overflow-scrolling:touch}.rsw[hidden]{display:none}
+/* phones: the results as a list of games by game day (newest first), with box-score and video links */
+.rsl .tabs{margin:4px 0 6px}.rsl h3{font-size:12.5px;font-weight:600;color:var(--ink2);margin:16px 0 4px}
+.rsr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) 42px;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line)}
+.rtm{font:inherit;font-size:14px;background:none;border:0;padding:0;color:var(--ink);display:flex;align-items:center;gap:6px;cursor:pointer;min-width:0}.rtm.a{justify-content:flex-end}.rtm.w{font-weight:700}.rtm .lg{width:18px;height:18px;flex:none}
+.rsc{font-weight:600;font-variant-numeric:tabular-nums;padding:3px 8px;border-radius:6px;min-width:64px;text-align:center;font-size:14px}.rsc.up{background:light-dark(#e8e9ec,#2a2c31);color:var(--ink2);font-weight:400;font-size:12.5px}
+.rsr .rgls{display:flex;justify-content:flex-end;gap:6px;margin:0}.rsr .rgl svg{width:18px;height:18px}
+.rsmore{font:inherit;font-size:13.5px;display:block;margin:10px auto 0;padding:6px 14px;border-radius:16px;border:1px solid var(--line);background:transparent;color:var(--ink2);cursor:pointer}
 .rs{border-collapse:separate;border-spacing:3px;width:100%;font-size:13px;font-variant-numeric:tabular-nums;table-layout:fixed;min-width:680px}
 .rs th{font-weight:600;font-size:12px;color:var(--ink2);padding:2px}
 .rs thead th{text-align:center}.rs thead th.hc{text-align:left;font-weight:400;font-size:12px;color:var(--ink2);white-space:normal;line-height:1.2}
@@ -333,7 +340,7 @@ html.teamsel .bar:not([style*="var(--lo)"]){box-shadow:0 0 0 .25px var(--hiLine)
   <button class="shb thb" id="thB" type="button"></button></div></div>
   <p id="lede"><span id="upd">Last updated 26 Nov 2026</span> · <span class="hint-in"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V4.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5v-2a1.5 1.5 0 0 1 3 0V12"/><path d="M14 10.5a1.5 1.5 0 0 1 3 0V12"/><path d="M17 11.5a1.5 1.5 0 0 1 3 0V16a6 6 0 0 1-6 6h-2h.208a6 6 0 0 1-5.012-2.7L7 19c-.312-.479-1.407-2.388-3.286-5.728a1.5 1.5 0 0 1 .536-2.022a1.867 1.867 0 0 1 2.28.28L8 13"/></svg>Pick a team or player characteristics to browse the data.</span></p>
 </div></header>
-<div class="fbar" id="fbar"><button id="fTog" class="ftog" type="button" aria-expanded="false" aria-controls="fgrid"><span id="fTogL">Filters</span><span class="chev" aria-hidden="true">▾</span></button><div class="wrap filters" id="fgrid">
+<div class="fbar" id="fbar"><button id="fTog" class="ftog" type="button" aria-expanded="false" aria-controls="fgrid"><span id="fTogL">Filters</span><span class="chev" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></span></button><div class="wrap filters" id="fgrid">
     <label id="fPartL">Season part<select id="fPart"><option value="all">All</option><option value="pre">Preliminary phase</option><option value="po">Play-offs</option></select></label>
     <label>Minimum games<select id="fGp"><option value="0">0+ (incl. not yet played)</option><option value="1">1+</option><option value="2" selected>2+</option><option value="3">3+</option><option value="5">5+</option></select></label>
     <label hidden>Competition stage<select id="fStg"><option value="">All stages</option><option value="1">Qualifiers only</option><option value="2">Main stage</option><option value="3">Play-offs</option></select></label>
@@ -374,6 +381,7 @@ html.teamsel .bar:not([style*="var(--lo)"]){box-shadow:0 0 0 .25px var(--hiLine)
     <p class="sub" id="rsS">Every game of the season: home team down the side, away team across the top.</p>
     <div class="key" id="rsK"></div>
     <div class="rsw"><table class="rs" id="rsT"></table></div>
+    <div class="rsl" id="rsL" hidden></div>
   </div>
   <div class="card" id="poCard">
     <h2>Play-offs</h2>
@@ -903,6 +911,31 @@ function results(){
   else document.getElementById('rsK').innerHTML=`<span><i style="background:light-dark(#f3f4f6,#ffffff);box-shadow:inset 0 0 0 1px #c9cbd0"></i>Home team</span><span><i style="background:light-dark(#111214,#34363c);box-shadow:0 0 0 1px #fff,0 0 0 2px light-dark(#111214,transparent)"></i>Away team</span><span>Scores in the winning club’s colour</span>${fut}`;
   const rounds=Math.round(d3.max(d3.rollups(FP,v=>v.length,f=>[f.h,f.a].sort((a,b)=>a-b).join('-')),r=>r[1])||0),RW={1:'one',2:'two',3:'three',4:'four'},twice=[...g.values()].some(v=>v.length>1);
   document.getElementById('rsS').textContent=(HASPO?`The ${FP.length} games of the preliminary phase`:`All ${FP.length} games of the season`)+(HASPO&&RW[rounds]?` (${RW[rounds]} round${rounds>1?'s':''})`:'')+`, ${np} played: home team down the side, away team across the top`+(twice?'; where a team hosted the same opponent twice, both games are shown, oldest first':'')+'.'+(HASPO?' Play-off games are in the bracket below.':'')+(sel>=0?` ${TEAMS[sel]}’s games are highlighted.`:' Click a team to select it.');
+  // phones: the list replaces the grid (which needed scrolling both ways and had no room for the links)
+  document.querySelector('#resCard .rsw').hidden=narrow;document.getElementById('rsL').hidden=!narrow;
+  if(narrow){resList(FP,sel);document.getElementById('rsK').innerHTML='<span>Scores in the winning club’s colour; the winner in bold</span>';
+    const tg=FP.filter(f=>f.h===sel||f.a===sel);document.getElementById('rsS').textContent=(sel>=0?`${TEAMS[sel]}’s ${tg.length} games${HASPO?' of the preliminary phase':''}, ${tg.filter(f=>f.hs!=null).length} played, by game day.`:(HASPO?`The ${FP.length} games of the preliminary phase`:`All ${FP.length} games of the season`)+`, ${np} played, by game day.`)+(HASPO?' Play-off games are in the bracket below.':'')+(sel>=0?` Click another team to see its games, or clear the filters to see all games.`:' Click a team to see only its games.')+' The icons open the box score (FIBA LiveStats) and the game video.'}
+}
+// ---- results on phones: a list of games grouped by game day; played (newest first) or still to play (soonest first) ----
+const RL={tab:'pl',n:3};
+function resList(FP,sel){
+  const L=document.getElementById('rsL'),dd=d3.timeFormat('%a %-d %b'),fy=d3.timeFormat('%Y');
+  const gs=FP.filter(f=>sel<0||f.h===sel||f.a===sel),pl=RL.tab==='pl',G=gs.filter(f=>pl?f.hs!=null:f.hs==null);
+  // game days in order; a team's own games are few, so with a team selected all of them are shown
+  const days=d3.groups(G,f=>f.day||'').map(([day,fs])=>({day,fs:fs.sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')),d:d3.min(fs,f=>f.date||'9')}));
+  days.sort((a,b)=>pl?b.d.localeCompare(a.d):a.d.localeCompare(b.d));
+  const show=sel>=0?days:days.slice(0,RL.n);
+  const team=(t,side,w)=>`<button type="button" class="rtm ${side}${w?' w':''}" data-t="${t}" title="${esc(TEAMS[t])}">${side==='a'?esc(TCODE[t])+LOGO(t):LOGO(t)+esc(TCODE[t])}</button>`;
+  const row=f=>{if(f.hs==null)return`<div class="rsr">${team(f.h,'h')}<span class="rsc up">${f.date?dd(pdate(f.date)):'Date to be set'}</span>${team(f.a,'a')}${GLKS(f)||'<span></span>'}</div>`;
+    const wi=f.hs>f.as?f.h:f.a,wc=TSEL[TCODE[wi]]||'var(--hi)';
+    return`<div class="rsr">${team(f.h,'h',wi===f.h)}<span class="rsc" style="background:${wc};color:${INK[wi]||'#fff'}">${f.hs}–${f.as}</span>${team(f.a,'a',wi===f.a)}${GLKS(f)||'<span></span>'}</div>`};
+  const head=x=>{const ds=[...new Set(x.fs.filter(f=>f.date).map(f=>f.date))].sort();return`<h3>${esc(x.day)}${ds.length?' · '+ds.map(d=>dd(pdate(d))).join(', ')+' '+fy(pdate(ds[ds.length-1])):''}</h3>`};
+  L.innerHTML=`<div class="tabs" role="group" aria-label="Played or still to play"><button type="button" data-k="pl" aria-pressed="${pl}">Played</button><button type="button" data-k="up" aria-pressed="${!pl}">To play</button></div>`+
+    (show.length?show.map(x=>head(x)+x.fs.map(row).join('')).join(''):`<p class="empty">${pl?'No games played yet.':'No games left to play.'}</p>`)+
+    (show.length<days.length?`<button type="button" class="rsmore">${pl?'Show earlier game days':'Show later game days'}</button>`:'');
+  L.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{RL.tab=b.dataset.k;RL.n=3;resList(FP,sel)});
+  L.querySelectorAll('.rtm').forEach(b=>b.onclick=()=>pickTeam(+b.dataset.t));
+  const m=L.querySelector('.rsmore');if(m)m.onclick=()=>{RL.n+=3;resList(FP,sel)};
 }
 // ---- share of minutes and points of the selected citizenship / age range (all players, whatever their games) ----
 function shares(){
