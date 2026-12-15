@@ -794,7 +794,8 @@ function race(anim){
   const box=document.getElementById('race'),svg=d3.select(box).select('svg');if(!RF.length)return;
   // wide screens: name | bar on one line; phones: name above a full-width bar
   // wide screens: name | bar | label on one line; narrower: name above the bar, label below it
-  const F=RF[RK],W=box.clientWidth,narrow=W<980,two=false,rh=narrow?62:36,m={t:4,r:narrow?12:300,l:narrow?24:30},nw=(narrow?0:230)+26,bh=narrow?12:Math.min(18,rh*.5),by=narrow?22:(rh-bh)/2,ty=narrow?13:rh/2,vy=narrow?by+bh+14:by+bh/2;
+  // narrower screens: logo and name on line 1, a full-width bar on line 2, the figures on line 3
+  const F=RF[RK],W=box.clientWidth,narrow=W<980,two=false,rh=narrow?66:36,m={t:4,r:narrow?12:300,l:narrow?24:30},nw=narrow?0:256,bh=narrow?12:Math.min(18,rh*.5),by=narrow?27:(rh-bh)/2,ty=narrow?12:rh/2,vy=narrow?by+bh+14:by+bh/2;
   const H=m.t+TEAMS.length*rh+24;svg.attr('height',H).attr('viewBox',`0 0 ${W} ${H}`);
   const x=d3.scaleLinear().domain([0,1]).range([0,Math.max(40,W-m.l-nw-m.r)]),x0=m.l+nw;
   const dur=anim&&!matchMedia('(prefers-reduced-motion: reduce)').matches?650:0,sel=S.team;
@@ -813,9 +814,10 @@ function race(anim){
       return e});
   g.select('.rbg').attr('width',W);
   g.select('.rk').attr('x',m.l-8).attr('y',ty).attr('dy','.32em').text(d=>d.rk+1);
-    g.select('.nm').attr('x',m.l).attr('y',ty).attr('dy','.32em').attr('font-weight',d=>d.i===sel||d.i===S.vs?700:400).attr('fill','var(--ink)')
-    .text(d=>`${d.n} (${TCODE[d.i]})`).each(function(){let t=this.textContent;while(this.getComputedTextLength&&this.getComputedTextLength()>(narrow?W-m.l-4:nw-36)&&t.length>4){t=t.slice(0,-2);this.textContent=t+'…'}});
-  g.select('.lgbg').attr('x',x0-24).attr('y',by+bh/2-10);g.select('.rlg').attr('x',x0-23).attr('y',by+bh/2-9);
+    g.select('.nm').attr('x',narrow?m.l+26:m.l).attr('y',ty).attr('dy','.32em').attr('font-weight',d=>d.i===sel||d.i===S.vs?700:400).attr('fill','var(--ink)')
+    .text(d=>`${d.n} (${TCODE[d.i]})`).each(function(){let t=this.textContent;while(this.getComputedTextLength&&this.getComputedTextLength()>(narrow?W-m.l-30:nw-36)&&t.length>4){t=t.slice(0,-2);this.textContent=t+'…'}});
+  if(narrow){g.select('.lgbg').attr('x',m.l).attr('y',ty-10);g.select('.rlg').attr('x',m.l+1).attr('y',ty-9)}
+  else{g.select('.lgbg').attr('x',x0-24).attr('y',by+bh/2-10);g.select('.rlg').attr('x',x0-23).attr('y',by+bh/2-9)}
   g.select('.rb').attr('x',x0).attr('y',by).attr('height',bh).attr('fill',col)
   g.select('.vl').attr('y',vy).attr('dy','.32em').attr('fill','var(--ink)').attr('font-size',W<560?11.5:13);
   const tr=g.transition().duration(dur).ease(d3.easeCubicInOut);
