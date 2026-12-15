@@ -1305,13 +1305,15 @@ function scatter(){
   s+=`<rect id="scHit" x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}" fill="transparent"/>`;
   svg.innerHTML=s;
   const nsel=pts.filter(d=>d.on&&sel).length;
-  document.getElementById('scS').textContent=`Each dot is a player with ${S.gp}+ games: minutes per game across, ${ydef} per game up.`+(sel?` In colour: the ${nsel} ${desc(nsel)}`+(V1.size?`, compared with the ${V1.size} ${TEAMS[S.vs]} players.`:'.'):'');
+  // phones: popups only when few dots are highlighted (under 25), so a dot can be tapped reliably
+  const scTap=EVPH()&&sel&&pts.filter(d=>d.on||d.v||d.h).length<25;
+  document.getElementById('scS').textContent=`Each dot is a player with ${S.gp}+ games: minutes per game across, ${ydef} per game up.`+(sel?` In colour: the ${nsel} ${desc(nsel)}`+(V1.size?`, compared with the ${V1.size} ${TEAMS[S.vs]} players.`:'.'):'')+(scTap?' Tap a coloured dot to see the player.':'');
   document.getElementById('scKey').innerHTML=sel?`<span><i style="background:var(--hi)"></i>${S.team>=0?LOGO(S.team):''}${esc(flabel())}</span>${V1.size?`<span><i style="background:var(--vs)"></i>${LOGO(S.vs)}${esc(TEAMS[S.vs])}</span>`:''}<span><i style="background:var(--lo)"></i>Other players</span>`:'';
   // hover only the highlighted (coloured) dots when a filter is set; grey dots are context only
   const hov=sel?pts.filter(d=>d.on||d.v||d.h):pts;
   const del=d3.Delaunay.from(hov,d=>d.x,d=>d.y),r=svg.querySelector('#scHit');
-  // phones: no popups on the dots, which sit too close together to tap one reliably
-  if(!EVPH())onHover(r,e=>{const b=svg.getBoundingClientRect(),mx=e.clientX-b.left,my=e.clientY-b.top,i=hov.length?del.find(mx,my):-1,d=hov[i];
+  // phones: no popups on the dots, which sit too close together to tap one reliably, unless only a few are highlighted
+  if(!EVPH()||scTap)onHover(r,e=>{const b=svg.getBoundingClientRect(),mx=e.clientX-b.left,my=e.clientY-b.top,i=hov.length?del.find(mx,my):-1,d=hov[i];
     if(!d||Math.hypot(d.x-mx,d.y-my)>30)return hideTip();
     // dots that overlap the nearest one (closer than a dot's width) share the popup, highest value of the chosen statistic first
     const grp=hov.filter(o=>Math.hypot(o.x-d.x,o.y-d.y)<9).sort((a,b)=>yv(b.p)-yv(a.p));
