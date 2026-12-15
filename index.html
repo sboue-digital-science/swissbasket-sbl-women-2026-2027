@@ -114,7 +114,12 @@ main.band{padding-top:20px}
 /* phones: long pill lists (5+ choices) become a dropdown that says how many statistics there are */
 .tabs.pdd{display:none!important}.psel{position:relative;display:grid;gap:5px;margin:0 0 12px;font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2)}.psel[hidden]{display:none}
 .psel select{font:inherit;font-size:15px;font-weight:600;letter-spacing:normal;text-transform:none;height:42px;width:100%;padding:0 44px 0 16px;border-radius:21px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);-webkit-appearance:none;appearance:none;cursor:pointer}
-.psel .pchev{position:absolute;right:14px;bottom:9px;pointer-events:none;color:var(--ink);display:flex}
+.psel .prow{display:flex;gap:8px;align-items:center;position:relative}.psel .pdw{position:relative;flex:1;min-width:0}
+.psel .pchev{position:absolute;right:14px;top:10px;pointer-events:none;color:var(--ink);display:flex}
+.pib{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--ink2);background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}.pib[hidden]{display:none}.pib[aria-expanded=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pinfo{position:absolute;right:0;top:calc(100% + 8px);z-index:20;width:min(340px,100%);padding:12px 14px;border-radius:10px;background:var(--bg);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:13.5px;line-height:1.45;font-weight:400;letter-spacing:normal;text-transform:none;color:var(--ink)}.pinfo[hidden]{display:none}
+.pdh{display:none!important}
+@media(max-width:599px){.trow{padding:9px 6px}.teams .trow+.trow{border-top:1px solid var(--line);border-radius:0}}
 .row{display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:2px 10px;align-items:center;padding:5px 0}
 .row .who{font-size:15px;line-height:1.3}
 .flag{width:16px;height:12px;vertical-align:-1px;border-radius:2px;box-shadow:0 0 0 1px var(--line);margin-left:4px}.flagx{font-size:11px;color:var(--ink2);border:1px solid var(--line);border-radius:2px;padding:0 2px;margin-left:4px}
@@ -761,14 +766,23 @@ function howtoInit(){document.querySelectorAll('.card p.sub').forEach(p=>{if(p._
 function pillSync(){const on=matchMedia('(max-width:599px)').matches;
   document.querySelectorAll('.tabs').forEach(t=>{const bs=[...t.querySelectorAll(':scope > button')];let w=t._sel;
     if(bs.length<5){if(w)w.hidden=true;t.classList.remove('pdd');return}
-    if(!w){w=document.createElement('label');w.className='psel';
-      w.innerHTML='<span class="pselL"></span><select></select><span class="pchev" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></span>';
-      t.before(w);t._sel=w;w.querySelector('select').onchange=e=>{const b=t.querySelectorAll(':scope > button')[+e.target.value];if(b)b.click()}}
+    if(!w){w=document.createElement('div');w.className='psel';
+      w.innerHTML='<span class="pselL"></span><div class="prow"><div class="pdw"><select></select><span class="pchev" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></span></div>'+
+        '<button type="button" class="pib" aria-expanded="false" aria-label="What this statistic means"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 11v6M12 7.5h.01"/></svg></button><div class="pinfo" role="note" hidden></div></div>';
+      t.before(w);t._sel=w;const s0=w.querySelector('select'),ib=w.querySelector('.pib'),pi=w.querySelector('.pinfo');s0.setAttribute('aria-label','Statistic');
+      s0.onchange=e=>{const b=t.querySelectorAll(':scope > button')[+e.target.value];if(b)b.click()};
+      ib.onclick=e=>{e.stopPropagation();const o=pi.hidden;document.querySelectorAll('.pinfo').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')});if(o){pi.textContent=(t._def&&t._def.textContent.trim())||'';pi.hidden=false;ib.setAttribute('aria-expanded','true')}}}
+    // the statistic's explanation (the text right after the pills): behind the "i" button on phones
+    const nx=t.nextElementSibling,def=nx&&(nx.matches('.def')?nx:nx.querySelector(':scope > .def'));t._def=def;
+    const ib=w.querySelector('.pib'),pi=w.querySelector('.pinfo'),dt=def?def.textContent.trim():'';
+    if(ib.hidden===!!dt)ib.hidden=!dt;if(!dt&&!pi.hidden)pi.hidden=true;if(!pi.hidden&&pi.textContent!==dt)pi.textContent=dt;
+    if(def)def.classList.toggle('pdh',on&&!!dt);
     const sel=w.querySelector('select'),labs=bs.map(b=>b.textContent.trim()),k=labs.join('|');
     if(sel._k!==k){sel.innerHTML=labs.map((l,i)=>`<option value="${i}">${esc(l)}</option>`).join('');sel._k=k}
     const v=String(Math.max(0,bs.findIndex(b=>b.getAttribute('aria-pressed')==='true')));if(sel.value!==v)sel.value=v;
     const lab=`${t.id==='plzTabs'?'View':'Statistic'} · ${bs.length} to choose from`,L=w.querySelector('.pselL');if(L.textContent!==lab)L.textContent=lab;
     if(w.hidden===on)w.hidden=!on;t.classList.toggle('pdd',on)})}
+document.addEventListener('click',e=>{if(e.target.closest('.pinfo,.pib'))return;document.querySelectorAll('.pinfo:not([hidden])').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')})});
 {let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;pillSync()})}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-pressed']});
  addEventListener('resize',()=>requestAnimationFrame(pillSync))}
 function howtoSync(){document.querySelectorAll('.howto').forEach(b=>{const g=b._g;if(!g)return;const o=g.lead.classList.contains('open');
