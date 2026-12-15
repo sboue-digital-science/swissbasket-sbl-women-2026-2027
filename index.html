@@ -1587,17 +1587,17 @@ function evo(id,k,pct,av,box,H=300){
 // straight up to 2.99 m). Zones as in the weekly script (zoneOf in refresh-sbl.mjs): paint; mid-range L/C/R; 3-pointers L/C/R,
 // centre = within 25° of straight out from the basket.
 const SZN={paint:'Paint',m2L:'Mid-range left',m2C:'Mid-range centre',m2R:'Mid-range right',t3L:'3-pointers left (incl. corner)',t3C:'3-pointers centre',t3R:'3-pointers right (incl. corner)'};
-// blue (good) – white (40%) – red (poor): a diverging scale readable with colour blindness
-const SZC={good:'#2B6CB0',mid:'#F7F5F2',bad:'#D0453B',few:'var(--lo)'};
-const SZLO=.25,SZHI=.55,SZT=v=>Math.max(0,Math.min(1,(v-SZLO)/(SZHI-SZLO))),SZSCALE=d3.piecewise(d3.interpolateRgb,[SZC.bad,SZC.mid,SZC.good]);   // straight blends, so 40% is exactly white (as in the key)
+// zone colours: FG% on a sequential blue scale; grey = too few shots
+const SZC={few:'var(--lo)'};
+const SZLO=.25,SZHI=.55,SZT=v=>Math.max(0,Math.min(1,(v-SZLO)/(SZHI-SZLO))),SZSCALE=t=>d3.interpolateBlues(.15+.8*t),SZGRAD=[0,.25,.5,.75,1].map(SZSCALE).join(',');   // FG% is continuous: one sequential scale, very light blue (25% or less) to dark blue (55% or more)
 let SZID=0;
 function zcourt(Z,ref,mode,W){
   // Z: [made, att] per zone; ref: league [made, att] per zone; mode: 't' taken, 'o' conceded (low is good), 'l' league view
   const id='sz'+(SZID++),k=W/15,Xm=10.4,H=Math.round(Xm*k),bx=7.5,by=1.575,P=(Y,X)=>`${(Y*k).toFixed(1)},${(X*k).toFixed(1)}`;
   const zi=z=>SHZ.z.indexOf(z),pc=(c)=>c[1]?c[0]/c[1]:0,lgAll=ref.reduce((a,c,i)=>a+c[0]*(SHZ.z[i].endsWith('3')||/^[cwt]3/.test(SHZ.z[i])?3:2),0)/(d3.sum(ref,c=>c[1])||1);
   const is3=z=>/3/.test(z);
-  // colour = the zone's FG% on a red–white–blue scale (25% or less → 55% or more); for shots conceded the scale is reversed
-  const col=z=>{const c=Z[zi(z)];if(!c||c[1]<5)return SZC.few;return SZSCALE(mode==='o'?1-SZT(pc(c)):SZT(pc(c)))};
+  // colour = the zone's FG% (shots conceded: the opponents' FG%), very light blue (25% or less) to dark blue (55% or more)
+  const col=z=>{const c=Z[zi(z)];if(!c||c[1]<5)return SZC.few;return SZSCALE(SZT(pc(c)))};
   const wedge=(side,a1,a2)=>{const pt=a=>{const r=30,t=a*Math.PI/180;return P(bx+(side==='L'?-1:1)*r*Math.sin(t),by+r*Math.cos(t))};const st=[];for(let a=a1;a<=a2;a+=5)st.push(pt(a));st.push(pt(a2));return`M${P(bx,by)}L${st.join('L')}Z`};
   const both=(a)=>`M${P(bx,by)}L${[-a,-a/2,0,a/2,a].map(t=>{const r=30,tt=t*Math.PI/180;return P(bx+r*Math.sin(tt),by+r*Math.cos(tt))}).join('L')}Z`;
   const a3=Math.asin(6.6/6.75)*180/Math.PI,arcY=y=>Math.sqrt(6.75**2-(y-bx)**2)+by;   // 3-point arc
@@ -1642,9 +1642,9 @@ function zones(){
   if(sel<0){const Z=ZZ(-1),n=d3.sum(Z,c=>c[1]),m=d3.sum(Z,c=>c[0]);el.innerHTML=`<figure><figcaption>${pf?esc(flabel()):'All teams'} · ${m}/${n} (${f1(n?m/n*100:0)}%)</figcaption>${n?zcourt(Z,lg,'l',W):'<div class="empty">No shots for players matching these filters.</div>'}</figure>`}
   else el.innerHTML=one(sel,'var(--hi)')+(vsLine()?one(S.vs,'var(--vs)'):'');
   const who=(pf?`only players matching the filters (${flabel()}): `:'')+(sel<0?'every shot in the league':S.sz==='o'?`shots taken by ${TEAMS[sel]}’s opponents`+(vsLine()?` (and ${TEAMS[S.vs]}’s)`:''):S.szp>=0?`${D[S.szp].n}’s shots`:`${TEAMS[sel]}’s shots`+(vsLine()?` and ${TEAMS[S.vs]}’s`:''));
-  document.getElementById('szS').textContent=`Field goals by zone, from the official shot charts: ${who}. Each zone shows made/attempted and FG%. `+(S.sz==='o'&&sel>=0?'Colour: the opponents’ FG% in the zone, reversed so that blue = opponents shoot poorly there (25% or less) and red = they shoot well (55% or more).':'Colour: FG% in the zone, from red (25% or less) through white (40%) to blue (55% or more).')+(sel<0?' Select a team to see its own chart.':'')+' Zones with fewer than 5 attempts are grey.';
+  document.getElementById('szS').textContent=`Field goals by zone, from the official shot charts: ${who}. Each zone shows made/attempted and FG%. `+(S.sz==='o'&&sel>=0?'Colour: the opponents’ FG% in the zone, from very light blue (25% or less) to dark blue (55% or more): the lighter the zone, the better the defence there.':'Colour: FG% in the zone, from very light blue (25% or less) to dark blue (55% or more).')+(sel<0?' Select a team to see its own chart.':'')+' Zones with fewer than 5 attempts are grey.';
   const sw=(c,t)=>`<span><i style="background:${c}"></i>${t}</span>`;
-  const rev=S.sz==='o'&&sel>=0,grad=`<span class="szg"><b>${rev?'Opponents’ FG%':'FG%'}</b> ≤25%<i style="background:linear-gradient(90deg,${rev?[SZC.good,SZC.mid,SZC.bad]:[SZC.bad,SZC.mid,SZC.good]})"></i>≥55%</span>`;
+  const rev=S.sz==='o'&&sel>=0,grad=`<span class="szg"><b>${rev?'Opponents’ FG%':'FG%'}</b> ≤25%<i style="background:linear-gradient(90deg,${SZGRAD})"></i>≥55%</span>`;
   document.getElementById('szK').innerHTML=grad+sw('var(--lo)','Fewer than 5 shots');
   // hover: zone name, made/attempted, FG%, league FG%
   el.querySelectorAll('figure').forEach((fg,f)=>{const ti=f===0?sel:S.vs;const Z=ZZ(sel<0?-1:ti);if(!Z)return;
@@ -1721,7 +1721,7 @@ function plShots(p){
   const el=document.getElementById('plzC'),Z=SHZ.p[p.ix],lg=SHZ.z.map((_,i)=>SHZ.t.reduce((a,A)=>A?[a[0]+A[i][0],a[1]+A[i][1]]:a,[0,0]));
   const W=Math.min(560,Math.max(260,el.clientWidth||520)),n=d3.sum(Z,c=>c[1]),m=d3.sum(Z,c=>c[0]);SZID=100;
   el.innerHTML=`<div class="szc"><figure><figcaption>${esc(p.n)} · ${m}/${n} (${f1(n?m/n*100:0)}%)</figcaption>${zcourt(Z,lg,'t',W)}</figure></div>`+
-    `<div class="key" style="justify-content:center;margin-top:10px"><span class="szg"><b>FG%</b> ≤25%<i style="background:linear-gradient(90deg,${[SZC.bad,SZC.mid,SZC.good]})"></i>≥55%</span><span><i style="background:var(--lo)"></i>Fewer than 5 shots</span></div>`+
+    `<div class="key" style="justify-content:center;margin-top:10px"><span class="szg"><b>FG%</b> ≤25%<i style="background:linear-gradient(90deg,${SZGRAD})"></i>≥55%</span><span><i style="background:var(--lo)"></i>Fewer than 5 shots</span></div>`+
     `<p class="note" style="text-align:center">Season to date, all her field goals. Shot positions come from the official FIBA LiveStats shot charts and may be approximate.</p>`;
   el.querySelectorAll('.szl').forEach(g=>{const i=+g.dataset.z,c=Z[i],r=lg[i];
     onHover(g,e=>showTip(e,`<b>${SZN[SHZ.z[i]]}</b><br>${c[0]}/${c[1]} · <b>${f1(c[1]?c[0]/c[1]*100:0)}%</b><br>${f1(c[1]/n*100)}% of her shots<br>League in this zone: ${f1(r[1]?r[0]/r[1]*100:0)}%`),'plsz'+i)});
