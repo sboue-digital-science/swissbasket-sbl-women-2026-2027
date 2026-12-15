@@ -1589,7 +1589,7 @@ function evo(id,k,pct,av,box,H=300){
 const SZN={paint:'Paint',m2L:'Mid-range left',m2C:'Mid-range centre',m2R:'Mid-range right',t3L:'3-pointers left (incl. corner)',t3C:'3-pointers centre',t3R:'3-pointers right (incl. corner)'};
 // zone colours: FG% on a sequential blue scale; grey = too few shots
 const SZC={few:'var(--lo)'};
-const SZLO=.25,SZHI=.55,SZT=v=>Math.max(0,Math.min(1,(v-SZLO)/(SZHI-SZLO))),SZSCALE=t=>d3.interpolateBlues(.15+.8*t),SZGRAD=[0,.25,.5,.75,1].map(SZSCALE).join(',');   // FG% is continuous: one sequential scale, very light blue (25% or less) to dark blue (55% or more)
+const SZLO=.25,SZHI=.55,SZT=v=>Math.max(0,Math.min(1,(v-SZLO)/(SZHI-SZLO))),SZSCALE=t=>d3.interpolateBlues(.04+.96*t),SZGRAD=[0,.25,.5,.75,1].map(SZSCALE).join(',');   // FG% is continuous: one sequential scale, very light blue (25% or less) to dark blue (55% or more)
 let SZID=0;
 function zcourt(Z,ref,mode,W){
   // Z: [made, att] per zone; ref: league [made, att] per zone; mode: 't' taken, 'o' conceded (low is good), 'l' league view
