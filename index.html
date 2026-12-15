@@ -1796,9 +1796,12 @@ function sitMetrics(){
     const q4=fq.filter(g=>g.a[3]>g.b[3]).length,q4c=fq.filter(g=>g.close),q4cw=q4c.filter(g=>g.a[3]>g.b[3]).length;
     const qs=[0,1,2,3].map(k=>({pf:fq.length?d3.mean(fq,g=>g.a[k]):null,pa:fq.length?d3.mean(fq,g=>g.b[k]):null}));
     const qw=fq.length?d3.sum(fq,g=>g.a.filter((v,k)=>v>g.b[k]).length)/fq.length:null;
-    // schedule: opponents' current win % (in this season part), averaged over the games played and the games still to play
+    // schedule: opponents' current win % (in this season part), averaged over the games played and the games still to play.
+    // As in the NCAA's RPI, each opponent's win % leaves out its games against this team: otherwise a strong team's own wins
+    // would make its schedule look easier, and "so far" and "to come" would not add up to the same whole season for every team
     const opp=f=>f.h===i?f.a:f.h,fut=F.filter(f=>mine(f)&&f.hs==null);
-    const ow=a=>a.length?d3.mean(a,f=>wp.get(opp(f))??0):null;
+    const owx=o=>{const g=G.filter(f=>(f.h===o||f.a===o)&&!mine(f));return g.length?g.filter(f=>(f.h===o)===(f.hs>f.as)).length/g.length*100:0};
+    const ow=a=>a.length?d3.mean(a,f=>owx(opp(f))):null;
     // players (box-score totals for this season part): 3-pointers' share of the team's points, top scorer's share
     const ps=D.filter(p=>p.t===i),tp=d3.sum(ps,p=>p.pts||0),top=d3.max(ps,p=>p.pts||0)||0,p3=d3.sum(ps,p=>p.tpm||0);
     return{...t,home:rec(hm),away:rec(aw),hppg:hm.length?d3.mean(hm,pf):null,appg:aw.length?d3.mean(aw,pf):null,hopp:hm.length?d3.mean(hm,pa):null,aopp:aw.length?d3.mean(aw,pa):null,
@@ -1816,8 +1819,8 @@ const SSTAT={qw:['Quarters won','Quarters won per game, out of 4 (a tied quarter
   comeb:['Comebacks','Games won after trailing at half-time (number).'],
   clp:['Close games','Win % in games decided by 5 points or less. Teams without a close game are left out.',0,1],
   l5:['Last 5 games','Point difference per game over the team’s last 5 games.'],
-  sos:['Opponents so far','Average win % of the opponents already played, one value per game: higher means a harder schedule so far.',0,1],
-  sosr:['Opponents to come','Average win % of the opponents still to play: lower means an easier end of the phase. Lowest first; teams with no game left are left out.',1,1],
+  sos:['Opponents so far','Average win % of the opponents already played, one value per game, each opponent’s win % without its games against this team (as in the NCAA’s RPI): higher means a harder schedule so far.',0,1],
+  sosr:['Opponents to come','Average win % of the opponents still to play, each without its games against this team (as in the NCAA’s RPI): lower means an easier end of the phase. Lowest first; teams with no game left are left out.',1,1],
   p3s:['3-pt share of points','Share of the team’s points scored from 3-pointers (box-score totals).',0,1],
   tops:['Top scorer’s share','Share of the team’s points scored by its top scorer: high means the team relies on one player.',0,1]};
 const SORD=['qw','q4','leadp','comeb','clp','l5','sos','sosr','p3s','tops'];
@@ -1880,7 +1883,7 @@ function form(){
   Tb.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;FM.dir=FM.k===k?-FM.dir:(k==='n'?1:-1);FM.k=k;form()});
   Tb.querySelectorAll('tbody tr').forEach((tr,j)=>{tr.style.cursor='pointer';tr.onclick=()=>pickTeam(T[j].i)});
   document.getElementById('fmS').textContent=`Record${PRT()} and last five results (oldest to newest), current streak, and point difference per game over the last five; home and away records with points scored–conceded per game; close games: decided by 5 points or less; `+
-    'leading or trailing at half-time: how many of those games the team won (from the quarter scores); 4th quarter won: share of games, and in close games; opponents’ win %: their current win %, averaged over the games already played and over the games still to play (number of games in brackets). Click a column title to sort, a team to select it.';
+    'leading or trailing at half-time: how many of those games the team won (from the quarter scores); 4th quarter won: share of games, and in close games; opponents’ win %: their current win % without their games against this team, averaged over the games already played and over the games still to play (number of games in brackets). Click a column title to sort, a team to select it.';
 }
 function teams(){
   const pc=['fg','p2','p3','ft'].includes(S.ts),nt=TM.filter(t=>t.gp).length;
