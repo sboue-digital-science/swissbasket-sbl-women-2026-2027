@@ -836,7 +836,7 @@ function race(anim){
   // wide screens: name | bar on one line; phones: name above a full-width bar
   // wide screens: name | bar | label on one line; narrower: name above the bar, label below it
   // narrower screens: logo and name on line 1, a full-width bar on line 2, the figures on line 3
-  const F=RF[RK],W=box.clientWidth,narrow=W<980,two=false,rh=narrow?66:36,m={t:4,r:narrow?12:300,l:narrow?24:30},nw=narrow?0:256,bh=narrow?12:Math.min(18,rh*.5),by=narrow?27:(rh-bh)/2,ty=narrow?12:rh/2,vy=narrow?by+bh+14:by+bh/2;
+  const F=RF[RK],W=box.clientWidth,narrow=W<980,two=false,rh=narrow?74:36,m={t:4,r:narrow?12:300,l:narrow?24:30},nw=narrow?0:256,bh=narrow?12:Math.min(18,rh*.5),by=narrow?32:(rh-bh)/2,ty=narrow?17:rh/2,vy=narrow?by+bh+14:by+bh/2;
   const H=m.t+TEAMS.length*rh+24;svg.attr('height',H).attr('viewBox',`0 0 ${W} ${H}`);
   const x=d3.scaleLinear().domain([0,1]).range([0,Math.max(40,W-m.l-nw-m.r)]),x0=m.l+nw;
   const dur=anim&&!matchMedia('(prefers-reduced-motion: reduce)').matches?650:0,sel=S.team;
@@ -845,6 +845,7 @@ function race(anim){
   const gt=narrow?[0,.5,1]:[0,.25,.5,.75,1];
   svg.selectAll('g.gx').data([0]).join('g').attr('class','gx').html(gt.map(t=>`<line x1="${x0+x(t)}" x2="${x0+x(t)}" y1="${m.t}" y2="${H-22}" stroke="var(--grid)"/><text x="${x0+x(t)}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--ink2)">${Math.round(t*100)}%</text>`).join('')+(W<560?'':`<text x="${W}" y="${H-6}" text-anchor="end" font-size="12" fill="var(--ink2)">Win % →</text>`));
   const g=svg.selectAll('g.rr').data(F.st,d=>d.i).join(en=>{const e=en.append('g').attr('class','rr').attr('transform',d=>`translate(0,${m.t+d.rk*rh})`);
+      e.append('line').attr('class','rsep').attr('stroke','var(--line)');
       e.append('rect').attr('class','rbg').attr('x',0).attr('width',W).attr('height',rh-2).attr('rx',6).attr('fill','transparent');
       e.append('text').attr('class','rk').attr('font-size',13).attr('fill','var(--ink2)').attr('text-anchor','end');
       e.append('text').attr('class','nm').attr('font-size',narrow?13:14);
@@ -854,6 +855,8 @@ function race(anim){
       e.append('text').attr('class','vl').attr('font-size',13).style('font-variant-numeric','tabular-nums');
       return e});
   g.select('.rbg').attr('width',W);
+  // narrower screens: a thin line between teams (each team takes three lines)
+  g.select('.rsep').attr('x1',m.l-22).attr('x2',W).attr('y1',rh-1).attr('y2',rh-1).attr('display',d=>narrow&&d.rk<F.st.length-1?null:'none');
   g.select('.rk').attr('x',m.l-8).attr('y',ty).attr('dy','.32em').text(d=>d.rk+1);
     g.select('.nm').attr('x',narrow?m.l+26:m.l).attr('y',ty).attr('dy','.32em').attr('font-weight',d=>d.i===sel||d.i===S.vs?700:400).attr('fill','var(--ink)')
     .text(d=>`${d.n} (${TCODE[d.i]})`).each(function(){let t=this.textContent;while(this.getComputedTextLength&&this.getComputedTextLength()>(narrow?W-m.l-30:nw-36)&&t.length>4){t=t.slice(0,-2);this.textContent=t+'…'}});
