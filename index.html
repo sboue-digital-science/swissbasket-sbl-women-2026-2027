@@ -151,6 +151,10 @@ main.band{padding-top:20px}
 /* wider screens: one line per team (logo, 3-letter code and games, then the bar); phones keep the full name above the bar */
 .trow .tcd{display:none}
 @media(min-width:700px){.trow .tb{display:flex;align-items:center;gap:8px}.trow .tb .bw{display:contents}.trow .tb .lg{order:0;flex:none}.trow .tb>span{order:1;flex:none;width:118px}.trow .tb .bt{order:2;flex:1;min-width:40px}.trow .tfn{display:none}.trow .tcd{display:inline}.avgr .tb .bt{margin-left:126px}.sil.wide .trow .tb>span{width:186px}.sil.wide .avgr .tb .bt{margin-left:194px}}
+/* phones: the three team stats cards also one line per team: logo and 3-letter code, the bar, then the value */
+@media(max-width:699px){:is(#teams,#teams2,#teams3) .trow{padding:7px 4px}:is(#teams,#teams2,#teams3) .trow .tb{display:flex;align-items:center;gap:8px}:is(#teams,#teams2,#teams3) .trow .tb .bw{display:contents}:is(#teams,#teams2,#teams3) .trow .tb .lg{order:0;flex:none}:is(#teams,#teams2,#teams3) .trow .tb>span{order:1;flex:none;width:38px;white-space:nowrap}:is(#teams,#teams2,#teams3) .trow .tb>span small{display:none}:is(#teams,#teams2,#teams3) .trow .tb .bt{order:2;flex:1;min-width:30px}:is(#teams,#teams2,#teams3) .trow .tfn{display:none}:is(#teams,#teams2,#teams3) .trow .tcd{display:inline}:is(#teams,#teams2,#teams3) .avgr .tb .bt{margin-left:46px}
+  /* shooting percentages: only the % next to the bar (made/attempted stays on wider screens), so the bar keeps its room */
+  #teams.tpct .trow{grid-template-columns:22px minmax(0,1fr) 52px}#teams.tpct .fa{display:none}:is(#teams,#teams2,#teams3) .avlab{white-space:nowrap}}
 .teams{max-height:460px;overflow-y:auto;padding-right:4px}
 /* team cards: radar first, then the tabs and bar list (full row on desktop, stacked on phones) */
 .h2h{border-collapse:collapse;font-size:14.5px;width:auto;max-width:100%;justify-self:start;align-self:start}.h2h td{padding:8px 10px;border-top:1px solid var(--grid);white-space:nowrap;vertical-align:middle}.h2h tr:first-child td{border-top:0}.h2h td:first-child{padding-left:0}
