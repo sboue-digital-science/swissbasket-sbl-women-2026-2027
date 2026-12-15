@@ -1310,7 +1310,8 @@ function scatter(){
   // hover only the highlighted (coloured) dots when a filter is set; grey dots are context only
   const hov=sel?pts.filter(d=>d.on||d.v||d.h):pts;
   const del=d3.Delaunay.from(hov,d=>d.x,d=>d.y),r=svg.querySelector('#scHit');
-  onHover(r,e=>{const b=svg.getBoundingClientRect(),mx=e.clientX-b.left,my=e.clientY-b.top,i=hov.length?del.find(mx,my):-1,d=hov[i];
+  // phones: no popups on the dots, which sit too close together to tap one reliably
+  if(!EVPH())onHover(r,e=>{const b=svg.getBoundingClientRect(),mx=e.clientX-b.left,my=e.clientY-b.top,i=hov.length?del.find(mx,my):-1,d=hov[i];
     if(!d||Math.hypot(d.x-mx,d.y-my)>30)return hideTip();
     // dots that overlap the nearest one (closer than a dot's width) share the popup, highest value of the chosen statistic first
     const grp=hov.filter(o=>Math.hypot(o.x-d.x,o.y-d.y)<9).sort((a,b)=>yv(b.p)-yv(a.p));
@@ -1408,7 +1409,7 @@ function teamStrip(id,key,unit,dom,bw){
   if(Math.abs(box.offsetHeight-H)>1)box.style.height=H+'px';svg.setAttribute('width',W);svg.setAttribute('height',H);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
   svg.querySelectorAll('.tsr').forEach(g=>{const r=rows.find(r=>r.i===+g.dataset.i);g.onclick=()=>pickTeam(r.i);
     const team=`<b>${esc(TEAMS[r.i])}</b><br>Average ${f1(r.avg)}${unit} (${r.v.length} player${r.v.length===1?'':'s'})<br>Range ${d3.min(r.v)}–${d3.max(r.v)}${unit}`;
-    onHover(g,e=>{const d=e.target.closest('.tsd');if(d){const p=r.ps[+d.dataset.j],same=r.ps.filter(q=>key(q)===key(p));
+    if(!EVPH())onHover(g,e=>{const d=e.target.closest('.tsd');if(d){const p=r.ps[+d.dataset.j],same=r.ps.filter(q=>key(q)===key(p));
       showTip(e,same.map(pline).join('<br>'))}else showTip(e,team)},id+r.i)});
 }
 function ages(){
@@ -1419,7 +1420,7 @@ function ages(){
   const sel=filtOn(),base=D.filter(p=>p.gp>=S.gp),n=P.filter(inScope).length,vsOn=vsLine(),pf=S.pos!=='A'||S.cit||S.age||S.ch||S.yc;
   const nv=vsOn?D.filter(p=>p.t===S.vs&&mt(p,['team','stg','lc'])).length:0;
   document.getElementById('agS').textContent=`Top: how the league’s ${base.length} players with ${S.gp}+ games spread by age (one-year bars) and height (2 cm bars)`+(sel?`, with the ${n} ${desc(n)} in colour`+(vsOn?` and, stacked on top, the ${nv} ${TEAMS[S.vs]} players in its colour.`:'.'):'.')+
-    ` Below: one row per team, a dot per player`+(pf?' (only the players matching the position, citizenship, age and trained-in-Switzerland filters)':'')+`; the dark mark is the team’s average, written on the right, and the faint line runs from the youngest to the oldest (shortest to tallest). Teams in order of their average. Hover a dot to see the player, click a row to select the team. Age = ${new Date().getFullYear()} minus year of birth (only the year is published); heights where listed.`;
+    ` Below: one row per team, a dot per player`+(pf?' (only the players matching the position, citizenship, age and trained-in-Switzerland filters)':'')+`; the dark mark is the team’s average, written on the right, and the faint line runs from the youngest to the oldest (shortest to tallest). Teams in order of their average. ${EVPH()?'Click a row to select the team.':'Hover a dot to see the player, click a row to select the team.'} Age = ${new Date().getFullYear()} minus year of birth (only the year is published); heights where listed.`;
 }
 // stage filter: before the play-offs start, main stage = reached at least the regular season (play-off
 // qualifiers included); once they start, it becomes 'main stage only' and play-off teams move to Play-offs
