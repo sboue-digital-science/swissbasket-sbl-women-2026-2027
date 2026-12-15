@@ -102,10 +102,10 @@ main.band{padding-top:20px}
 .card .sub{margin:0 0 14px;color:var(--ink2);font-size:14px}
 /* text under chart titles: description (grey), instructions (ochre, with a pointer), explanations behind "How to read this" (tinted panel) */
 .card .src{display:none}.card .sub.lead{margin:0 0 6px}.card .sub.lead:has(+ .hint[hidden] + .howto[hidden]){margin-bottom:14px}
-.hint{display:flex;gap:6px;align-items:flex-start;margin:0 0 8px;font-size:13.5px;line-height:1.4;color:var(--hint)}.hint svg{flex:none;margin-top:1px}.hint[hidden]{display:none}
+.hint{display:flex;gap:6px;align-items:flex-start;margin:0 0 8px;font-size:13.5px;line-height:1.4;color:var(--hint)}.card .hint svg,.card .howto svg{flex:none;display:inline-block;width:15px;height:15px;max-width:none;margin:1px 0 0;overflow:visible}.card .howto svg{width:14px;height:14px;margin:0}.hint[hidden]{display:none}
 .howto{display:inline-flex;align-items:center;gap:5px}
 .expl{margin:-8px 0 16px;padding:8px 12px;border-left:2px solid var(--hi);background:var(--plane);font-size:13px;line-height:1.45;color:var(--ink2)}.expl[hidden]{display:none}
-.hint-in{color:#d9a95b;white-space:nowrap}.hint-in svg{vertical-align:-2px;margin-right:4px}
+.hint-in{color:#d9a95b}.hint-in svg{vertical-align:-2px;margin-right:4px}
 .fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #sc{min-height:460px}#map{min-height:440px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
