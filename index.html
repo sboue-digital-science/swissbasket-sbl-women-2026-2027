@@ -37,7 +37,7 @@
  --grid:light-dark(#e7e7e7,#2c2d30);--axis:light-dark(#c2c2c2,#474747);
  --hi:light-dark(#0092FF,#2EA6FF);--lo:light-dark(#cfd0d3,#45474c);--all:var(--hi);
  --sea:light-dark(#eef3f6,#16191d);--land:light-dark(#e2e0da,#2a2c31);
- --band:#141519;--bandink:#f3f1ec;--bandink2:#a9a7a2;--line:light-dark(rgba(11,11,11,.1),rgba(255,255,255,.1))}
+ --hint:light-dark(#8a5a14,#d9a95b);--band:#141519;--bandink:#f3f1ec;--bandink2:#a9a7a2;--line:light-dark(rgba(11,11,11,.1),rgba(255,255,255,.1))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--plane);color:var(--ink);font:16px/1.55 "Open Sans",system-ui,sans-serif;overflow-x:clip}
@@ -63,7 +63,7 @@ header p{margin:0;color:var(--bandink2);max-width:100ch}
 .filters select{width:100%}
 @media(min-width:701px){.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 12px}}
 @media(max-width:700px){.filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px}}
-.filters label{display:grid;gap:4px;font-size:13px;color:var(--bandink2)}
+.filters label{display:grid;gap:4px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--bandink2)}.filters label select,.filters label b{text-transform:none;letter-spacing:normal;font-weight:400}.filters label b{font-weight:700}
 select,input{font:inherit;font-size:16px;height:44px;border-radius:8px;border:1px solid #3a3b40;background:#1f2025;color:var(--bandink);padding:0 12px}
 input{width:min(240px,80vw)}
 .ktop{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -85,7 +85,7 @@ html.teamsel #fTeam.act{border-color:var(--hi);background:color-mix(in srgb,var(
 @media (min-width:701px) and (max-width:1100px),(min-width:701px) and (max-height:520px){
 .fbar{padding-top:6px;padding-bottom:8px}
 .filters{grid-template-columns:repeat(var(--fn,5),minmax(0,1fr)) auto;gap:6px 8px}
-.filters label{font-size:11.5px;gap:2px}
+.filters label{font-size:10.5px;gap:2px}
 .filters select{height:34px;font-size:13.5px;padding:0 8px}.filters select.act{padding:0 7px}
 .clr{height:34px;font-size:13px;padding:0 10px}}
 button:focus-visible,select:focus-visible,input:focus-visible,.trow:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
@@ -100,6 +100,12 @@ main.band{padding-top:20px}
 .card{background:var(--bg);border-radius:12px;padding:20px;border:1px solid var(--line)}
 .card h2{font-size:24px;line-height:1.1;margin:0 0 4px}
 .card .sub{margin:0 0 14px;color:var(--ink2);font-size:14px}
+/* text under chart titles: description (grey), instructions (ochre, with a pointer), explanations behind "How to read this" (tinted panel) */
+.card .src{display:none}.card .sub.lead{margin:0 0 6px}.card .sub.lead:has(+ .hint[hidden] + .howto[hidden]){margin-bottom:14px}
+.hint{display:flex;gap:6px;align-items:flex-start;margin:0 0 8px;font-size:13.5px;line-height:1.4;color:var(--hint)}.hint svg{flex:none;margin-top:1px}.hint[hidden]{display:none}
+.howto{display:inline-flex;align-items:center;gap:5px}
+.expl{margin:-8px 0 16px;padding:8px 12px;border-left:2px solid var(--hi);background:var(--plane);font-size:13px;line-height:1.45;color:var(--ink2)}.expl[hidden]{display:none}
+.hint-in{color:#d9a95b;white-space:nowrap}.hint-in svg{vertical-align:-2px;margin-right:4px}
 .fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #sc{min-height:460px}#map{min-height:440px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
@@ -112,7 +118,7 @@ main.band{padding-top:20px}
 .fgm .row{grid-template-columns:minmax(0,1fr) 116px}
 .tpct .trow{grid-template-columns:28px minmax(0,1fr) 140px}.tpct .val{display:flex;justify-content:flex-end;gap:4px}.tpct .fa{width:80px}
 .ph{font-size:14px;font-weight:600;margin:12px 0 0}
-.def{margin:0;font-size:13px;line-height:1.4;color:var(--ink2);font-style:italic}.card .sub,.evz .sub{font-style:italic}#t1pad,#t2pad,#t3pad{padding-bottom:12px}
+.def{margin:0;font-size:13px;line-height:1.4;color:var(--ink2);font-style:italic}.evz .sub{font-style:italic}#t1pad,#t2pad,#t3pad{padding-bottom:12px}
 .mapbtn{position:absolute;top:10px;right:10px;z-index:2;font:inherit;font-size:14px;font-weight:600;height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .mapbtn:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
 .tgap{color:var(--ink2);padding:0 6px 0 22px;line-height:1.2;letter-spacing:2px}
@@ -325,7 +331,7 @@ html.teamsel .bar:not([style*="var(--lo)"]){box-shadow:0 0 0 .25px var(--hiLine)
     <a role="menuitem" data-s="email">Email</a><a role="menuitem" data-s="wa" target="_blank" rel="noopener">WhatsApp</a><a role="menuitem" data-s="fb" target="_blank" rel="noopener">Facebook</a><a role="menuitem" data-s="li" target="_blank" rel="noopener">LinkedIn</a><button role="menuitem" data-s="copy">Copy link</button>
   </div>
   <button class="shb thb" id="thB" type="button"></button></div></div>
-  <p id="lede"><span id="upd">Last updated 26 Nov 2026</span> · Pick a team or player characteristics to browse the data.</p>
+  <p id="lede"><span id="upd">Last updated 26 Nov 2026</span> · <span class="hint-in"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V4.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5v-2a1.5 1.5 0 0 1 3 0V12"/><path d="M14 10.5a1.5 1.5 0 0 1 3 0V12"/><path d="M17 11.5a1.5 1.5 0 0 1 3 0V16a6 6 0 0 1-6 6h-2h.208a6 6 0 0 1-5.012-2.7L7 19c-.312-.479-1.407-2.388-3.286-5.728a1.5 1.5 0 0 1 .536-2.022a1.867 1.867 0 0 1 2.28.28L8 13"/></svg>Pick a team or player characteristics to browse the data.</span></p>
 </div></header>
 <div class="fbar" id="fbar"><button id="fTog" class="ftog" type="button" aria-expanded="false" aria-controls="fgrid"><span id="fTogL">Filters</span><span class="chev" aria-hidden="true">▾</span></button><div class="wrap filters" id="fgrid">
     <label id="fPartL">Season part<select id="fPart"><option value="all">All</option><option value="pre">Preliminary phase</option><option value="po">Play-offs</option></select></label>
@@ -713,11 +719,26 @@ document.querySelectorAll('#snav a').forEach(a=>a.onclick=e=>{e.preventDefault()
 addEventListener('scroll',()=>{const off=document.getElementById('fbar').offsetHeight+40;let cur=null;
   document.querySelectorAll('#snav a:not([hidden])').forEach(a=>{const t=document.querySelector(a.getAttribute('href'));if(t&&t.getBoundingClientRect().top<=off)cur=a});
   document.querySelectorAll('#snav a').forEach(a=>a.classList.toggle('cur',a===cur))},{passive:true});
-// explanations under the chart titles: one line, "How to read this" opens the rest (the toggle hides when the text fits)
-function howtoInit(){document.querySelectorAll('.card > p.sub, .card .rdS').forEach(p=>{if(p.dataset.ht)return;p.dataset.ht=1;p.classList.add('clamp');
-  const b=document.createElement('button');b.type='button';b.className='howto';b.textContent='How to read this';b.setAttribute('aria-expanded','false');
-  b.onclick=()=>{const o=p.classList.toggle('open');b.setAttribute('aria-expanded',o);b.textContent=o?'Show less':'How to read this'};p.after(b)})}
-function howtoSync(){document.querySelectorAll('p.clamp').forEach(p=>{const b=p.nextElementSibling;if(!b||!b.classList.contains('howto'))return;b.hidden=!p.classList.contains('open')&&p.scrollHeight<=p.clientHeight+2})}
+// text under the chart titles. Each chart writes one paragraph (kept hidden as the source); it is shown in three parts:
+// the description (first sentence, one line), the instructions (sentences starting with Click, Hover, Select …; in ochre with a pointer)
+// and the explanations (everything else; in a tinted panel opened by "How to read this", which hides when there is nothing more to read)
+const HINT_RE=/^(Press|Click|Hover|Select|Drag|Pick|Tap|Choose)\b/,ICO_HAND='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V4.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5v-2a1.5 1.5 0 0 1 3 0V12"/><path d="M14 10.5a1.5 1.5 0 0 1 3 0V12"/><path d="M17 11.5a1.5 1.5 0 0 1 3 0V16a6 6 0 0 1-6 6h-2h.208a6 6 0 0 1-5.012-2.7L7 19c-.312-.479-1.407-2.388-3.286-5.728a1.5 1.5 0 0 1 .536-2.022a1.867 1.867 0 0 1 2.28.28L8 13"/></svg>',ICO_INFO='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>';
+function subSplit(p){const g=p._g,t=(p.textContent||'').replace(/\s+/g,' ').trim();if(g.t===t)return;g.t=t;
+  const hint=[],rest=[];t.split(/(?<=\.)\s+(?=[A-Z0-9“"(])/).filter(Boolean).forEach(x=>(HINT_RE.test(x)?hint:rest).push(x));
+  let lead=rest.shift()||'';const k=lead.indexOf('; ');
+  if(k>0){const tail=lead.slice(k+2);rest.unshift(tail[0].toUpperCase()+tail.slice(1));lead=lead.slice(0,k)+'.'}
+  g.lead.textContent=lead;g.lead.hidden=!lead;g.hint.lastChild.textContent=hint.join(' ');g.hint.hidden=!hint.length;g.expl.textContent=rest.join(' ');g.has=rest.length>0}
+function howtoInit(){document.querySelectorAll('.card p.sub').forEach(p=>{if(p._g||p.classList.contains('lead'))return;
+  const lead=document.createElement('p');lead.className=p.className+' lead clamp';
+  const hint=document.createElement('p');hint.className='hint';hint.innerHTML=ICO_HAND+'<span></span>';
+  const b=document.createElement('button');b.type='button';b.className='howto';b.setAttribute('aria-expanded','false');
+  const expl=document.createElement('div');expl.className='expl';expl.hidden=true;
+  p._g={lead,hint,expl,b,t:null,has:false};b._g=p._g;p.classList.add('src');p.after(lead,hint,b,expl);
+  const lab=o=>{b.innerHTML=ICO_INFO+(o?'Show less':'How to read this')};lab(false);
+  b.onclick=()=>{const o=lead.classList.toggle('open');b.setAttribute('aria-expanded',o);lab(o);howtoSync()};
+  subSplit(p);new MutationObserver(()=>{subSplit(p);requestAnimationFrame(howtoSync)}).observe(p,{childList:true,characterData:true,subtree:true})})}
+function howtoSync(){document.querySelectorAll('.howto').forEach(b=>{const g=b._g;if(!g)return;const o=g.lead.classList.contains('open');
+  b.hidden=!o&&!g.has&&g.lead.scrollHeight<=g.lead.clientHeight+2;g.expl.hidden=!o||!g.has})}
 addEventListener('resize',()=>requestAnimationFrame(howtoSync));
 // ---- light / dark switch under the Share button: follows the device until used, then remembered on this device ----
 function themeNow(){const t=document.documentElement.dataset.theme;return t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}
