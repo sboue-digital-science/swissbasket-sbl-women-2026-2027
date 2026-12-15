@@ -119,6 +119,8 @@ main.band{padding-top:20px}
 .pib{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--ink2);background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}.pib[hidden]{display:none}.pib[aria-expanded=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .pinfo{position:absolute;right:0;top:calc(100% + 8px);z-index:20;width:min(340px,100%);padding:12px 14px;border-radius:10px;background:var(--bg);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:13.5px;line-height:1.45;font-weight:400;letter-spacing:normal;text-transform:none;color:var(--ink)}.pinfo[hidden]{display:none}
 .pdh{display:none!important}
+.rinf{cursor:pointer}.rinf:hover circle+circle,.rinf:focus-visible circle+circle{stroke:var(--ink)}.rinf:focus{outline:none}
+.rpop{position:absolute;z-index:20;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:13.5px;line-height:1.45;color:var(--ink)}.rpop b{display:block;margin-bottom:2px}.rpop[hidden]{display:none}
 @media(max-width:599px){.trow{padding:9px 6px}.teams .trow+.trow{border-top:1px solid var(--line);border-radius:0}}
 .row{display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:2px 10px;align-items:center;padding:5px 0}
 .row .who{font-size:15px;line-height:1.3}
@@ -782,7 +784,7 @@ function pillSync(){const on=matchMedia('(max-width:599px)').matches;
     const v=String(Math.max(0,bs.findIndex(b=>b.getAttribute('aria-pressed')==='true')));if(sel.value!==v)sel.value=v;
     const lab=`${t.id==='plzTabs'?'View':'Statistic'} · ${bs.length} to choose from`,L=w.querySelector('.pselL');if(L.textContent!==lab)L.textContent=lab;
     if(w.hidden===on)w.hidden=!on;t.classList.toggle('pdd',on)})}
-document.addEventListener('click',e=>{if(e.target.closest('.pinfo,.pib'))return;document.querySelectorAll('.pinfo:not([hidden])').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')})});
+document.addEventListener('click',e=>{if(!e.target.closest('.rpop,.rinf'))document.querySelectorAll('.rpop:not([hidden])').forEach(x=>x.hidden=true);if(e.target.closest('.pinfo,.pib'))return;document.querySelectorAll('.pinfo:not([hidden])').forEach(x=>{x.hidden=true;x.previousElementSibling.setAttribute('aria-expanded','false')})});
 {let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;pillSync()})}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-pressed']});
  addEventListener('resize',()=>requestAnimationFrame(pillSync))}
 function howtoSync(){document.querySelectorAll('.howto').forEach(b=>{const g=b._g;if(!g)return;const o=g.lead.classList.contains('open');
@@ -1016,9 +1018,18 @@ const fold=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLo
 const qOk=p=>!S.q||fold(p.n).includes(S.q);
 // ---- radars (team scoring / team efficiency): only stats where more is better ----
 // each axis runs from the league's lowest team (centre) to its highest (edge)
-const RAD={rad1:[['Points',d=>d.pts,''],['Fast break',d=>d.fast,''],['Assists',d=>d.ast,''],['FG %',d=>d.fg[1]?100*d.fg[0]/d.fg[1]:0,'%'],['2-pt %',d=>d.p2[1]?100*d.p2[0]/d.p2[1]:0,'%'],['3-pt %',d=>d.p3[1]?100*d.p3[0]/d.p3[1]:0,'%'],['FT %',d=>d.ft[1]?100*d.ft[0]/d.ft[1]:0,'%']],
-  rad2:[['Efficiency',d=>d.epg,''],['Net rating',d=>d.net,''],['Off. reb',d=>d.oreb,''],['Off. reb %',d=>d.orbp,'%'],['Rebounds',d=>d.reb,''],['Bench pts',d=>d.bench,''],['Time leading',d=>d.lead,' min']],
-  rad3:[['Def. reb',d=>d.dreb,''],['Def. reb %',d=>d.drbp,'%'],['Blocks',d=>d.blk,''],['Steals',d=>d.stl,''],['Forced TO %',d=>d.ftov,'%']]};
+const RAD={rad1:[['Points',d=>d.pts,'','pts'],['Fast break',d=>d.fast,'','fast'],['Assists',d=>d.ast,'','ast'],['FG %',d=>d.fg[1]?100*d.fg[0]/d.fg[1]:0,'%','fg'],['2-pt %',d=>d.p2[1]?100*d.p2[0]/d.p2[1]:0,'%','p2'],['3-pt %',d=>d.p3[1]?100*d.p3[0]/d.p3[1]:0,'%','p3'],['FT %',d=>d.ft[1]?100*d.ft[0]/d.ft[1]:0,'%','ft']],
+  rad2:[['Efficiency',d=>d.epg,'','epg'],['Net rating',d=>d.net,'','net'],['Off. reb',d=>d.oreb,'','oreb'],['Off. reb %',d=>d.orbp,'%','orbp'],['Rebounds',d=>d.reb,'','reb'],['Bench pts',d=>d.bench,'','bench'],['Time leading',d=>d.lead,' min','lead']],
+  rad3:[['Def. reb',d=>d.dreb,'','dreb'],['Def. reb %',d=>d.drbp,'%','drbp'],['Blocks',d=>d.blk,'','blk'],['Steals',d=>d.stl,'','stl'],['Forced TO %',d=>d.ftov,'%','ftov']]};
+// definition of a radar axis: the same text as under the statistic's tab (scoring card: TSS; the others: TED, else TES)
+const RDEF=(id,k)=>(id==='rad1'?TSS[k]:TED[k]||TES[k])||'';
+// the definition popup of a radar axis, under its "i" and inside the chart's box; tapping elsewhere closes it
+function radPop(svg,g,name,def){const box=svg.parentNode;box.style.position='relative';let p=box.querySelector('.rpop');
+  if(p&&!p.hidden&&p._g===g){p.hidden=true;return}
+  if(!p){p=document.createElement('div');p.className='rpop';p.setAttribute('role','note');box.appendChild(p)}
+  p.innerHTML=`<b>${esc(name)}</b>${esc(def)}`;p._g=g;p.hidden=false;
+  const br=box.getBoundingClientRect(),ir=g.getBoundingClientRect(),pw=Math.min(300,br.width-8);p.style.width=pw+'px';
+  p.style.left=Math.max(4,Math.min(ir.left+ir.width/2-br.left-pw/2,br.width-pw-4))+'px';p.style.top=(ir.bottom-br.top+4)+'px'}
 function radar(id,n,hlFn){
   const svg=document.getElementById(id);if(!svg||!TM.length)return;
   const ax=RAD[id],T=TM.filter(t=>t.gp),W=Math.min(440,svg.parentNode.clientWidth||440),H=Math.round(W*.92),cx=W/2,cy=H/2+18,R=Math.min(W/2-(S.team>=0&&S.vs>=0?100:70),H/2-58),k=ax.length;
@@ -1055,6 +1066,11 @@ function radar(id,n,hlFn){
     // axis name centred over its pill(s)
     const lab=svg.querySelector(`.rlab[data-q="${gr.dataset.q}"]`),mid=x0+tot/2;if(lab){lab.setAttribute('text-anchor','middle');lab.setAttribute('x',mid);lab.querySelector('tspan').setAttribute('x',mid)}
     ws.forEach((w,i)=>{rs[i].setAttribute('x',x0);rs[i].setAttribute('y',g.y-13);rs[i].setAttribute('width',w);ts[i].setAttribute('x',x0+w/2);ts[i].setAttribute('y',g.y);x0+=w+4})});
+  // an "i" next to each axis name opens the statistic's definition
+  svg.querySelectorAll('.rlab').forEach(lab=>{const j=+lab.dataset.q,def=RDEF(id,ax[j][3]);if(!def)return;const b=lab.getBBox();let ix=b.x+b.width+11;if(ix+9>W)ix=b.x-11;const iy=b.y+b.height/2;
+    const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','rinf');g.setAttribute('role','button');g.setAttribute('tabindex','0');g.setAttribute('aria-label','What '+ax[j][0]+' means');
+    g.innerHTML=`<circle cx="${ix}" cy="${iy}" r="15" fill="transparent"/><circle cx="${ix}" cy="${iy}" r="7.5" fill="none" stroke="var(--ink2)" stroke-width="1.3"/><path d="M${ix} ${iy-.5}v3.6M${ix} ${iy-3.4}v.1" stroke="var(--ink2)" stroke-width="1.6" stroke-linecap="round"/>`;
+    const open=e=>{e.stopPropagation();radPop(svg,g,ax[j][0],def)};g.onclick=open;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(e)}};svg.appendChild(g)});
   svg.querySelectorAll('.rdot').forEach(c=>{const j=+c.dataset.j,t=T.find(x=>x.i===sel);onHover(c,e=>showTip(e,`<b>${esc(t.n)}</b><br>${ax[j][0]}: <b>${fmt(ax[j][1](t),ax[j][2])}</b><br>League average ${fmt(av[j],ax[j][2])} · range ${fmt(mn[j],ax[j][2])}–${fmt(mx[j],ax[j][2])}`),id+'d'+j)});
   svg.querySelectorAll('.rpl').forEach(p=>{const t=T.find(x=>x.i===+p.dataset.i);p.style.cursor='pointer';p.onclick=()=>pickTeam(t.i);onHover(p,e=>showTip(e,`<b>${esc(t.n)}</b><br>Click to select`),id+'p'+t.i)});
   const sw=(c,d)=>`<span><i style="background:${c};${d?'height:0;border-top:2px dashed '+c+';background:none;border-radius:0':''}"></i>`;
