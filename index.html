@@ -1745,13 +1745,13 @@ function plOpen(){
   o.hidden=false;document.body.style.overflow='hidden';plChart(p);document.getElementById('plzX').focus({preventScroll:true});
 }
 function plClose(){document.getElementById('plz').hidden=true;document.body.style.overflow='';PLZ=null;hideTip()}
-function plChart(p){
+function plChart(p,Hf){
   if(PLK==='shots')return plShots(p);
   // minutes: games on the sheet without playing get their own slot, marked "DNP" (did not play)
   const el=document.getElementById('plzC'),k=PLK,PG=p.log.slice().sort((a,b)=>a.d.localeCompare(b.d)),G=(k==='min'?[...p.log,...p.dnp]:p.log).slice().sort((a,b)=>a.d.localeCompare(b.d)),col=TCOL(TCODE[p.t])||'var(--all)';
   if(!G.length){el.innerHTML='<div class="empty">No games with minutes yet.</div>';return}
   const fmt=v=>k==='pm'?(v>0?'+':v<0?'−':'')+(Number.isInteger(v)?Math.abs(v):f1(Math.abs(v))):Number.isInteger(v)?String(v):f1(v);
-  const H=Math.max(280,Math.min(480,innerHeight-230)),m={t:20+(G.some(g=>isPOgame(g.d,p.t,g.o))?POTOP:0),r:8,b:80,l:38},ph=EVPH(),Wa=Math.max(160,(el.clientWidth||600)-m.l-(ph?8:78)),W=Math.max(Wa,m.r+G.length*46);   // narrower bars first; scroll only below 46 px per game
+  const H=Hf||Math.max(280,Math.min(480,innerHeight-230)),m={t:20+(G.some(g=>isPOgame(g.d,p.t,g.o))?POTOP:0),r:8,b:80,l:38},ph=EVPH(),Wa=Math.max(160,(el.clientWidth||600)-m.l-(ph?8:78)),W=Math.max(Wa,m.r+G.length*46);   // narrower bars first; scroll only below 46 px per game
   // same y scale for every player: 0 (or the league's lowest, for plus-minus) up to the league's highest single-game value
   const ALL=D.flatMap(q=>q.log),av=d3.mean(PG,g=>g[k]),lo=Math.min(0,d3.min(ALL,g=>g[k])),hi=Math.max(0,d3.max(ALL,g=>g[k]));
   const y=d3.scaleLinear().domain([lo?lo-(hi-lo)*.12:0,hi*1.08||1]).nice().range([H-m.b,m.t]),ticks=y.ticks(4);
@@ -1776,6 +1776,8 @@ function plChart(p){
   const key=`<div class="key evkey"><span><b class="lnk" style="border-top:2px dashed ${col}"></b>Her average${vv(av)}</span><span><b class="lnk" style="border-top:1.5px dashed var(--ink2)"></b>${LOGO(p.t)}Team average${vv(tav)}</span><span><b class="lnk" style="border-top:1.5px dotted var(--ink2)"></b>League average${vv(lav)}</span>${G.some(g=>g.dnp)?'<span><b>DNP</b>&nbsp;Did not play (on the game sheet)</span>':''}</div>`;
   el.innerHTML=`${key}<div class="evw">${ax}<div class="evs">${s}</div>${ph?'':avgCol([{v:av,col,lab:'Her'},{v:tav,col:'var(--ink2)',lab:'Team'},{v:lav,col:'var(--ink2)',lab:'League'}],H,y,v=>fmt(Math.round(v*10)/10))}</div>`;
   const sc=el.querySelector('.evs');sc.scrollLeft=sc.scrollWidth;evHint(el);
+  // phones: lower the chart until name, details, legend, chart and the swipe hint all fit on the screen without scrolling
+  if(ph&&!Hf){const pz=document.getElementById('plz'),last=el.querySelector('.evhint')||el.querySelector('.evw'),ov=last.getBoundingClientRect().bottom-pz.getBoundingClientRect().top+pz.scrollTop-(innerHeight-24);if(ov>0)return plChart(p,Math.max(200,H-ov))}
   if(!ph)el.querySelectorAll('.plh').forEach(rc=>{const g=G[+rc.dataset.i];
     onHover(rc,e=>showTip(e,g.dnp?`<b>${fdate(pdate(g.d))}</b> · ${g.h?'Home vs':'Away at'} ${esc(TEAMS[g.o])} · ${g.w?'Won':'Lost'}<br>DNP: did not play (on the game sheet)`:`<b>${fdate(pdate(g.d))}</b> · ${g.h?'Home vs':'Away at'} ${esc(TEAMS[g.o])} · ${g.w?'Won':'Lost'}<br>${f1(g.min)} min · ${g.pts} pts · ${g.reb} reb · ${g.ast} ast<br>Efficiency ${g.eff} · plus-minus ${(g.pm>0?'+':g.pm<0?'−':'')+Math.abs(g.pm)}<br>${PLM.find(t=>t[0]===k)[1]} per game: her ${fmt(Math.round(av*10)/10)} · team ${fmt(Math.round(tav*10)/10)} · league ${fmt(Math.round(lav*10)/10)}`),'pl'+rc.dataset.i)});
 }
