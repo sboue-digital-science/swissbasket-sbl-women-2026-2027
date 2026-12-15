@@ -290,7 +290,8 @@ html.teamsel .bar:not([style*="var(--lo)"]){box-shadow:0 0 0 .25px var(--hiLine)
 .rs .up{color:#1d1d1f;font-size:11.5px;background:light-dark(#d4d6db,#b9bcc3)}
 .rs .wc{font-weight:600}
 .rs .tw{background:var(--hi);color:var(--hiText,#fff);font-weight:600}
-.rs .tl{background:#fff;color:#111214;font-weight:600}
+.rs .tl{background:#fff;color:#111214;font-weight:600}.rs .vw{background:var(--vs);color:var(--vsText,#fff);font-weight:600}
+.rs tbody th.on2,.rs thead th.on2:not(.hc){font-weight:700;box-shadow:inset 0 0 0 2px var(--vs)}.rs tbody th.on2{box-shadow:inset 0 0 0 2px var(--vs),-4px 0 0 0 var(--bg),4px 0 0 0 var(--bg)}
 .rs td.mg{padding:0;background:none}.rs td.mg>div{padding:6px 2px;border-radius:5px}.rs td.mg>div+div{margin-top:3px}
 .rs td.x{background:repeating-linear-gradient(135deg,transparent 0 5px,var(--line) 5px 6px)}
 .rs .dim{opacity:.22}.rs tbody th.on,.rs thead th.on:not(.hc){font-weight:700;box-shadow:inset 0 0 0 2px var(--hi)}
@@ -945,18 +946,21 @@ function results(){
   const T=document.getElementById('rsT');if(!T||!FIX.length)return;
   const narrow=document.getElementById('resCard').clientWidth<600,sel=S.team,ix=d3.range(TEAMS.length).sort((a,b)=>TCODE[a].localeCompare(TCODE[b]));   // rows and columns by 3-letter code
   const FP=FIX.filter(f=>!f.po),g=d3.group(FP,f=>f.h+'-'+f.a),ddm=d3.timeFormat('%d-%b-%y');
-  const nm=i=>TCODE[i],dim=(h,a)=>sel>=0&&h!==sel&&a!==sel?' dim':'';
+  // comparison: the compared team's row, column and games are highlighted too (its colour), not dimmed
+  const vs=sel>=0&&vsLine()?S.vs:-1,inv=(h,a,t)=>t>=0&&(h===t||a===t),hc=i=>i===sel?'on':i===vs?'on2':'';
+  const nm=i=>TCODE[i],dim=(h,a)=>sel>=0&&!inv(h,a,sel)&&!inv(h,a,vs)?' dim':'';
   // desktop only: LiveStats and video icons under each score (in the cell's text colour), opening in a new tab
   const lk=f=>narrow?'':GLKS(f);
-  T.innerHTML=`<thead><tr><th class="hc">Home ↓<br>Away →</th>${ix.map(a=>`<th scope="col" class="${a===sel?'on':''}" title="${esc(TEAMS[a])}"><span class="rlgc">${LOGO(a)}${esc(TCODE[a])}</span></th>`).join('')}</tr></thead><tbody>`+
-    ix.map(h=>`<tr><th scope="row" class="${h===sel?'on':''}" title="${esc(TEAMS[h])}"><span class="rlgc">${LOGO(h)}${esc(nm(h))}</span></th>${ix.map(a=>{if(a===h)return`<td class="x${dim(h,a)}"></td>`;
+  T.innerHTML=`<thead><tr><th class="hc">Home ↓<br>Away →</th>${ix.map(a=>`<th scope="col" class="${hc(a)}" title="${esc(TEAMS[a])}"><span class="rlgc">${LOGO(a)}${esc(TCODE[a])}</span></th>`).join('')}</tr></thead><tbody>`+
+    ix.map(h=>`<tr><th scope="row" class="${hc(h)}" title="${esc(TEAMS[h])}"><span class="rlgc">${LOGO(h)}${esc(nm(h))}</span></th>${ix.map(a=>{if(a===h)return`<td class="x${dim(h,a)}"></td>`;
       const gl=(g.get(h+'-'+a)||[]).sort((x,y)=>(x.date||'9').localeCompare(y.date||'9'));if(!gl.length)return`<td class="up${dim(h,a)}">–</td>`;
       const one=f=>{const k=FIX.indexOf(f);
         if(f.hs==null)return[`up${dim(h,a)}`,'',`${f.date?ddm(pdate(f.date)):'–'}${lk(f)}`,k];   // links too, as soon as basketplan lists them
         // selected team's games: its colour when it won, charcoal when it lost; no team selected: the winner's club colour
         const mine=sel>=0&&(h===sel||a===sel),won=mine&&((h===sel)===(f.hs>f.as)),wi=f.hs>f.as?h:a,wc=TSEL[TCODE[wi]];
         if(sel<0&&wc)return['wc',`background:${wc};color:${INK[wi]}`,`${f.hs}–${f.as}${lk(f)}`,k];
-        return[`${mine?(won?'tw':'tl'):f.hs>f.as?'hw':'aw'}${dim(h,a)}`,'',`${f.hs}–${f.as}${lk(f)}`,k]};
+        const vm=!mine&&inv(h,a,vs),vwon=vm&&((h===vs)===(f.hs>f.as));   // compared team's games (head-to-head stays with the selected team)
+        return[`${mine?(won?'tw':'tl'):vm?(vwon?'vw':'tl'):f.hs>f.as?'hw':'aw'}${dim(h,a)}`,'',`${f.hs}–${f.as}${lk(f)}`,k]};
       if(gl.length===1){const [c,st,tx,k]=one(gl[0]);return`<td class="${c}" style="${st}" data-k="${k}">${tx}</td>`}
       // two games at the same home: one block per game, oldest first
       return`<td class="mg">${gl.map(f=>{const [c,st,tx,k]=one(f);return`<div class="${c}" style="${st}" data-k="${k}">${tx}</div>`}).join('')}</td>`}).join('')}</tr>`).join('')+'</tbody>';
@@ -969,13 +973,15 @@ function results(){
   T.querySelectorAll('thead th[title]').forEach((th,a)=>{th.style.cursor='pointer';th.onclick=()=>pickTeam(ix[a])});
   // text on the team colour: white or near-black, whichever reads better
   if(sel>=0){const pr=document.createElement('i');pr.style.color='var(--hi)';T.appendChild(pr);const m=getComputedStyle(pr).color.match(/\d+/g).map(Number);pr.remove();
-    const L=m.slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4}),lum=.2126*L[0]+.7152*L[1]+.0722*L[2];T.style.setProperty('--hiText',lum>.25?'#111214':'#fff')}
+    const L=m.slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4}),lum=.2126*L[0]+.7152*L[1]+.0722*L[2];T.style.setProperty('--hiText',lum>.25?'#111214':'#fff');
+    const pv=document.createElement('i');pv.style.color='var(--vs)';T.appendChild(pv);const mv=getComputedStyle(pv).color.match(/\d+/g).map(Number);pv.remove();
+    const Lv=mv.slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});T.style.setProperty('--vsText',.2126*Lv[0]+.7152*Lv[1]+.0722*Lv[2]>.25?'#111214':'#fff')}
   const np=FP.filter(f=>f.hs!=null).length,sw=c=>`<i style="background:color-mix(in srgb,var(--${c}) ${c==='hi'?28:70}%,transparent)"></i>`;
   const fut=`<span><i style="background:light-dark(#d4d6db,#b9bcc3);box-shadow:inset 0 0 0 1px #9a9ca3"></i>Dates: games still to play</span>`;
-  if(sel>=0)document.getElementById('rsK').innerHTML=`<span><i style="background:var(--hi)"></i>${esc(TEAMS[sel])} won</span><span><i style="background:#fff;box-shadow:inset 0 0 0 1px #9a9ca3"></i>${esc(TEAMS[sel])} lost</span>${fut}`;
+  if(sel>=0)document.getElementById('rsK').innerHTML=`<span><i style="background:var(--hi)"></i>${esc(TEAMS[sel])} won</span>`+(vs>=0?`<span><i style="background:var(--vs)"></i>${esc(TEAMS[vs])} won</span><span><i style="background:#fff;box-shadow:inset 0 0 0 1px #9a9ca3"></i>Lost</span>`:`<span><i style="background:#fff;box-shadow:inset 0 0 0 1px #9a9ca3"></i>${esc(TEAMS[sel])} lost</span>`)+fut;
   else document.getElementById('rsK').innerHTML=`<span><i style="background:light-dark(#f3f4f6,#ffffff);box-shadow:inset 0 0 0 1px #c9cbd0"></i>Home team</span><span><i style="background:light-dark(#111214,#34363c);box-shadow:0 0 0 1px #fff,0 0 0 2px light-dark(#111214,transparent)"></i>Away team</span><span>Scores in the winning club’s colour</span>${fut}`;
   const rounds=Math.round(d3.max(d3.rollups(FP,v=>v.length,f=>[f.h,f.a].sort((a,b)=>a-b).join('-')),r=>r[1])||0),RW={1:'one',2:'two',3:'three',4:'four'},twice=[...g.values()].some(v=>v.length>1);
-  document.getElementById('rsS').textContent=(HASPO?`The ${FP.length} games of the preliminary phase`:`All ${FP.length} games of the season`)+(HASPO&&RW[rounds]?` (${RW[rounds]} round${rounds>1?'s':''})`:'')+`, ${np} played: home team down the side, away team across the top`+(twice?'; where a team hosted the same opponent twice, both games are shown, oldest first':'')+'.'+(HASPO?' Play-off games are in the bracket below.':'')+(sel>=0?` ${TEAMS[sel]}’s games are highlighted.`:' Click a team to select it.');
+  document.getElementById('rsS').textContent=(HASPO?`The ${FP.length} games of the preliminary phase`:`All ${FP.length} games of the season`)+(HASPO&&RW[rounds]?` (${RW[rounds]} round${rounds>1?'s':''})`:'')+`, ${np} played: home team down the side, away team across the top`+(twice?'; where a team hosted the same opponent twice, both games are shown, oldest first':'')+'.'+(HASPO?' Play-off games are in the bracket below.':'')+(sel>=0?(vs>=0?` ${TEAMS[sel]}’s and ${TEAMS[vs]}’s games are highlighted, each in its colour when it won.`:` ${TEAMS[sel]}’s games are highlighted.`):' Click a team to select it.');
   // phones: the list replaces the grid (which needed scrolling both ways and had no room for the links)
   document.querySelector('#resCard .rsw').hidden=narrow;document.getElementById('rsL').hidden=!narrow;
   if(narrow){const vs=sel>=0&&vsLine()?S.vs:-1;resList(FP,sel,vs);
