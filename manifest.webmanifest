@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "SB League Women 2026-27 statistics",
+  "short_name": "SBL Women",
+  "description": "Standings race, results grid, team and player stats for the Swiss SB League Women 2026-27, updated three times a week.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#141519",
+  "theme_color": "#141519",
+  "categories": ["sports"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
