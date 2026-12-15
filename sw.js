@@ -3,7 +3,7 @@
 //   the latest game day when online; the last copy seen is used offline.
 // - Everything else of the app (basemap, flags, logos, icons, D3, fonts) is served from the cache first.
 // When you change any of those cached-first files, raise SHELL_VERSION so every phone fetches them again.
-const SHELL_VERSION = 'v2';
+const SHELL_VERSION = 'v3';
 const SHELL = `sbl-shell-${SHELL_VERSION}`;
 const DATA = 'sbl-data';
 
