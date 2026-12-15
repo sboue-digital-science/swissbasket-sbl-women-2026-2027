@@ -227,6 +227,9 @@ footer{color:var(--ink2);font-size:13px}.credit{margin:0 0 6px;font-size:14px;co
 @media(max-width:560px){.seg{display:flex;flex-wrap:nowrap}.seg button{flex:1;font-size:12px;padding:4px 8px;line-height:1.2}}
 .tev svg{display:block}
 .evw{display:flex}.evy{flex:none}.evr{flex:none}.evs{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden}
+.morec{font:inherit;font-size:13.5px;font-weight:600;margin:0 0 8px;padding:6px 14px;border-radius:16px;border:1px solid var(--ink2);background:transparent;color:var(--ink);cursor:pointer}.morec[hidden]{display:none}
+/* short tables on phones: tighter cells, no secondary figures (percentages, 'played/on sheet'), so they fit the screen */
+.st.short th,.st.short td{padding-left:3px;padding-right:3px}#stT.short th[data-k=gp] small,#stT.short th[data-k=gp] br{display:none}#fmT.short td small{display:none}#stT.short .gls{display:none}#stT.short th,#stT.short td{font-size:12.5px;padding-left:2px;padding-right:2px}#stT.short td:nth-child(2),#stT.short th:nth-child(2){max-width:116px}#stT.short .flag{width:16px;height:12px}#fmT.short .wl i{width:12px;height:12px;line-height:12px;font-size:8.5px}#fmT.short .wl{gap:1px}#fmT.short th,#fmT.short td{font-size:12.5px}#fmT.short td:first-child,#fmT.short th:first-child{min-width:0;max-width:66px}
 @media(max-width:599px){.evs{scrollbar-width:auto;scrollbar-color:var(--ink2) var(--grid);padding-bottom:4px}.evs::-webkit-scrollbar{height:10px;-webkit-appearance:none}.evs::-webkit-scrollbar-track{background:var(--grid);border-radius:5px}.evs::-webkit-scrollbar-thumb{background:var(--ink2);border-radius:5px}
   .evhint{margin:6px 0 0;font-size:13px;font-weight:600;color:var(--hint);text-align:center}.evkey b{font-variant-numeric:tabular-nums}.key.evkey{gap:2px 14px;margin-bottom:4px;line-height:1.35}.evtop{gap:6px}}
 .evt{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;margin:10px 0 2px}.evt i{width:10px;height:10px;border-radius:2px;display:inline-block}
@@ -921,14 +924,16 @@ function stats(){
   // phones show the first name as an initial (M Benjak); family name from the player profile
   const short=p=>{const f=p.fam&&p.n.endsWith(p.fam)?p.fam:p.n.split(' ').slice(-1)[0];return p.n.charAt(0)+' '+f};
   const cell=(p,k)=>k==='rk'?(RK.get(p)??'–'):k==='yc'?(p.yc??'–'):k==='ch'?(p.ch==null?'–':p.ch?'Yes':'No'):k==='n'?`<span class="nwr">${LOGO(p.t)}<span class="mk"></span><button type="button" class="pbtn" data-pi="${p.ix}" title="${esc(p.n)}: game by game"><span class="fn">${esc(p.n)}</span><span class="sn">${esc(short(p))}</span>${PICO}</button></span>${flags(p)}`:k==='t'?`<span title="${esc(TEAMS[p.t])}">${esc(TCODE[p.t])}</span>`:k==='age'||k==='sbl'?(p[k]??'–'):k==='h'?(p.h||'–'):k==='gp'?(p.gl!=null?`${p.gp}<small class="gls">/${p.gl}</small>`:p.gp):k==='fg'?ma(p,'fgm','fga'):k==='tp'?ma(p,'tpm','tpa'):k==='ft'?ma(p,'ftm','fta'):pm&&k==='min'?Math.round(p.min):k==='fgp'?pc(p.fgm,p.fga):k==='tpp'?pc(p.tpm,p.tpa):k==='ftp'?pc(p.ftm,p.fta):k==='pm'?(p.pm==null?'–':sgn(String(f(num(p,k))))):f(num(p,k));
-  const COLS=pm?STC.filter(([k])=>!['fgp','tpp','ftp'].includes(k)):STC;
-  const T=document.getElementById('stT');
+  // phones: rank, player, games, minutes, points, rebounds, assists, efficiency (and the sorted column), unless all columns are asked for
+  const stShort=EVPH()&&!MORE.st,STK=['rk','n','gp','min','pts','reb','ast','eff',ST.k];
+  const COLS=(pm?STC.filter(([k])=>!['fgp','tpp','ftp'].includes(k)):STC).filter(([k])=>!stShort||STK.includes(k)).map(c=>stShort&&c[0]==='gp'?['gp','GP']:c);
+  const T=document.getElementById('stT');moreBtn('st',T,EVPH(),stats);T.classList.toggle('short',stShort);
   T.innerHTML=`<thead><tr>${COLS.map(([k,l])=>`<th scope="col" data-k="${k}" class="${k==='t'?'tm':''}${ST.k===k?' srt':''}"${ST.k===k?` aria-sort="${ST.dir<0?'descending':'ascending'}"`:''}${k==='rk'?' title="Rank among all the league’s players (minimum games setting applied) for the column the table is sorted by"':''}>${l}</th>`).join('')}</tr></thead>`+
     `<tbody>${ps.map(p=>`<tr${vsOn&&p.t===S.vs?' class="vsr"':S.team>=0&&p.t===S.team?' class="hir"':''}>${COLS.map(([k])=>`<td class="c-${k}${k==='t'?' tm':''}${k===ST.k?' srt':''}">${cell(p,k)}</td>`).join('')}</tr>`).join('')}</tbody>`;
   if(!ps.length)T.innerHTML+=`<tbody><tr><td colspan="${COLS.length}" class="empty">No players match these filters.</td></tr></tbody>`;
   T.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(k==='rk')return;ST.dir=ST.k===k?-ST.dir:(k==='n'||k==='t'||k==='age'?1:-1);ST.k=k;stats()});
   const nv=vsOn?ps.filter(p=>p.t===S.vs).length:0;
-  document.getElementById('stS').textContent=`${vsOn?`${ps.length-nv} ${desc(ps.length-nv)} and ${nv} from ${TEAMS[S.vs]} for comparison (each team marked in its colour)`:`${ps.length} ${desc(ps.length)}`}${S.q?`, matching “${document.getElementById('stQ').value.trim()}”`:''}${pm?', with at least 40 minutes played (fewer minutes give unreliable per-40 figures)':''}. ${avg?'Averages per game played':pm?'Per 40 minutes on court (the Min column shows season minutes)':'Season totals'}; FG, 3-pt and FT show ${avg?'shots made per game':pm?'shots made per 40 minutes':'made/attempted'}. Age = ${new Date().getFullYear()} minus year of birth; SBL seasons counts this one. Games: games in which the player got on court / games in which she was on the game sheet (box score). Trained in CH: “formé en Suisse”, from the team’s roster on swiss.basketball. Years in club: consecutive seasons at her club up to this one, youth and reserve teams included (from her profile, which lists the seasons in which she was registered for a competition since about 2012); Ravens de Genève LPLO counts Lancy PLO. Team: 3-letter code (hover for the name). Fouls = fouls committed; fouls drawn = fouls committed against the player. +/−: the team’s points difference while the player is on court. Click a column heading to sort, or a name to see the player’s evolution over time, game by game.`;
+  document.getElementById('stS').textContent=`${vsOn?`${ps.length-nv} ${desc(ps.length-nv)} and ${nv} from ${TEAMS[S.vs]} for comparison (each team marked in its colour)`:`${ps.length} ${desc(ps.length)}`}${S.q?`, matching “${document.getElementById('stQ').value.trim()}”`:''}${pm?', with at least 40 minutes played (fewer minutes give unreliable per-40 figures)':''}. ${avg?'Averages per game played':pm?'Per 40 minutes on court (the Min column shows season minutes)':'Season totals'}; FG, 3-pt and FT show ${avg?'shots made per game':pm?'shots made per 40 minutes':'made/attempted'}. Age = ${new Date().getFullYear()} minus year of birth; SBL seasons counts this one. Games: games in which the player got on court / games in which she was on the game sheet (box score). Trained in CH: “formé en Suisse”, from the team’s roster on swiss.basketball. Years in club: consecutive seasons at her club up to this one, youth and reserve teams included (from her profile, which lists the seasons in which she was registered for a competition since about 2012); Ravens de Genève LPLO counts Lancy PLO. Team: 3-letter code${EVPH()?'':' (hover for the name)'}. Fouls = fouls committed; fouls drawn = fouls committed against the player. +/−: the team’s points difference while the player is on court. Click a column heading to sort, or a name to see the player’s evolution over time, game by game.`;
 }
 // ---- results grid: home teams down the side, away teams across ----
 const lumOf=c=>{const pr=document.createElement('i');pr.style.color=c;document.body.appendChild(pr);const m=getComputedStyle(pr).color.match(/[\d.]+/g).map(Number);pr.remove();
@@ -1281,7 +1286,7 @@ function shareTree(){
   });
   const pt=S.part==='all'?'this season':`in the ${PNAME[S.part]}`;
   document.getElementById('trS').textContent=`Each rectangle is a player, sized by her share of ${vsOn?'each':'the'} team’s total ${lab.toLowerCase()} ${pt} (all its players’ box-score totals${k==='min'?': 200 minutes a game, plus overtime':''}). `+
-    `Each player keeps her shade in every statistic: the strongest for the players with the most minutes.`+(pf?' Players not matching the filters are grey.':'')+` Hover a rectangle for the numbers.`;
+    `Each player keeps her shade in every statistic: the strongest for the players with the most minutes.`+(pf?' Players not matching the filters are grey.':'')+(EVPH()?' Tap a rectangle for the numbers.':' Hover a rectangle for the numbers.');
 }
 // statistic shown up the minutes chart (per game): efficiency by default, or any of the "Share of the team" statistics
 const SCY=[['eff','Efficiency','efficiency','FIBA efficiency'],['pts','Points','points','points'],['reb','Rebounds','rebounds','rebounds'],['oreb','Off. rebounds','offensive rebounds','offensive rebounds'],['dreb','Def. rebounds','defensive rebounds','defensive rebounds'],
@@ -1441,10 +1446,15 @@ function pickTeam(i){S.team=S.team===i?-1:i;if(S.team<0||S.vs===S.team)S.vs=-1;i
 let MZ={s:1,tx:0,ty:0},MZsize='',MZraf=0,MAPFULL=false;
 function map(){
   const box=document.getElementById('map'),svg=box.querySelector('svg');if(!D||!GEO)return;
-  const W=box.clientWidth,H=box.clientHeight,pad=W<520?18:34;
+  let W=box.clientWidth,H=box.clientHeight,pad=W<520?18:34;
   const ix=TEAMS.map((t,i)=>i).filter(i=>CITY[i]);
   const pts={type:'MultiPoint',coordinates:ix.map(i=>[CITY[i][2],CITY[i][1]])};
-  const pr=d3.geoConicConformal().parallels([45.8,47.8]).rotate([-8.2,0]).fitExtent([[pad,pad],[W-pad,H-pad]],{type:'MultiPoint',coordinates:[[5.95,45.82],[10.49,47.81],[5.95,47.81],[10.49,45.82]]});
+  let pr=d3.geoConicConformal().parallels([45.8,47.8]).rotate([-8.2,0]).fitExtent([[pad,pad],[W-pad,H-pad]],{type:'MultiPoint',coordinates:[[5.95,45.82],[10.49,47.81],[5.95,47.81],[10.49,45.82]]});
+  // phones: zoomed to the teams' towns (room left and right for the names), and the map only as tall as that area needs
+  if(EVPH()&&pts.coordinates.length>1){pr=d3.geoConicConformal().parallels([45.8,47.8]).rotate([-8.2,0]).fitWidth(W-130,pts);
+    const P2=pts.coordinates.map(c=>pr(c)),x0=d3.min(P2,q=>q[0]),x1=d3.max(P2,q=>q[0]),y0=d3.min(P2,q=>q[1]),y1=d3.max(P2,q=>q[1]),t=pr.translate();
+    pr.translate([t[0]+(W-x0-x1)/2,t[1]+36-y0]);H=Math.round(y1-y0+72);box.style.minHeight=H+'px';box.style.height=H+'px'}
+  else if(box.style.height){box.style.height='';box.style.minHeight='';H=box.clientHeight}
   const path=d3.geoPath(pr);
   const on=filtOn(),cnt=d3.rollup(P.filter(inScope),v=>v.length,p=>p.t);
   // one dot per place: teams whose cities fall within a few pixels are merged
@@ -1586,6 +1596,11 @@ function poBand(G,x,H,t){
 const EVPH=()=>matchMedia('(max-width:599px)').matches;
 const evHint=el=>{if(!EVPH())return;el.querySelectorAll('.evs').forEach(sc=>{const w=sc.closest('.evw'),h=w&&w.nextElementSibling;if(h&&h.classList.contains('evhint'))h.remove();
   if(sc.scrollWidth>sc.clientWidth+4)w.insertAdjacentHTML('afterend','<p class="evhint" aria-hidden="true">← Swipe the chart sideways to see the earlier games</p>')})};
+// phones: wide tables show a short set of columns, with a toggle for all of them
+const MORE={st:false,fm:false};
+const moreBtn=(key,tbl,on,redraw)=>{const box=tbl.parentElement;let b=box.previousElementSibling;
+  if(!b||!b.classList.contains('morec')){b=document.createElement('button');b.type='button';b.className='morec';box.before(b);b.onclick=()=>{MORE[key]=!MORE[key];redraw()}}
+  b.hidden=!on;b.setAttribute('aria-expanded',MORE[key]);b.textContent=MORE[key]?'Show fewer columns':'Show all columns';};
 const avgCol=(items,H,y,fmt)=>{const L=items.filter(o=>o.v!=null&&isFinite(o.v)).map(o=>({...o,y:y(o.v)})).sort((a,b)=>a.y-b.y);
   for(let i=1;i<L.length;i++)if(L[i].y-L[i-1].y<13)L[i].y=L[i-1].y+13;
   return`<svg class="evr" width="78" height="${H}" aria-hidden="true">`+L.map(o=>`<text x="6" y="${o.y}" dy=".32em" font-size="11" fill="${o.col}"><tspan font-weight="600">${fmt(o.v)}</tspan> ${o.lab}</text>`).join('')+'</svg>'};
@@ -1629,10 +1644,11 @@ function evo(id,k,pct,av,box,H=300){
   const tavOf=G=>pct?(d3.sum(G,g=>g[k][1])?d3.sum(G,g=>g[k][0])/d3.sum(G,g=>g[k][1])*100:0):d3.mean(G,val),r1=v=>v==null||!isFinite(v)?'–':fmt(Math.round(v*10)/10);
   const lkey=ph?`<div class="key evkey">${tms.map(([ti,col],n)=>`<span><b class="lnk" style="border-top:2px dashed ${col}"></b>${two?esc(TCODE[ti])+' season':'Team’s season'} average: <b>&nbsp;${r1(tavOf(GS[n]))}</b></span>`).join('')}<span><b class="lnk" style="border-top:1.5px dotted var(--ink2)"></b>League average: <b>&nbsp;${r1(av)}</b></span></div>`
     :`<div class="key evkey"><span><b class="lnk" style="border-top:2px dashed ${tms[0][1]}"></b>${two?'Each team’s':'Team’s'} season average</span><span><b class="lnk" style="border-top:1.5px dotted var(--ink2)"></b>League average</span></div>`;
-  el.innerHTML=(box?lkey:`<div class="evtop">${lkey}<button type="button" class="evzb" aria-label="Open this chart in full screen">⤢ Full screen</button></div>`)+
+  el.innerHTML=(box?lkey:`<div class="evtop">${lkey}${ph?'':'<button type="button" class="evzb" aria-label="Open this chart in full screen">⤢ Full screen</button>'}</div>`)+   // phones: no full screen (no gain over the card)
+    
     tms.map(([ti,col],n)=>(two?`<div class="evt"><i style="background:${col}"></i>${LOGO(ti)}${esc(TEAMS[ti])}</div>`:'')+one(GS[n],ti,col,n)).join('');
   el.querySelectorAll('.evs').forEach(sc=>sc.scrollLeft=sc.scrollWidth);evHint(el);
-  if(!box)el.querySelector('.evzb').onclick=()=>{EVZ=[id,k,pct,av];evzOpen()};
+  if(!box&&!ph)el.querySelector('.evzb').onclick=()=>{EVZ=[id,k,pct,av];evzOpen()};
   if(!ph)el.querySelectorAll('.evh').forEach(r=>{const n=+r.dataset.n,g=GS[n][+r.dataset.i],w=g.pts>g.opp;
     onHover(r,e=>showTip(e,`<b>${esc(TEAMS[tms[n][0]])}</b><br>${fdate(pdate(g.d))} · ${g.h?'Home vs':'Away at'} ${esc(TEAMS[g.o])}<br>${w?'Won':'Lost'} ${g.pts}–${g.opp}<br>${esc(CARDS[+id.slice(3)][1].find(t=>t[0]===k)[1])}: <b>${fmt(val(g))}</b>${pct?` (${g[k][0]}/${g[k][1]})`:''}<br>League average: ${fmt(av)}`),'ev'+id+(box?'z':'')+n+'-'+r.dataset.i)});
 }
@@ -1904,7 +1920,7 @@ function quarters(){
     `<tr><td><small>League average</small></td>${lg.map(v=>`<td><small>${fmt(v)}</small></td>`).join('')}<td><small>${fmt(d3.sum(lg))}</small></td></tr></tbody>`;
   document.querySelectorAll('#qTab tbody tr').forEach((tr,j)=>{if(T[j]){tr.style.cursor='pointer';tr.onclick=()=>pickTeam(T[j].i)}});
   const F=FIX.filter(f=>partOk(f)&&f.q&&f.hs!=null),ot=F.filter(f=>d3.sum(f.q[0])!==f.hs||d3.sum(f.q[1])!==f.as).length;
-  document.getElementById('qS').textContent=`Average ${V[QV].toLowerCase()} per game in each quarter${PRT()}, from the quarter scores of the ${F.length} games with a box score. `+(QV==='dif'?'Blue: the team wins that quarter on average; red: it loses it. ':QV==='pf'?'Bluer: more points than the league average; redder: fewer. ':'Bluer: fewer points conceded than the league average; redder: more. ')+(ot?`${ot} game${ot>1?'s':''} went to overtime; overtime points are not included. `:'')+'Hover a cell for points scored and conceded; click a team to select it.';
+  document.getElementById('qS').textContent=`Average ${V[QV].toLowerCase()} per game in each quarter${PRT()}, from the quarter scores of the ${F.length} games with a box score. `+(QV==='dif'?'Blue: the team wins that quarter on average; red: it loses it. ':QV==='pf'?'Bluer: more points than the league average; redder: fewer. ':'Bluer: fewer points conceded than the league average; redder: more. ')+(ot?`${ot} game${ot>1?'s':''} went to overtime; overtime points are not included. `:'')+(EVPH()?'Tap a cell for points scored and conceded, or a team to select it.':'Hover a cell for points scored and conceded; click a team to select it.');
 }
 // ---- form, home and away, situations: one sortable row per team ----
 let FM={k:'wp',dir:-1};
@@ -1920,9 +1936,11 @@ function form(){
     k==='hp'?(t.hppg==null?'–':`${f1(t.hppg)}–${f1(t.hopp)}`):k==='ap'?(t.appg==null?'–':`${f1(t.appg)}–${f1(t.aopp)}`):k==='clp'?(t.close.n?`${r(t.close)} <small>(${pct(t.clp)})</small>`:'–'):
     k==='leadp'?(t.lead.n?`${t.lead.w}/${t.lead.n} <small>(${pct(t.leadp)})</small>`:'–'):k==='tr'?(t.trail.n?`${t.trail.w}/${t.trail.n} <small>(${pct(t.trail.w/t.trail.n*100)})</small>`:'–'):k==='q4'?pct(t.q4):
     k==='q4c'?(t.q4c.n?`${t.q4c.w}/${t.q4c.n}`:'–'):k==='sos'?pct(t.sos):k==='sosr'?(t.nfut?`${pct(t.sosr)} <small>(${t.nfut})</small>`:'–'):'';
-  const Tb=document.getElementById('fmT');
-  Tb.innerHTML=`<thead><tr>${FMC.map(([k,l])=>`<th data-k="${k}"${FM.k===k?` aria-sort="${FM.dir<0?'descending':'ascending'}"`:''}>${l}</th>`).join('')}</tr></thead><tbody>`+
-    T.map(t=>`<tr class="${rowc(t.i)}">${FMC.map(([k])=>`<td>${c(t,k)}</td>`).join('')}</tr>`).join('')+'</tbody>';
+  const Tb=document.getElementById('fmT');moreBtn('fm',Tb,EVPH(),form);
+  // phones: team, record, last 5, streak, home and away (and the sorted column), unless all columns are asked for
+  const FMK=['n','wp','last','streak','hw','aw',FM.k],FC=EVPH()&&!MORE.fm?FMC.filter(([k])=>FMK.includes(k)):FMC;Tb.classList.toggle('short',FC!==FMC);
+  Tb.innerHTML=`<thead><tr>${FC.map(([k,l])=>`<th data-k="${k}"${FM.k===k?` aria-sort="${FM.dir<0?'descending':'ascending'}"`:''}>${l}</th>`).join('')}</tr></thead><tbody>`+
+    T.map(t=>`<tr class="${rowc(t.i)}">${FC.map(([k])=>`<td>${c(t,k)}</td>`).join('')}</tr>`).join('')+'</tbody>';
   Tb.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;FM.dir=FM.k===k?-FM.dir:(k==='n'?1:-1);FM.k=k;form()});
   Tb.querySelectorAll('tbody tr').forEach((tr,j)=>{tr.style.cursor='pointer';tr.onclick=()=>pickTeam(T[j].i)});
   document.getElementById('fmS').textContent=`Record${PRT()} and last five results (oldest to newest), current streak, and point difference per game over the last five; home and away records with points scored–conceded per game; close games: decided by 5 points or less; `+
