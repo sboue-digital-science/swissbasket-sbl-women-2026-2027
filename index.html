@@ -234,7 +234,9 @@ footer{color:var(--ink2);font-size:13px}.credit{margin:0 0 6px;font-size:14px;co
 .plinfo .lg{margin-right:5px}
 @media(max-width:600px){.plav{width:40px!important;height:40px!important;font-size:15px!important}.plhd .plinfo,.plhd .sub{grid-column:1/-1}.plinfo{font-size:14px;margin-top:8px}}.plav{flex:none;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;letter-spacing:.5px}
 .plinfo{margin:2px 0 6px;font-size:15px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.plinfo .flag{margin-right:3px}
-@media(max-width:599px){#plzS{display:none}.plib{width:28px;height:28px}.plinfo .plbr{flex-basis:100%;height:0}.plinfo{gap:2px 12px;font-size:14.5px}.plfl{display:inline-flex;gap:3px}}
+@media(max-width:599px){#plzS{display:none}.plib{width:28px;height:28px}.plinfo .plbr{flex-basis:100%;height:0}.plinfo{gap:2px 9px;font-size:14px}.plinfo .lg{margin-right:3px}.plib{width:26px!important;height:26px!important}
+  /* the details line uses the popup's full width (not only the space left of Close), so it fits on one line */
+  #plz .evzh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;align-items:center}#plz .plhd{display:contents}#plz .plav{grid-column:1;grid-row:1}#plz .plhd h2{grid-column:2;grid-row:1}#plzX{grid-column:3;grid-row:1}#plz .plhd .plinfo{grid-column:1/-1;grid-row:2;margin-top:6px}#plz .plhd .sub{grid-column:1/-1}.plfl{display:inline-flex;gap:3px}}
 .szbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:4px 0 8px}.szbar .seg{margin:0}
 #szP{font:inherit;font-size:14px;height:34px;border-radius:17px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;max-width:100%}
 .szg{display:inline-flex;align-items:center;gap:6px}.szg i{width:120px!important;height:10px!important;border-radius:5px!important;display:inline-block}
@@ -1720,8 +1722,8 @@ function plOpen(){
   av.textContent=p.no!=null&&p.no!==''?'#'+p.no:p.n.split(/\s+/).filter(Boolean).map(w=>w[0]).filter((c,i,a)=>i===0||i===a.length-1).join('').toUpperCase();
   av.title=p.no!=null&&p.no!==''?`Shirt number ${p.no}`:'';
   const PN={PG:'Point guard',SG:'Shooting guard',G:'Guard',SF:'Small forward',PF:'Power forward',F:'Forward',C:'Centre'};
-  // phones: two compact lines: club and position abbreviations, then age, height and the citizenship flags only (country names in the flags' tooltip)
-  document.getElementById('plzI').innerHTML=EVPH()?[LOGO(p.t)+esc(TEAMS[p.t]),p.pos?esc(p.pos.split('/').join(' / ')):'','<i class="plbr"></i>',p.age?`${p.age} years`:'',p.h?`${p.h} cm`:'',p.c&&p.c.length?`<span class="plfl" title="${esc(p.c.map(c=>CN[c]||c).join(', '))}">${flags(p)}</span>`:''].filter(Boolean).map(x=>x.startsWith('<i')?x:`<span>${x}</span>`).join('')
+  // phones: one compact line: club code, position abbreviations, age, height and the citizenship flags only (full names in the tooltips)
+  document.getElementById('plzI').innerHTML=EVPH()?[`<span title="${esc(TEAMS[p.t])}">${LOGO(p.t)}${esc(TCODE[p.t])}</span>`,p.pos?esc(p.pos.split('/').join('/')):'',p.age?`${p.age} years`:'',p.h?`${p.h} cm`:'',p.c&&p.c.length?`<span class="plfl" title="${esc(p.c.map(c=>CN[c]||c).join(', '))}">${flags(p)}</span>`:''].filter(Boolean).map(x=>x.startsWith('<i')?x:`<span>${x}</span>`).join('')
     :[LOGO(p.t)+esc(TEAMS[p.t]),p.age?`${p.age} years`:'',p.h?`${p.h} cm`:'',p.pos?esc(p.pos.split('/').map(x=>PN[x]||x).join(' / ')):'',
     p.c&&p.c.length?`${flags(p)} ${esc(p.c.map(c=>CN[c]||c).join(', '))}`:''].filter(Boolean).map(x=>`<span>${x}</span>`).join('');
   document.getElementById('plzS').textContent=`${PLK==='shots'?'Shooting map: her field goals by court zone, season to date.':'Evolution over time: game by game, oldest first (games she played; under Minutes, also the games she was on the sheet but did not play, marked DNP). Lines: averages per game played, hers (club colour), her team’s players (grey, dashed) and all players in the league (grey, dotted). Same scale for every player, up to the league’s best single game.'} ${p.log.length} game${p.log.length===1?'':'s'} · ${f1(pg(p,'min'))} min · ${f1(pg(p,'pts'))} pts · ${f1(pg(p,'eff'))} efficiency per game.`;
