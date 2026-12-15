@@ -192,6 +192,7 @@ main.band{padding-top:20px}
 .tcw{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:28px;align-items:start}
 @media(max-width:860px){.tcw{grid-template-columns:minmax(0,1fr);gap:8px}}
 .rad svg{display:block;width:100%;max-width:440px;margin:0 auto;overflow:visible}
+@media(max-width:599px){.rad svg{width:calc(100% + 38px);max-width:none;margin:0 -19px;height:auto}}
 .rad .rdK{margin:4px 0 0}.rdK .lg,#scKey .lg,#agKey .lg,#mpKey .lg{width:18px;height:18px;margin-right:5px}
 @media (min-width:601px){.teams{max-height:none;overflow:visible}}   /* desktop: all 9 teams, no inner scroll */
 .scroll{overflow-x:auto}
@@ -1048,9 +1049,10 @@ function radPop(svg,g,name,def){const box=svg.parentNode;box.style.position='rel
   p.innerHTML=`<b>${esc(name)}</b>${esc(def)}`;p._g=g;p.hidden=false;
   const br=box.getBoundingClientRect(),ir=g.getBoundingClientRect(),pw=Math.min(300,br.width-8);p.style.width=pw+'px';
   p.style.left=Math.max(4,Math.min(ir.left+ir.width/2-br.left-pw/2,br.width-pw-4))+'px';p.style.top=(ir.bottom-br.top+4)+'px'}
-function radar(id,n,hlFn){
+function radar(id,n,hlFn,Rf,it=0){
   const svg=document.getElementById(id);if(!svg||!TM.length)return;
-  const ax=RAD[id],T=TM.filter(t=>t.gp),W=Math.min(440,svg.parentNode.clientWidth||440),H=Math.round(W*.92),cx=W/2,cy=H/2+18,R=Math.min(W/2-(S.team>=0&&S.vs>=0?100:70),H/2-58),k=ax.length;
+  // phones: the chart reaches to 5 px from the card's sides (CSS), and its radius is fitted so the labels and values just fill that width
+  const ph=EVPH(),ax=RAD[id],T=TM.filter(t=>t.gp),W=ph?(svg.parentNode.clientWidth||320)+38:Math.min(440,svg.parentNode.clientWidth||440),H=Math.round(W*.92),cx=W/2,cy=H/2+18,R=Rf||Math.min(W/2-(S.team>=0&&S.vs>=0?100:70),H/2-58),k=ax.length;
   const cols=ax.map(a=>T.map(a[1])),mn=cols.map(c=>Math.min(...c)),mx=cols.map(c=>Math.max(...c)),av=cols.map((c,j)=>ax[j][0]==='Net rating'?d3.sum(T,(d,i)=>c[i]*d.gp)/(d3.sum(T,d=>d.gp)||1):c.reduce((x,y)=>x+y,0)/c.length);   // net rating: weighted by games played
   const sc=(v,j)=>.12+.88*(v-mn[j])/((mx[j]-mn[j])||1),pt=(f,j)=>{const a=-Math.PI/2+j*2*Math.PI/k;return[cx+Math.cos(a)*R*f,cy+Math.sin(a)*R*f]};
   const poly=vals=>vals.map((v,j)=>pt(sc(v,j),j).map(x=>x.toFixed(1)).join(',')).join(' ');
@@ -1094,6 +1096,9 @@ function radar(id,n,hlFn){
   const sw=(c,d)=>`<span><i style="background:${c};${d?'height:0;border-top:2px dashed '+c+';background:none;border-radius:0':''}"></i>`;
   document.getElementById('rdK'+n).innerHTML=(sel>=0?`${sw('var(--hi)')}${LOGO(sel)}${esc(TEAMS[sel])}</span>`+(S.vs>=0?`${sw('var(--vs)',VSDASH)}${LOGO(S.vs)}${esc(TEAMS[S.vs])}</span>`:''):`<span>Thin lines: each team in its club colour</span>`)+`${sw(sel>=0&&S.vs>=0?'var(--ink2)':'var(--ink)',1)}League average</span>`+(sel>=0||on.length?`${sw('var(--lo)')}Other teams</span>`:'');
   document.getElementById('rdS'+n).textContent=(sel>=0&&S.vs>=0?`${TEAMS[sel]} against ${TEAMS[S.vs]}; figures: ${TCODE[sel]} · ${TCODE[S.vs]}, the higher in bold. `:sel>=0?`${TEAMS[sel]} against the league; figures are ${TEAMS[sel]}’s. `:`All ${TM.filter(t=>t.gp).length} teams${S.part!=='all'?' ('+PNAME[S.part]+')':''}; figures are league averages. Select a team to see its profile. `)+'Each axis runs from the league’s lowest team (centre) to its highest (edge).';
+  // phones: widen the radius until the labels reach the sides, then crop the drawing to 20 px above and below its contents
+  if(ph){const bb=svg.getBBox(),dR=((W-6)-bb.width)/2.4;if(it<3&&Math.abs(dR)>1.5)return radar(id,n,hlFn,Math.max(40,R+dR),it+1);
+    const h=Math.round(bb.height+40);svg.setAttribute('viewBox',`${(bb.x-3).toFixed(1)} ${(bb.y-20).toFixed(1)} ${(bb.width+6).toFixed(1)} ${h}`);svg.setAttribute('height',h)}
 }
 // LiveStats box-score and video icons for a game (open in a new tab); results grid and head-to-head
 const GICO=(href,title,body)=>`<a class="rgl" href="${href}" target="_blank" rel="noopener" title="${title}" aria-label="${title}"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><rect x=".6" y=".6" width="14.8" height="14.8" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.2"/>${body}</svg></a>`;
