@@ -226,7 +226,7 @@ footer{color:var(--ink2);font-size:13px}.credit{margin:0 0 6px;font-size:14px;co
 .szbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:4px 0 8px}.szbar .seg{margin:0}
 #szP{font:inherit;font-size:14px;height:34px;border-radius:17px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;max-width:100%}
 .szg{display:inline-flex;align-items:center;gap:6px}.szg i{width:120px!important;height:10px!important;border-radius:5px!important;display:inline-block}
-.szc{display:flex;flex-wrap:wrap;gap:18px 28px;justify-content:center}.szc figure{margin:0;flex:1 1 300px;max-width:520px}.szc figcaption{font-weight:600;font-size:15px;margin:0 0 6px;display:flex;align-items:center;gap:6px}
+.szc{display:flex;flex-wrap:wrap;gap:18px 28px;justify-content:center}.szc figure{margin:0;flex:1 1 300px;max-width:520px}.szc figcaption{font-weight:600;font-size:15px;margin:0 0 6px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}.szc figcaption .szsp{flex-basis:100%;font-weight:400;font-size:13.5px;color:var(--ink2);font-variant-numeric:tabular-nums}
 .szc figcaption .lg{width:20px;height:20px}.szc figcaption i{width:10px;height:10px;border-radius:2px;display:inline-block}.szc svg{display:block;width:100%;height:auto}
 .evtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:-4px 0 2px}.evkey{margin:0}a.glk{cursor:pointer}a.glk:hover rect{stroke:var(--ink);fill:var(--grid)}a.glk:hover path{stroke:var(--ink)}a.glk:hover path[fill]{fill:var(--ink)}.evkey .lg{width:16px;height:16px;margin-right:4px}
 .evzb{font:inherit;font-size:12px;height:28px;padding:0 10px;border:1px solid var(--line);border-radius:14px;background:transparent;color:var(--ink2);cursor:pointer}
@@ -1590,6 +1590,9 @@ const SZN={paint:'Paint',m2L:'Mid-range left',m2C:'Mid-range centre',m2R:'Mid-ra
 // zone colours: FG% on a sequential blue scale; grey = too few shots
 const SZC={few:'var(--lo)'};
 const SZLO=.25,SZHI=.55,SZT=v=>Math.max(0,Math.min(1,(v-SZLO)/(SZHI-SZLO))),SZSCALE=t=>d3.interpolateBlues(.04+.96*t),SZGRAD=[0,.25,.5,.75,1].map(SZSCALE).join(',');   // FG% is continuous: one sequential scale, very light blue (25% or less) to dark blue (55% or more)
+// 2-pt / 3-pt split under each court's title: the three t3 zones are the 3-pointers, the rest 2-pointers
+const SZSPLIT=Z=>{const k=[0,0],t=[0,0];(SHZ.z||[]).forEach((z,i)=>{const c=Z&&Z[i];if(!c)return;const a=z.startsWith('t3')?t:k;a[0]+=c[0];a[1]+=c[1]});
+  const f=([m,n],l)=>`${l} ${m}/${n} (${n?f1(m/n*100):'–'}%)`;return`<span class="szsp">${f(k,'2-pt')} · ${f(t,'3-pt')}</span>`};
 let SZID=0;
 function zcourt(Z,ref,mode,W){
   // Z: [made, att] per zone; ref: league [made, att] per zone; mode: 't' taken, 'o' conceded (low is good), 'l' league view
@@ -1637,9 +1640,9 @@ function zones(){
   psel.hidden=!(sel>=0&&S.sz==='t');psel.innerHTML=`<option value="-1">All players</option>`+roster.map(p=>`<option value="${p.ix}">${esc(p.n)} (${d3.sum(SHZ.p[p.ix],c=>c[1])} shots)</option>`).join('');psel.value=S.szp;
   document.querySelectorAll('#szV button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.sz));
   const one=(ti,colv)=>{const Z=ZZ(ti);const n=Z?d3.sum(Z,c=>c[1]):0,m=Z?d3.sum(Z,c=>c[0]):0;
-    return`<figure><figcaption>${colv?`<i style="background:${colv}"></i>`:''}${LOGO(ti)}${esc(S.szp>=0&&ti===sel&&S.sz==='t'?D[S.szp].n:TEAMS[ti])} · ${m}/${n} (${f1(n?m/n*100:0)}%)</figcaption>${n?zcourt(Z,lg,S.sz,W):`<div class="empty">No shots ${pf?'for players matching these filters':'yet'}.</div>`}</figure>`};
+    return`<figure><figcaption>${colv?`<i style="background:${colv}"></i>`:''}${LOGO(ti)}${esc(S.szp>=0&&ti===sel&&S.sz==='t'?D[S.szp].n:TEAMS[ti])} · ${m}/${n} (${f1(n?m/n*100:0)}%)${n?SZSPLIT(Z):''}</figcaption>${n?zcourt(Z,lg,S.sz,W):`<div class="empty">No shots ${pf?'for players matching these filters':'yet'}.</div>`}</figure>`};
   SZID=0;
-  if(sel<0){const Z=ZZ(-1),n=d3.sum(Z,c=>c[1]),m=d3.sum(Z,c=>c[0]);el.innerHTML=`<figure><figcaption>${pf?esc(flabel()):'All teams'} · ${m}/${n} (${f1(n?m/n*100:0)}%)</figcaption>${n?zcourt(Z,lg,'l',W):'<div class="empty">No shots for players matching these filters.</div>'}</figure>`}
+  if(sel<0){const Z=ZZ(-1),n=d3.sum(Z,c=>c[1]),m=d3.sum(Z,c=>c[0]);el.innerHTML=`<figure><figcaption>${pf?esc(flabel()):'All teams'} · ${m}/${n} (${f1(n?m/n*100:0)}%)${n?SZSPLIT(Z):''}</figcaption>${n?zcourt(Z,lg,'l',W):'<div class="empty">No shots for players matching these filters.</div>'}</figure>`}
   else el.innerHTML=one(sel,'var(--hi)')+(vsLine()?one(S.vs,'var(--vs)'):'');
   const who=(pf?`only players matching the filters (${flabel()}): `:'')+(sel<0?'every shot in the league':S.sz==='o'?`shots taken by ${TEAMS[sel]}’s opponents`+(vsLine()?` (and ${TEAMS[S.vs]}’s)`:''):S.szp>=0?`${D[S.szp].n}’s shots`:`${TEAMS[sel]}’s shots`+(vsLine()?` and ${TEAMS[S.vs]}’s`:''));
   document.getElementById('szS').textContent=`Field goals by zone, from the official shot charts: ${who}. Each zone shows made/attempted and FG%. `+(S.sz==='o'&&sel>=0?'Colour: the opponents’ FG% in the zone, from very light blue (25% or less) to dark blue (55% or more): the lighter the zone, the better the defence there.':'Colour: FG% in the zone, from very light blue (25% or less) to dark blue (55% or more).')+(sel<0?' Select a team to see its own chart.':'')+' Zones with fewer than 5 attempts are grey.';
@@ -1720,7 +1723,7 @@ function plChart(p){
 function plShots(p){
   const el=document.getElementById('plzC'),Z=SHZ.p[p.ix],lg=SHZ.z.map((_,i)=>SHZ.t.reduce((a,A)=>A?[a[0]+A[i][0],a[1]+A[i][1]]:a,[0,0]));
   const W=Math.min(560,Math.max(260,el.clientWidth||520)),n=d3.sum(Z,c=>c[1]),m=d3.sum(Z,c=>c[0]);SZID=100;
-  el.innerHTML=`<div class="szc"><figure><figcaption>${esc(p.n)} · ${m}/${n} (${f1(n?m/n*100:0)}%)</figcaption>${zcourt(Z,lg,'t',W)}</figure></div>`+
+  el.innerHTML=`<div class="szc"><figure><figcaption>${esc(p.n)} · ${m}/${n} (${f1(n?m/n*100:0)}%)${n?SZSPLIT(Z):''}</figcaption>${zcourt(Z,lg,'t',W)}</figure></div>`+
     `<div class="key" style="justify-content:center;margin-top:10px"><span class="szg"><b>FG%</b> ≤25%<i style="background:linear-gradient(90deg,${SZGRAD})"></i>≥55%</span><span><i style="background:var(--lo)"></i>Fewer than 5 shots</span></div>`+
     `<p class="note" style="text-align:center">Season to date, all her field goals. Shot positions come from the official FIBA LiveStats shot charts and may be approximate.</p>`;
   el.querySelectorAll('.szl').forEach(g=>{const i=+g.dataset.z,c=Z[i],r=lg[i];
