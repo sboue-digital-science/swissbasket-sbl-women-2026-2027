@@ -836,14 +836,15 @@ function race(anim){
   // wide screens: name | bar on one line; phones: name above a full-width bar
   // wide screens: name | bar | label on one line; narrower: name above the bar, label below it
   // narrower screens: logo and name on line 1, a full-width bar on line 2, the figures on line 3
-  const F=RF[RK],W=box.clientWidth,narrow=W<980,two=false,rh=narrow?74:36,m={t:4,r:narrow?12:300,l:narrow?24:30},nw=narrow?0:256,bh=narrow?12:Math.min(18,rh*.5),by=narrow?32:(rh-bh)/2,ty=narrow?17:rh/2,vy=narrow?by+bh+14:by+bh/2;
+  // phones (under 600 px): two lines per team, the bar labelled with its win % and record only, no grid, so the race fits on one screen
+  const F=RF[RK],W=box.clientWidth,narrow=W<980,ph=W<600,two=false,rh=ph?52:narrow?74:36,m={t:4,r:ph?112:narrow?12:300,l:narrow?24:30},nw=narrow?0:256,bh=narrow?12:Math.min(18,rh*.5),by=ph?30:narrow?32:(rh-bh)/2,ty=ph?15:narrow?17:rh/2,vy=ph?by+bh/2:narrow?by+bh+14:by+bh/2;
   const H=m.t+TEAMS.length*rh+24;svg.attr('height',H).attr('viewBox',`0 0 ${W} ${H}`);
   const x=d3.scaleLinear().domain([0,1]).range([0,Math.max(40,W-m.l-nw-m.r)]),x0=m.l+nw;
   const dur=anim&&!matchMedia('(prefers-reduced-motion: reduce)').matches?650:0,sel=S.team;
   const vs=S.vs,col=t=>sel<0||t.i===sel?'var(--hi)':t.i===vs?'var(--vs)':'var(--lo)';
   // grid: one line per win
-  const gt=narrow?[0,.5,1]:[0,.25,.5,.75,1];
-  svg.selectAll('g.gx').data([0]).join('g').attr('class','gx').html(gt.map(t=>`<line x1="${x0+x(t)}" x2="${x0+x(t)}" y1="${m.t}" y2="${H-22}" stroke="var(--grid)"/><text x="${x0+x(t)}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--ink2)">${Math.round(t*100)}%</text>`).join('')+(W<560?'':`<text x="${W}" y="${H-6}" text-anchor="end" font-size="12" fill="var(--ink2)">Win % →</text>`));
+  const gt=ph?[]:narrow?[0,.5,1]:[0,.25,.5,.75,1];
+  svg.selectAll('g.gx').data([0]).join('g').attr('class','gx').html(gt.map(t=>`<line x1="${x0+x(t)}" x2="${x0+x(t)}" y1="${m.t}" y2="${H-22}" stroke="var(--grid)"/><text x="${x0+x(t)}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--ink2)">${Math.round(t*100)}%</text>`).join('')+(ph?`<text x="${x0}" y="${H-6}" font-size="12.5" fill="var(--ink2)">% win →</text>`:W<560?'':`<text x="${W}" y="${H-6}" text-anchor="end" font-size="12" fill="var(--ink2)">Win % →</text>`));
   const g=svg.selectAll('g.rr').data(F.st,d=>d.i).join(en=>{const e=en.append('g').attr('class','rr').attr('transform',d=>`translate(0,${m.t+d.rk*rh})`);
       e.append('line').attr('class','rsep').attr('stroke','var(--line)');
       e.append('rect').attr('class','rbg').attr('x',0).attr('width',W).attr('height',rh-2).attr('rx',6).attr('fill','transparent');
@@ -863,16 +864,16 @@ function race(anim){
   if(narrow){g.select('.lgbg').attr('x',m.l).attr('y',ty-10);g.select('.rlg').attr('x',m.l+1).attr('y',ty-9)}
   else{g.select('.lgbg').attr('x',x0-24).attr('y',by+bh/2-10);g.select('.rlg').attr('x',x0-23).attr('y',by+bh/2-9)}
   g.select('.rb').attr('x',x0).attr('y',by).attr('height',bh).attr('fill',col)
-  g.select('.vl').attr('y',vy).attr('dy','.32em').attr('fill','var(--ink)').attr('font-size',W<560?11.5:13);
+  g.select('.vl').attr('y',vy).attr('dy','.32em').attr('fill','var(--ink)').attr('font-size',ph?13:W<560?11.5:13);
   const tr=g.transition().duration(dur).ease(d3.easeCubicInOut);
   tr.attr('transform',d=>`translate(0,${m.t+d.rk*rh})`);
   tr.select('.rb').attr('width',d=>Math.max(d.w?2:0,x(d.wp)));
   // games – W/L (win %) – points per game – opponents' points per game
-  const parts=d=>[`${d.gp} GP`,`${d.w}/${d.l} (${Math.round(d.wp*100)}% W)`,`${d.gp?f1(d.pf/d.gp):'–'} PPG`,`${d.gp?f1(d.pa/d.gp):'–'} OPPG`];
-  g.select('.vl').attr('x',d=>narrow?m.l:x0+x(d.wp)+8);
+  const parts=d=>ph?[`${Math.round(d.wp*100)}% win (${d.w}/${d.l})`]:[`${d.gp} GP`,`${d.w}/${d.l} (${Math.round(d.wp*100)}% W)`,`${d.gp?f1(d.pf/d.gp):'–'} PPG`,`${d.gp?f1(d.pa/d.gp):'–'} OPPG`];
+  g.select('.vl').attr('x',d=>narrow&&!ph?m.l:x0+x(d.wp)+8);
   // phones: two lines (record, then scoring)
   if(two)g.select('.vl').html(d=>{const p=parts(d);return`<tspan x="${m.l}">${p.slice(0,2).join(' — ')}</tspan><tspan x="${m.l}" dy="15">${p.slice(2).join(' — ')}</tspan>`});
-  else tr.select('.vl').attr('x',d=>narrow?m.l:x0+x(d.wp)+8).text(d=>parts(d).join(W<560?'\u2009–\u2009':' – '));
+  else tr.select('.vl').attr('x',d=>narrow&&!ph?m.l:x0+x(d.wp)+8).text(d=>parts(d).join(W<560?'\u2009–\u2009':' – '));
   g.on('click',(e,d)=>pickTeam(d.i));
   // phones and touch screens: no popup (the row already shows the figures); tapping still selects the team
   if(!(W<600||matchMedia('(hover: none)').matches))g.each(function(d){onHover(this,e=>{const t=RF[RK].st.find(x=>x.i===d.i),df=t.pf-t.pa;
