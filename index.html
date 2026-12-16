@@ -817,25 +817,29 @@ const tourSet=o=>{const was={team:S.team,vs:S.vs,v2:S.v2},app=x=>{S.team=x.team;
 // the leader and the best-placed team it (or the next ones) has already played
 const tourPair=()=>{const st=RF.length?RF[RF.length-1].st.map(t=>t.i):[];for(let a=0;a<st.length;a++)for(let b=a+1;b<st.length;b++)if(FIX.some(f=>f.hs!=null&&!f.po&&((f.h===st[a]&&f.a===st[b])||(f.h===st[b]&&f.a===st[a]))))return[st[a],st[b]];return st.slice(0,2)};
 
+const TAPC=()=>TOUCH()?'Tap':'Click',tapc=()=>TOUCH()?'tap':'click';
 const TSTEPS=[
-  {t:'Pick a team or player characteristic',x:()=>`Start here: choose a team${TOUCH()?'':' in the filters'} to follow it through every chart, or compare it with a second team. The other filters narrow down the players (position, citizenship, age…).`,
+  {t:'Pick a team or player characteristic',x:()=>`Start here: choose a team${TOUCH()?'':' in the filters'} to follow it through every chart, or compare it with a second team. The other filters narrow down the players (position, citizenship, age, minimum games…).`,
    el:()=>document.getElementById('fgrid'),prep:()=>{const fb=document.getElementById('fbar'),ft=document.getElementById('fTog');if(getComputedStyle(ft).display!=='none'&&!fb.classList.contains('open')){ft.click();return()=>{if(fb.classList.contains('open'))ft.click()}}}},
+  {t:'Jump to a section',x:()=>`The bar under the filters takes you straight to any part of the page: standings, results, team charts, players, map…${EVPH()?' Swipe it sideways to see all the sections.':''}`,el:()=>document.getElementById('snav')},
   {t:'The standings race',x:()=>'Press Play to watch the standings change game day by game day, or drag the slider to any date.',el:()=>document.querySelector('#raceCard .rctl')},
-  {t:'Results and calendar',x:()=>`Every game, with the winner in bold. The icons open the box score (FIBA LiveStats) and the game video, when there is one.${document.getElementById('rsL').hidden?'':' Switch between Played and To play for the coming games and their times.'}`,
+  {t:'Results and calendar',x:()=>`Every game, with the winner in bold. The icons open the box score (FIBA LiveStats) and the game video, when there is one.${document.getElementById('rsL').hidden?'':' Switch between Played and To play (with the start times), and use “Show earlier game days” to go further back.'}`,
    el:()=>{const L=document.getElementById('rsL');if(!L.hidden)return L.querySelector('.rgls a')?.closest('.rsr')||L;return document.querySelector('#rsT a.rgl')?.closest('td')||document.getElementById('rsT')}},
+  // only once the play-offs have started (the bracket is hidden before)
+  {t:'The play-offs',on:()=>!document.getElementById('poCard').hidden,x:()=>`The play-off bracket: each series with its games, the winners moving on to the next round. ${TAPC()} a team to select it.`,el:()=>document.getElementById('poCard')},
   {t:'Team statistics',x:()=>`Choose a statistic to rank the teams${EVPH()?'; the i next to it explains it':''}. The radar beside it shows each team’s profile, and the i on each axis explains that statistic.`,
    el:()=>{const c=document.getElementById('teTabs');const ps=c.parentElement.querySelector('.psel:not([hidden])');return ps||c}},
   // a statistic's definition, opened for real on the radar of the team efficiency card
-  {t:'What each statistic means',x:()=>`Every statistic has a definition: ${TOUCH()?'tap':'click'} the i next to it, on the radar as here, or ${EVPH()?'next to the list of statistics':'under the list of statistics'}.`,
+  {t:'What each statistic means',x:()=>`Every statistic has a definition: ${tapc()} the i next to it, on the radar as here, or ${EVPH()?'next to the list of statistics':'under the list of statistics'}.`,
    el:()=>{const c=document.getElementById('teTabs').closest('.card');const p=c.querySelector('.rpop:not([hidden])');   // the radar and the open definition; short screens: the i and its definition only
      return innerHeight<760&&p?[p._g||p,p]:[c.querySelector('svg[id^=rad]'),p]},
    // a definition from the bottom of the radar: it opens below the chart, which stays in view
    prep:()=>{const c=document.getElementById('teTabs').closest('.card'),g=[...c.querySelectorAll('.rinf')].sort((x,y)=>y.getBoundingClientRect().top-x.getBoundingClientRect().top)[0];if(g)g.dispatchEvent(new MouseEvent('click',{bubbles:true}));
      return()=>c.querySelectorAll('.rpop:not([hidden])').forEach(x=>x.hidden=true)}},
-  {t:'All teams side by side',x:()=>`The bars rank every team on the chosen statistic; the dashed line is the league average. ${TOUCH()?'Tap':'Click'} a team to select it.`,
+  {t:'All teams side by side',x:()=>`The bars rank every team on the chosen statistic; the dashed line is the league average. ${TAPC()} a team to select it.`,
    el:()=>document.getElementById('tv2').parentElement},   // from the view switch down to the bars, as in the next stop
   // shown for real: the selected team (or the current leader) game by game; the page goes back to how it was afterwards
-  {t:'A team over time',x:()=>`Switch to “Evolution over time” to see the statistic game by game, shown here for ${TEAMS[S.team]}, with the team’s average.`,
+  {t:'A team over time',x:()=>`Switch to “Evolution over time” to see the statistic game by game, shown here for ${TEAMS[S.team]}, with the team’s average.${EVPH()?' Swipe the chart sideways for the earlier games.':' “Full screen” shows the chart bigger.'}`,
    el:()=>document.getElementById('tv2').parentElement,
    prep:()=>tourSet({team:S.team>=0?S.team:(RF.length?RF[RF.length-1].st[0].i:0),vs:-1,v2:'time'})},
   // two teams compared: the leader and the best-placed team it has already played; first the filter, then their head-to-head record
@@ -848,16 +852,27 @@ const TSTEPS=[
    el:()=>document.getElementById('cmpCard'),
    prep:()=>{const [a,b]=tourPair();if(b==null)return;return tourSet({team:a,vs:b,v2:'cmp'})}},
   {t:'How to read this',x:()=>'Under each title: one line on what the chart shows, an instruction in this colour, and “How to read this” for the details.',el:()=>[...document.querySelectorAll('#teamCards .howto, .card .howto')].find(b=>b.offsetParent)},
-  {t:'Sort the tables',x:()=>`Click any column title to sort; the sorted column is highlighted.${EVPH()?' “Show all columns” brings back every statistic.':''}`,el:()=>document.querySelector('#stT thead tr')},
+  {t:'Shooting by court zone',x:()=>'Where each team shoots from, and how well: field goals made and attempted in each zone, with the 2‑pt and 3‑pt split. Switch to “Shots conceded” for its defence.',
+   el:()=>[document.getElementById('szV'),document.getElementById('szC')]},
+  // the other sections, named in the section bar
+  {t:'More to explore',x:()=>'Game situations (fast breaks, points in the paint…), scoring by quarter, form with home and away and the strength of schedule, the players’ age and height, minutes against efficiency, citizenships, and, with a team selected, each player’s share of her team.',
+   el:()=>{const n=document.getElementById('snav'),a=['#sitCard','#qCard','#fmCard','#profCard','#trCard'].map(h=>n.querySelector(`a[href="${h}"]`)).filter(a=>a&&a.getClientRects().length);return a.length?a:n},
+   prep:()=>{const n=document.getElementById('snav'),a=n.querySelector('a[href="#sitCard"]');if(a&&n.scrollWidth>n.clientWidth){const x=n.scrollLeft;n.scrollLeft=a.offsetLeft-12;return()=>{n.scrollLeft=x}}}},
   // the players' bar chart: the statistic list and the top rows
-  {t:'Players side by side',x:()=>`The leading players on the chosen statistic, each bar in her club’s colour. ${TOUCH()?'Tap':'Click'} a name to see her season game by game.`,
+  {t:'Players side by side',x:()=>`The leading players on the chosen statistic, each bar in her club’s colour. ${TAPC()} a name to see her season game by game.`,
    el:()=>{const L=document.getElementById('leaders'),t=document.getElementById('ldTabs'),ps=t.parentElement.querySelector('.psel:not([hidden])');return[ps||t,...[...L.querySelectorAll('.row')].slice(0,5)]}},
   // then what a click on a name opens: the popup of the chart's first player (it closes after this stop)
   {t:'A player over time',x:()=>`This is what opens: her statistics game by game (choose the statistic above the chart), and her shooting map.`,
    el:()=>EVPH()?document.getElementById('plzTabs'):[document.getElementById('plzTabs'),document.getElementById('plzC')],
    prep:()=>{const b=document.querySelector('#leaders .pbtn')||document.querySelector('#stT .pbtn');if(!b)return;PLZ=+b.dataset.pi;plOpen();return()=>{if(!document.getElementById('plz').hidden)plClose()}}},
-  {t:'Where the teams play',x:()=>'Click a dot or a town’s name to select its team.',el:()=>document.getElementById('map')},
-  {t:'Share and dark mode',x:()=>'Share sends a link to exactly what you are looking at, filters and views included. The other button switches between light and dark mode. You can replay this tour any time from “Take the tour”.',el:()=>[document.getElementById('shB'),document.getElementById('thB')]},
+  {t:'Sort the tables',x:()=>`${TAPC()} any column title to sort; the sorted column is highlighted.`,el:()=>document.querySelector('#stT thead tr')},
+  {t:'Averages, totals or per 40 minutes',x:()=>'Show the players’ averages per game, their season totals, or their numbers per 40 minutes on court; type a name to find a player.',
+   el:()=>[document.getElementById('stTabs'),document.getElementById('stQ')]},
+  // phones only: the tables show a short set of columns
+  {t:'Show all columns',on:()=>EVPH(),x:()=>'On a phone, tables show the main columns only. “Show all columns” brings back every statistic; swipe the table sideways to see them.',
+   el:()=>document.querySelector('#stCard .morec:not([hidden])')},
+  {t:'Where the teams play',x:()=>`${TAPC()} a dot or a town’s name to select its team.`,el:()=>document.getElementById('map')},
+  {t:'Share and dark mode',x:()=>`Share sends a link to exactly what you are looking at, filters and views included. The other button switches between light and dark mode.${TOUCH()?' On a phone, add the dashboard to your Home Screen to use it like an app.':''} You can replay this tour any time from “Take the tour”.`,el:()=>[document.getElementById('shB'),document.getElementById('thB')]},
 ];
 let TOUR=null;
 function tourStart(){
@@ -876,12 +891,12 @@ function tourEnd(){if(!TOUR)return;if(TOUR.undo)TOUR.undo();removeEventListener(
 function tourGo(i,dir){
   if(!TOUR)return;if(i>=TSTEPS.length)return tourEnd();if(i<0)return;
   if(TOUR.undo){TOUR.undo();TOUR.undo=null}
-  const st=TSTEPS[i];TOUR.undo=st.prep?st.prep()||null:null;const el=st.el();
+  const st=TSTEPS[i];if(st.on&&!st.on())return tourGo(i+dir,dir);TOUR.undo=st.prep?st.prep()||null:null;const el=st.el();
   const els=[].concat(el||[]).filter(Boolean);
   if(!els.length||els.some(e=>!e.getClientRects().length)){if(TOUR.undo){TOUR.undo();TOUR.undo=null}return tourGo(i+dir,dir)}   // not shown: skip
   TOUR.i=i;TOUR.el=els;
-  TOUR.pop.querySelector('.tour-n').textContent=`${i+1} of ${TSTEPS.length}`;TOUR.pop.querySelector('#tourT').textContent=st.t;TOUR.pop.querySelector('.tour-t').textContent=st.x();
-  TOUR.pop.querySelector('.tour-back').hidden=i===0;TOUR.pop.querySelector('.tour-next').textContent=i===TSTEPS.length-1?'Finish':'Next';
+  TOUR.pop.querySelector('.tour-n').textContent=`${TSTEPS.filter((x,j)=>j<=i&&(!x.on||x.on())).length} of ${TSTEPS.filter(x=>!x.on||x.on()).length}`;TOUR.pop.querySelector('#tourT').textContent=st.t;TOUR.pop.querySelector('.tour-t').textContent=st.x();
+  TOUR.pop.querySelector('.tour-back').hidden=i===0;TOUR.pop.querySelector('.tour-next').textContent=TSTEPS.slice(i+1).every(x=>x.on&&!x.on())?'Finish':'Next';
   // jump to the stop (a smooth scroll over a long page can end after the card is placed), then fade the card in
   els[0].scrollIntoView({block:els[0].getBoundingClientRect().height>innerHeight*.6?'start':'center',behavior:'auto'});
   if(getComputedStyle(els[0].closest('.evz')||els[0]).position!=='fixed'){const fb=document.getElementById('fbar'),off=fb&&!fb.contains(els[0])?fb.getBoundingClientRect().bottom:0,t=Math.min(...els.map(e=>e.getBoundingClientRect().top));if(t<off+14)scrollBy(0,t-off-14)}
