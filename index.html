@@ -1954,7 +1954,7 @@ addEventListener('resize',()=>{if(SHZ&&!document.getElementById('szCard').hidden
 function glinks(d,t,o,cx,cy){
   const f=FIX.find(f=>f.date===d&&((f.h===t&&f.a===o)||(f.h===o&&f.a===t)));if(!f)return'';
   const ic=(href,title,body,dx)=>`<a href="${href}" target="_blank" rel="noopener" class="glk"><title>${title}</title><g transform="translate(${(cx+dx-8).toFixed(1)},${(cy-8).toFixed(1)})"><rect width="16" height="16" rx="3.5" fill="transparent" stroke="var(--ink2)" stroke-width="1.2"/>${body}</g></a>`;
-  const both=f.ls&&f.yt,dx=both?13:0;   // 10 px between the two icons
+  const both=f.ls&&f.yt,dx=both?(EVPH()?10:13):0;   // 10 px between the two icons (4 px on phones, where each game has less room)
   return (f.ls?ic(`https://fibalivestats.dcd.shared.geniussports.com/u/SUI/${f.ls}/`,'Box score (FIBA LiveStats)',`<path d="M4 12V8M8 12V4M12 12V6.5" stroke="var(--ink2)" stroke-width="1.8" stroke-linecap="round"/>`,-dx):'')+
     (f.yt?ic(`https://www.youtube-nocookie.com/embed/${f.yt}?rel=0`,'Game video (YouTube)',`<path d="M6.3 4.8v6.4l5-3.2z" fill="var(--ink2)"/>`,dx):'');
 }
@@ -1991,8 +1991,8 @@ function plOpen(){
   plWidth(p);o.hidden=false;document.body.style.overflow='hidden';plChart(p);document.getElementById('plzX').focus({preventScroll:true});
 }
 function plClose(){document.getElementById('plz').hidden=true;document.body.style.overflow='';PLZ=null;hideTip()}
-// computers: the player popup is as wide as its chart needs with 30 px bars (56 px per game), between 760 px and 90% of the screen
-const PLWIDE=()=>matchMedia('(min-width:900px) and (hover:hover)').matches,PLSTEP=56,PLPI=26/56;
+// computers: the player popup is as wide as its chart needs with 40 px bars (66 px per game), between 760 px and 90% of the screen
+const PLWIDE=()=>matchMedia('(min-width:900px) and (hover:hover)').matches,PLSTEP=66,PLPI=26/66;
 function plWidth(p){const o=document.getElementById('plz');if(!PLWIDE()){o.style.removeProperty('--plw');return}
   const n=p.log.length+(p.dnp||[]).length;o.style.setProperty('--plw',Math.max(760,Math.ceil(56+38+8+PLSTEP*Math.max(1,n-PLPI+.2)+78+12))+'px')}
 function plChart(p,Hf){
@@ -2020,7 +2020,7 @@ function plChart(p,Hf){
     `<line x1="0" x2="${W-m.r}" y1="${hl(lav)}" y2="${hl(lav)}" stroke="var(--ink2)" stroke-width="1.5" stroke-dasharray="2 3"/>`+
     `<line x1="0" x2="${W-m.r}" y1="${hl(tav)}" y2="${hl(tav)}" stroke="var(--ink2)" stroke-width="1.5" stroke-dasharray="8 4"/>`+
     `<line x1="0" x2="${W-m.r}" y1="${hl(av)}" y2="${hl(av)}" stroke="${col}" stroke-width="2.5" stroke-dasharray="5 4"/>`;
-  if(bw>=26)s+=G.map((g,i)=>g.dnp?'':`<text x="${x(i)+bw/2}" y="${g[k]<0?y(g[k])+13:y(g[k])-5}" text-anchor="middle" font-size="11" fill="var(--ink)" stroke="var(--bg)" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${fmt(g[k])}</text>`).join('');
+  if(bw>=26)s+=G.map((g,i)=>g.dnp?'':`<text x="${x(i)+bw/2}" y="${g[k]<0?y(g[k])+15:y(g[k])-6}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)" stroke="var(--bg)" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${fmt(g[k])}</text>`).join('');
   s+=G.map((g,i)=>`<rect class="plh" data-i="${i}" x="${x(i)-x.step()*x.paddingInner()/2}" y="${m.t}" width="${x.step()}" height="${H-m.b+50-m.t}" fill="transparent"/>`).join('')+'</svg>';
   const r1=v=>v==null||!isFinite(v)?'–':fmt(Math.round(v*10)/10),vv=v=>ph?`: <b>&nbsp;${r1(v)}</b>`:'';
   const key=`<div class="key evkey"><span><b class="lnk" style="border-top:2px dashed ${col}"></b>Her average${vv(av)}</span><span><b class="lnk" style="border-top:1.5px dashed var(--ink2)"></b>${LOGO(p.t)}Team average${vv(tav)}</span><span><b class="lnk" style="border-top:1.5px dotted var(--ink2)"></b>League average${vv(lav)}</span>${G.some(g=>g.dnp)?'<span><b>DNP</b>&nbsp;Did not play (on the game sheet)</span>':''}</div>`;
