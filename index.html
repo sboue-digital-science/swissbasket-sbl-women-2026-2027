@@ -398,6 +398,8 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
 @media(min-width:900px) and (hover:hover){#plz{inset:5vh auto;left:50%;transform:translateX(-50%);width:min(90vw,var(--plw,90vw));border-radius:14px;box-shadow:0 0 0 100vmax rgba(10,11,14,.55),0 20px 60px rgba(0,0,0,.35);padding:22px 28px}}
 @media(min-width:900px) and (hover:hover){#plz{z-index:82}.tip{z-index:88}:root[data-theme=dark] #plz{box-shadow:0 0 0 1px rgba(255,255,255,.25),0 0 0 100vmax rgba(255,255,255,.3)}}
 @media(min-width:900px) and (hover:hover) and (prefers-color-scheme:dark){:root:not([data-theme=light]) #plz{box-shadow:0 0 0 1px rgba(255,255,255,.25),0 0 0 100vmax rgba(255,255,255,.3)}}
+#plzS{display:none}
+#plz .plib{width:26px;height:26px}
 </style>
 </head>
 <body>
@@ -1978,8 +1980,8 @@ function plOpen(){
   document.getElementById('plzS').textContent=`${PLK==='shots'?'Shooting map: her field goals by court zone, season to date.':'Evolution over time: game by game, oldest first (games she played; under Minutes, also the games she was on the sheet but did not play, marked DNP). Lines: averages per game played, hers (club colour), her team’s players (grey, dashed) and all players in the league (grey, dotted). Same scale for every player, up to the league’s best single game.'} ${p.log.length} game${p.log.length===1?'':'s'} · ${f1(pg(p,'min'))} min · ${f1(pg(p,'pts'))} pts · ${f1(pg(p,'eff'))} efficiency per game.`;
   document.getElementById('plzTabs').innerHTML=PLM.filter(([k])=>k!=='shots'||(SHZ&&SHZ.p[PLZ])).map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${k===PLK}">${l}</button>`).join('');
   document.querySelectorAll('#plzTabs button').forEach(b=>b.onclick=()=>{PLK=b.dataset.k;plOpen()});
-  // phones: the description of the chart goes behind an "i" at the end of the player's line, in a popup
-  if(EVPH()){const I=document.getElementById('plzI'),D2=document.getElementById('plzS'),hd=I.closest('.evzh')||I.parentNode;
+  // the description of the chart goes behind an "i" at the end of the player's line, in a popup (phones and computers)
+  {const I=document.getElementById('plzI'),D2=document.getElementById('plzS'),hd=I.closest('.evzh')||I.parentNode;
     I.insertAdjacentHTML('beforeend','<button type="button" class="pib plib" aria-label="About this chart" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 11v6M12 7.5h.01"/></svg></button>');
     const b=I.querySelector('.plib');b.onclick=e=>{e.stopPropagation();hd.style.position='relative';let pp=hd.querySelector('.rpop.plpop');
       if(pp&&!pp.hidden){pp.hidden=true;b.setAttribute('aria-expanded','false');return}
