@@ -1467,12 +1467,12 @@ function figs(){
 // with "Compare with", the second team's treemap next to it. Each player keeps one shade (by her share of the minutes) in every statistic;
 // players not matching the position, citizenship, age or trained-in-Switzerland filters are grey ----
 const TRS=[['min','Minutes'],['pts','Points'],['reb','Rebounds'],['oreb','Offensive rebounds'],['dreb','Defensive rebounds'],['ast','Assists'],['stl','Steals'],['blk','Blocks'],['to','Turnovers'],['fga','Field-goal attempts'],['tpm','3-pointers made']];
-const trOk=p=>posOk(p)&&ageOk(p)&&(!S.cit||p.c.includes(S.cit))&&chOk(p)&&ycOk(p);
+const trOk=p=>posOk(p)&&ageOk(p)&&(!S.cit||p.c.includes(S.cit))&&chOk(p)&&ycOk(p)&&qOk(p);   // the name search too
 const resolveCol=c=>{const [r,g,b]=rgbOf(c);return d3.rgb(r,g,b)};
 function shareTree(){
   const card=document.getElementById('trCard'),on=S.team>=0;card.hidden=!on;if(!on)return;
   const k=S.tr,lab=TRS.find(t=>t[0]===k)[1],vsOn=S.team>=0&&S.vs>=0&&S.vs!==S.team,   // the comparison stays even when a position or age filter hides the team cards
-    pf=S.pos!=='A'||S.cit||S.age||S.ch||S.yc;
+    pf=plMode();
   document.getElementById('trTabs').innerHTML=TRS.map(([kk,l])=>`<button type="button" data-k="${kk}" aria-pressed="${kk===k}">${l}</button>`).join('');
   document.querySelectorAll('#trTabs button').forEach(b=>b.onclick=()=>{S.tr=b.dataset.k;shareTree();toURL()});
   const teamsShown=vsOn?[S.team,S.vs]:[S.team],box=document.getElementById('trF');
@@ -1519,8 +1519,8 @@ function scatter(){
   const W=box.clientWidth,H=box.clientHeight,narrow=W<520,m={t:10,r:12,b:38,l:narrow?32:42};
   const x=d3.scaleLinear().domain([0,40]).range([m.l,W-m.r]);
   const y=d3.scaleLinear().domain(yk==='eff'?d3.extent(D,yv):[0,d3.max(D,yv)||1]).nice().range([H-m.b,m.t]);   // efficiency can be negative; the others start at 0
-  const sel=filtOn(),q=S.q,M1=new Set(P.filter(inScope));
-  const hit=p=>q&&fold(p.n).includes(q);
+  const sel=filtOn()||!!S.q,M1=new Set(P.filter(inScope));   // P: the players matching every filter, the name search included
+  const hit=()=>false;   // no separate mark for a name match: it is in colour only if it also matches the other filters
   const V1=new Set(vsLine()?P.filter(p=>p.t===S.vs):[]);   // comparison team, in its own colour
   const pts=D.filter(p=>p.gp>=S.gp).map(p=>({p,x:x(pg(p,'min')),y:y(yv(p)),on:sel?M1.has(p):true,v:V1.has(p),h:hit(p)}));
   pts.sort((a,b)=>(a.on-b.on)||(a.v-b.v)||(a.h-b.h));
