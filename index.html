@@ -395,7 +395,7 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
 .iinv{width:min(440px,calc(100vw - 24px));align-items:flex-start;line-height:1.45}.iinv .tinv-x{margin-top:-4px}
 #plzX,#evzX{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}#plzX:hover,#evzX:hover{opacity:.85}#plzX:focus-visible,#evzX:focus-visible{outline:2px solid var(--hint);outline-offset:2px}
 /* computers: the player popup leaves the page visible, dimmed, around it */
-@media(min-width:900px) and (hover:hover){#plz{inset:5vh 5vw;border-radius:14px;box-shadow:0 0 0 100vmax rgba(10,11,14,.55),0 20px 60px rgba(0,0,0,.35);padding:22px 28px}}
+@media(min-width:900px) and (hover:hover){#plz{inset:5vh auto;left:50%;transform:translateX(-50%);width:min(90vw,var(--plw,90vw));border-radius:14px;box-shadow:0 0 0 100vmax rgba(10,11,14,.55),0 20px 60px rgba(0,0,0,.35);padding:22px 28px}}
 @media(min-width:900px) and (hover:hover){#plz{z-index:82}.tip{z-index:88}:root[data-theme=dark] #plz{box-shadow:0 0 0 1px rgba(255,255,255,.25),0 0 0 100vmax rgba(255,255,255,.3)}}
 @media(min-width:900px) and (hover:hover) and (prefers-color-scheme:dark){:root:not([data-theme=light]) #plz{box-shadow:0 0 0 1px rgba(255,255,255,.25),0 0 0 100vmax rgba(255,255,255,.3)}}
 </style>
@@ -1952,7 +1952,7 @@ addEventListener('resize',()=>{if(SHZ&&!document.getElementById('szCard').hidden
 function glinks(d,t,o,cx,cy){
   const f=FIX.find(f=>f.date===d&&((f.h===t&&f.a===o)||(f.h===o&&f.a===t)));if(!f)return'';
   const ic=(href,title,body,dx)=>`<a href="${href}" target="_blank" rel="noopener" class="glk"><title>${title}</title><g transform="translate(${(cx+dx-8).toFixed(1)},${(cy-8).toFixed(1)})"><rect width="16" height="16" rx="3.5" fill="transparent" stroke="var(--ink2)" stroke-width="1.2"/>${body}</g></a>`;
-  const both=f.ls&&f.yt,dx=both?10:0;
+  const both=f.ls&&f.yt,dx=both?13:0;   // 10 px between the two icons
   return (f.ls?ic(`https://fibalivestats.dcd.shared.geniussports.com/u/SUI/${f.ls}/`,'Box score (FIBA LiveStats)',`<path d="M4 12V8M8 12V4M12 12V6.5" stroke="var(--ink2)" stroke-width="1.8" stroke-linecap="round"/>`,-dx):'')+
     (f.yt?ic(`https://www.youtube-nocookie.com/embed/${f.yt}?rel=0`,'Game video (YouTube)',`<path d="M6.3 4.8v6.4l5-3.2z" fill="var(--ink2)"/>`,dx):'');
 }
@@ -1986,20 +1986,24 @@ function plOpen(){
       if(!pp){pp=document.createElement('div');pp.className='rpop plpop';pp.setAttribute('role','note');hd.appendChild(pp)}
       pp.textContent=D2.textContent;pp.hidden=false;b.setAttribute('aria-expanded','true');
       const hr=hd.getBoundingClientRect(),br=b.getBoundingClientRect();pp.style.width=Math.min(340,hr.width-8)+'px';pp.style.left='4px';pp.style.top=(br.bottom-hr.top+6)+'px'}}
-  o.hidden=false;document.body.style.overflow='hidden';plChart(p);document.getElementById('plzX').focus({preventScroll:true});
+  plWidth(p);o.hidden=false;document.body.style.overflow='hidden';plChart(p);document.getElementById('plzX').focus({preventScroll:true});
 }
 function plClose(){document.getElementById('plz').hidden=true;document.body.style.overflow='';PLZ=null;hideTip()}
+// computers: the player popup is as wide as its chart needs with 30 px bars (56 px per game), between 760 px and 90% of the screen
+const PLWIDE=()=>matchMedia('(min-width:900px) and (hover:hover)').matches,PLSTEP=56,PLPI=26/56;
+function plWidth(p){const o=document.getElementById('plz');if(!PLWIDE()){o.style.removeProperty('--plw');return}
+  const n=p.log.length+(p.dnp||[]).length;o.style.setProperty('--plw',Math.max(760,Math.ceil(56+38+8+PLSTEP*Math.max(1,n-PLPI+.2)+78+12))+'px')}
 function plChart(p,Hf){
   if(PLK==='shots')return plShots(p);
   // minutes: games on the sheet without playing get their own slot, marked "DNP" (did not play)
   const el=document.getElementById('plzC'),k=PLK,PG=p.log.slice().sort((a,b)=>a.d.localeCompare(b.d)),G=(k==='min'?[...p.log,...p.dnp]:p.log).slice().sort((a,b)=>a.d.localeCompare(b.d)),col=TCOL(TCODE[p.t])||'var(--all)';
   if(!G.length){el.innerHTML='<div class="empty">No games with minutes yet.</div>';return}
   const fmt=v=>k==='pm'?(v>0?'+':v<0?'−':'')+(Number.isInteger(v)?Math.abs(v):f1(Math.abs(v))):Number.isInteger(v)?String(v):f1(v);
-  const H=Hf||Math.max(280,Math.min(480,innerHeight-230)),m={t:20+(G.some(g=>isPOgame(g.d,p.t,g.o))?POTOP:0),r:8,b:80,l:38},ph=EVPH(),Wa=Math.max(160,(el.clientWidth||600)-m.l-(ph?8:78)),W=Math.max(Wa,m.r+G.length*46);   // narrower bars first; scroll only below 46 px per game
+  const H=Hf||Math.max(280,Math.min(480,innerHeight-230)),m={t:20+(G.some(g=>isPOgame(g.d,p.t,g.o))?POTOP:0),r:8,b:80,l:38},ph=EVPH(),Wa=Math.max(160,(el.clientWidth||600)-m.l-(ph?8:78)),Wn=PLWIDE()?m.r+PLSTEP*Math.max(1,G.length-PLPI+.2):0,W=PLWIDE()?Math.max(Wa,Wn):Math.max(Wa,m.r+G.length*46),x0c=PLWIDE()?Math.max(0,(W-Wn)/2):0;   // computers: 30 px bars (the popup fits them, scroll beyond 90% of the screen); else narrower bars first, scroll only below 46 px per game
   // same y scale for every player: 0 (or the league's lowest, for plus-minus) up to the league's highest single-game value
   const ALL=D.flatMap(q=>q.log),av=d3.mean(PG,g=>g[k]),lo=Math.min(0,d3.min(ALL,g=>g[k])),hi=Math.max(0,d3.max(ALL,g=>g[k]));
   const y=d3.scaleLinear().domain([lo?lo-(hi-lo)*.12:0,hi*1.08||1]).nice().range([H-m.b,m.t]),ticks=y.ticks(4);
-  const x=d3.scaleBand().domain(G.map((_,i)=>i)).range([0,W-m.r]).paddingInner(.25).paddingOuter(.1),bw=x.bandwidth(),r=Math.min(4,bw/2),ddm=(W-m.r)/G.length<54?d3.timeFormat('%d %b'):d3.timeFormat('%d-%b-%y');
+  const x=d3.scaleBand().domain(G.map((_,i)=>i)).range(PLWIDE()?[x0c,x0c+Wn-m.r]:[0,W-m.r]).paddingInner(PLWIDE()?PLPI:.25).paddingOuter(.1),bw=x.bandwidth(),r=Math.min(4,bw/2),ddm=(W-m.r)/G.length<54?d3.timeFormat('%d %b'):d3.timeFormat('%d-%b-%y');
   const ax=`<svg class="evy" width="${m.l}" height="${H}" aria-hidden="true">`+ticks.map(t=>`<text x="${m.l-6}" y="${y(t)}" dy=".32em" text-anchor="end" font-size="11" fill="var(--ink2)">${t}</text>`).join('')+'</svg>';
   let s=`<svg width="${W}" height="${H}" role="img" aria-label="${esc(p.n)} game by game">`+poBand(G,x,H,p.t)+ticks.map(t=>`<line x1="0" x2="${W-m.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)"/>`).join('');
   s+=G.map((g,i)=>{const x0=x(i);
