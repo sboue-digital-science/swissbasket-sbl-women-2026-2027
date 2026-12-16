@@ -902,10 +902,12 @@ function instOpen(){
   document.body.appendChild(d);d.querySelector('.tinv-x').onclick=()=>d.remove();d.querySelector('.tinv-x').focus();
 }
 let TOUR=null;
-// touch screens: swiping the page down folds the open filters away (not a swipe inside the filters, nor during the tour)
-{let y0=null;
- addEventListener('touchstart',e=>{const fb=document.getElementById('fbar');y0=fb.classList.contains('open')&&!fb.contains(e.target)&&!TOUR?e.touches[0].clientY:null},{passive:true});
- addEventListener('touchmove',e=>{if(y0===null||y0-e.touches[0].clientY<24)return;y0=null;const fb=document.getElementById('fbar');if(fb.classList.contains('open')&&!TOUR)document.getElementById('fTog').click()},{passive:true});}
+// touch screens: when a swipe scrolls the page down, the open filters fold away (wherever the finger is; not when the swipe
+// only scrolls the list of filters or moves a slider sideways, nor during the tour)
+{let y0=null,tEnd=0;
+ addEventListener('touchstart',e=>{y0=document.getElementById('fbar').classList.contains('open')&&!TOUR?scrollY:null;tEnd=0},{passive:true});
+ addEventListener('touchend',()=>{tEnd=Date.now()},{passive:true});
+ addEventListener('scroll',()=>{if(y0===null||TOUR||(tEnd&&Date.now()-tEnd>1200))return;if(scrollY-y0>24){y0=null;const fb=document.getElementById('fbar');if(fb.classList.contains('open'))document.getElementById('fTog').click()}},{passive:true});}
 function tourStart(){
   try{localStorage.setItem(TOUR_KEY,'1')}catch(e){}
   document.querySelector('.tinv')?.remove();
