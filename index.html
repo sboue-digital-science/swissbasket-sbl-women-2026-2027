@@ -208,8 +208,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .lg{width:20px;height:20px;flex:none;object-fit:contain;border-radius:4px;padding:1px;background:light-dark(transparent,#fff);vertical-align:middle}
 #stT td.c-n .lg{margin-right:6px}#stT .nwr{white-space:nowrap}
 @media(max-width:600px){#stT .nwr{display:inline-flex;align-items:center;min-width:0;max-width:100%;vertical-align:middle}#stT .nwr .lg{flex:none}#stT .nwr .mk{flex:none}#stT .pbtn{display:flex;align-items:center;min-width:0;overflow:hidden}#stT .pbtn .sn{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#stT .pbtn .pico{flex:none}}   /* phones: a long name ends in an ellipsis inside its column (full name in the tooltip) */
-@media(max-width:600px){#stT td.c-n .lg{width:16px;height:16px;margin-right:4px}#stT .mk{margin-right:5px}}
-#stT .mk{display:inline-block;width:4px;height:1.15em;border-radius:2px;vertical-align:middle;margin-right:8px}#stT tr.hir .mk{background:var(--hi)}#stT tr.vsr .mk{background:var(--vs)}
+@media(max-width:600px){#stT td.c-n .lg{width:16px;height:16px;margin-right:4px}}
+
 .rgls{display:flex;justify-content:center;gap:4px;margin-top:3px}.rgl{color:inherit;opacity:.75;display:inline-flex}.rgl:hover{opacity:1}
 .rlgc{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.rlgc .lg{width:16px;height:16px;background:#fff}
 .bw2{grid-column:1/-1;display:grid;gap:2px}.bw2 .bar{height:6px}
@@ -322,8 +322,8 @@ html.teamsel .bar:not([style*="var(--lo)"]){box-shadow:0 0 0 .25px var(--hiLine)
 .sitabs .tg{width:100%;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);margin:4px 0 -2px}.sitabs .tg:first-child{margin-top:0}
 .sil{max-height:none;overflow:visible}#siD{margin-bottom:12px}
 .qt td,.fmt td{text-align:center}.qt td:first-child,.fmt td:first-child{text-align:left;white-space:nowrap}.qt th,.fmt th{text-align:center}.qt th:first-child,.fmt th:first-child{text-align:left}
-.qt td.hc{font-weight:600;border-radius:4px}.qt tr.sel td:first-child,.fmt tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--hi)}.qt tr.sel td,.fmt tr.sel td{font-weight:700}
-.qt tr.vsel td:first-child,.fmt tr.vsel td:first-child{box-shadow:inset 3px 0 0 var(--vs)}.qt tr.vsel td,.fmt tr.vsel td{font-weight:700}
+.qt td.hc{font-weight:600;border-radius:4px}.qt tr.sel td,.fmt tr.sel td{font-weight:700}
+.qt tr.vsel td,.fmt tr.vsel td{font-weight:700}
 /* selected and comparison teams: a light wash of the team's colour behind the whole row, as well as bold */
 /* the tint is laid over the page colour so it stays opaque: the Team column is sticky, and nothing may show through it when the table scrolls sideways */
 .fmt tr.sel td{background:linear-gradient(color-mix(in srgb,var(--hi) 16%,transparent),color-mix(in srgb,var(--hi) 16%,transparent)) var(--bg)}.fmt tr.vsel td{background:linear-gradient(color-mix(in srgb,var(--vs) 16%,transparent),color-mix(in srgb,var(--vs) 16%,transparent)) var(--bg)}
@@ -346,6 +346,11 @@ html.teamsel .bar:not([style*="var(--lo)"]){box-shadow:0 0 0 .25px var(--hiLine)
 .st th.srt{background:light-dark(#d9e3f5,#3a4256);color:var(--ink);box-shadow:inset 0 -2px 0 light-dark(#3d5a99,#9fb4e0)}.st td.srt{background:light-dark(#eef2fa,#262b37);font-weight:700}.st tbody tr:hover td.srt{background:light-dark(#e2e9f7,#303747)}
 @media (max-width:600px){.stw{max-height:calc(100vh - 110px);scroll-margin-top:80px}.st td:first-child,.st th:first-child{white-space:normal;min-width:84px;max-width:128px;line-height:1.25}#stT td:nth-child(2),#stT th:nth-child(2){white-space:normal;min-width:84px;max-width:128px;line-height:1.25}#stT th:first-child,#stT td:first-child{white-space:nowrap;width:32px;min-width:32px;max-width:32px;padding-left:2px;padding-right:4px}#stT th:nth-child(2),#stT td:nth-child(2){left:32px}.st td.tm,.st th.tm{min-width:0}}
 .st td.tm,.st th.tm{text-align:left;color:var(--ink2);white-space:nowrap;line-height:1.25}
+/* team colour mark at the left of each row (tables of teams and players): every team's colour when no team is selected;
+   only the selected and compared teams' otherwise. The first cell is sticky (or relative), so the mark sits at its left edge */
+tr.tcl>td:first-child,#qTab tr.tcl>td:first-child,#fmT tr.tcl>td:first-child,#rpT tr.tcl>td:first-child,#plT tr.tcl>td:first-child,#stT tr.tcl>td:first-child{padding-left:9px}
+#fmT.short tr.tcl>td:first-child{padding-left:7px}#fmT.short .lg{margin-right:3px}   /* phones: the short form table keeps fitting the screen */
+tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;width:4px;height:1.15em;margin-top:-.575em;border-radius:2px;background:var(--tc)}
 .st td:first-child{font-weight:600}#stT td.c-rk{font-weight:700}#stT td.c-n{font-weight:600}
 .st tbody tr:hover td{background:var(--plane)}
 .st td small{color:var(--ink2);font-weight:400}
@@ -925,13 +930,13 @@ function stats(){
   const f=x=>x==null?'–':avg||pm?f1(x):Math.round(x),ma=(p,m,a)=>num(p,m)==null?'–':avg||pm?f(num(p,m)):`${f(num(p,m))}/${f(num(p,a))}`,pc=(m,a)=>a?f1(m/a*100):'–';
   // phones show the first name as an initial (M Benjak); family name from the player profile
   const short=p=>{const f=p.fam&&p.n.endsWith(p.fam)?p.fam:p.n.split(' ').slice(-1)[0];return p.n.charAt(0)+' '+f};
-  const cell=(p,k)=>k==='rk'?(RK.get(p)??'–'):k==='yc'?(p.yc??'–'):k==='ch'?(p.ch==null?'–':p.ch?'Yes':'No'):k==='n'?`<span class="nwr">${LOGO(p.t)}<span class="mk"></span><button type="button" class="pbtn" data-pi="${p.ix}" title="${esc(p.n)}: game by game"><span class="fn">${esc(p.n)}</span><span class="sn">${esc(short(p))}</span>${PICO}</button></span>${flags(p)}`:k==='t'?`<span title="${esc(TEAMS[p.t])}">${esc(TCODE[p.t])}</span>`:k==='age'||k==='sbl'?(p[k]??'–'):k==='h'?(p.h||'–'):k==='gp'?(p.gl!=null?`${p.gp}<small class="gls">/${p.gl}</small>`:p.gp):k==='fg'?ma(p,'fgm','fga'):k==='tp'?ma(p,'tpm','tpa'):k==='ft'?ma(p,'ftm','fta'):pm&&k==='min'?Math.round(p.min):k==='fgp'?pc(p.fgm,p.fga):k==='tpp'?pc(p.tpm,p.tpa):k==='ftp'?pc(p.ftm,p.fta):k==='pm'?(p.pm==null?'–':sgn(String(f(num(p,k))))):f(num(p,k));
+  const cell=(p,k)=>k==='rk'?(RK.get(p)??'–'):k==='yc'?(p.yc??'–'):k==='ch'?(p.ch==null?'–':p.ch?'Yes':'No'):k==='n'?`<span class="nwr">${LOGO(p.t)}<button type="button" class="pbtn" data-pi="${p.ix}" title="${esc(p.n)}: game by game"><span class="fn">${esc(p.n)}</span><span class="sn">${esc(short(p))}</span>${PICO}</button></span>${flags(p)}`:k==='t'?`<span title="${esc(TEAMS[p.t])}">${esc(TCODE[p.t])}</span>`:k==='age'||k==='sbl'?(p[k]??'–'):k==='h'?(p.h||'–'):k==='gp'?(p.gl!=null?`${p.gp}<small class="gls">/${p.gl}</small>`:p.gp):k==='fg'?ma(p,'fgm','fga'):k==='tp'?ma(p,'tpm','tpa'):k==='ft'?ma(p,'ftm','fta'):pm&&k==='min'?Math.round(p.min):k==='fgp'?pc(p.fgm,p.fga):k==='tpp'?pc(p.tpm,p.tpa):k==='ftp'?pc(p.ftm,p.fta):k==='pm'?(p.pm==null?'–':sgn(String(f(num(p,k))))):f(num(p,k));
   // phones: rank, player, games, minutes, points, rebounds, assists, efficiency (and the sorted column), unless all columns are asked for
   const stShort=EVPH()&&!MORE.st,STK=['rk','n','gp','min','pts','reb','ast','eff',ST.k];
   const COLS=(pm?STC.filter(([k])=>!['fgp','tpp','ftp'].includes(k)):STC).filter(([k])=>!stShort||STK.includes(k)).map(c=>stShort&&c[0]==='gp'?['gp','GP']:c);
   const T=document.getElementById('stT');moreBtn('st',T,EVPH(),stats);T.classList.toggle('short',stShort);
   T.innerHTML=`<thead><tr>${COLS.map(([k,l])=>`<th scope="col" data-k="${k}" class="${k==='t'?'tm':''}${ST.k===k?' srt':''}"${ST.k===k?` aria-sort="${ST.dir<0?'descending':'ascending'}"`:''}${k==='rk'?' title="Rank among all the league’s players (minimum games setting applied) for the column the table is sorted by"':''}>${l}</th>`).join('')}</tr></thead>`+
-    `<tbody>${ps.map(p=>`<tr${vsOn&&p.t===S.vs?' class="vsr"':S.team>=0&&p.t===S.team?' class="hir"':''}>${COLS.map(([k])=>`<td class="c-${k}${k==='t'?' tm':''}${k===ST.k?' srt':''}">${cell(p,k)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+    `<tbody>${ps.map(p=>`<tr class="${vsOn&&p.t===S.vs?'vsr':S.team>=0&&p.t===S.team?'hir':''}${tcc(p.t)?' tcl':''}"${tcs(p.t)}>${COLS.map(([k])=>`<td class="c-${k}${k==='t'?' tm':''}${k===ST.k?' srt':''}">${cell(p,k)}</td>`).join('')}</tr>`).join('')}</tbody>`;
   if(!ps.length)T.innerHTML+=`<tbody><tr><td colspan="${COLS.length}" class="empty">No players match these filters.</td></tr></tbody>`;
   T.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(k==='rk')return;ST.dir=ST.k===k?-ST.dir:(k==='n'||k==='t'||k==='age'?1:-1);ST.k=k;stats()});
   const nv=vsOn?ps.filter(p=>p.t===S.vs).length:0;
@@ -1919,7 +1924,10 @@ const SSTAT={qw:['Quarters won','Quarters won per game, out of 4 (a tied quarter
   p3s:['3-pt share of points','Share of the team’s points scored from 3-pointers (box-score totals).',0,1],
   tops:['Top scorer’s share','Share of the team’s points scored by its top scorer: high means the team relies on one player.',0,1]};
 const SORD=['qw','q4','leadp','comeb','clp','l5','sos','sosr','p3s','tops'];
-const rowc=i=>i===S.team?'sel':S.team>=0&&i===S.vs?'vsel':'';
+// team colour mark at the left of table rows: each team's club colour with no team selected; only the selected and compared teams otherwise
+const tcc=i=>i==null||i<0?'':S.team<0?TCOL(TCODE[i]):i===S.team?'var(--hi)':S.team>=0&&i===S.vs?'var(--vs)':'';
+const tcs=i=>{const c=tcc(i);return c?` style="--tc:${c}"`:''};
+const rowc=i=>(i===S.team?'sel':S.team>=0&&i===S.vs?'vsel':'')+(tcc(i)?' tcl':'');
 const sitHl=()=>{   // teams highlighted: as in the team cards (stage, league country, team, citizenship on the roster)
   const rost=S.cit||S.ch||S.yc?new Set(D.filter(p=>!p.gone&&(!S.cit||p.c.includes(S.cit))&&chOk(p)&&ycOk(p)).map(p=>p.t)):null,tf=S.stg||S.lc||S.team>=0||rost;
   return i=>!tf||(stgOk(i)&&(!S.lc||TC[i]===S.lc)&&(S.team<0||i===S.team)&&(!rost||rost.has(i)))};
@@ -1952,7 +1960,7 @@ function quarters(){
   const col=v=>{let z=QV==='dif'?v/mx:(v-mean)/mx;if(QV==='pa')z=-z;z=Math.max(-1,Math.min(1,z));const a=Math.round(Math.abs(z)*55);return z>=0?`color-mix(in srgb,${QBLUE} ${a}%,transparent)`:`color-mix(in srgb,${QRED} ${a}%,transparent)`};
   const fmt=v=>QV==='dif'?sgn0(v):f1(v);
   document.getElementById('qTab').innerHTML=`<thead><tr><th>Team</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th><th>Game</th></tr></thead><tbody>`+
-    T.map(t=>`<tr class="${rowc(t.i)}"><td><span class="nwr">${LOGO(t.i)}<span class="tfn">${esc(TEAMS[t.i])}</span><span class="tcd">${esc(TCODE[t.i])}</span></span></td>${[0,1,2,3].map(k=>`<td class="hc" style="background:${col(val(t,k))}" title="Q${k+1}: ${f1(t.qs[k].pf)} scored, ${f1(t.qs[k].pa)} conceded">${fmt(val(t,k))}</td>`).join('')}<td><b>${fmt(tot(t))}</b></td></tr>`).join('')+
+    T.map(t=>`<tr class="${rowc(t.i)}"${tcs(t.i)}><td><span class="nwr">${LOGO(t.i)}<span class="tfn">${esc(TEAMS[t.i])}</span><span class="tcd">${esc(TCODE[t.i])}</span></span></td>${[0,1,2,3].map(k=>`<td class="hc" style="background:${col(val(t,k))}" title="Q${k+1}: ${f1(t.qs[k].pf)} scored, ${f1(t.qs[k].pa)} conceded">${fmt(val(t,k))}</td>`).join('')}<td><b>${fmt(tot(t))}</b></td></tr>`).join('')+
     `<tr><td><small>League average</small></td>${lg.map(v=>`<td><small>${fmt(v)}</small></td>`).join('')}<td><small>${fmt(d3.sum(lg))}</small></td></tr></tbody>`;
   document.querySelectorAll('#qTab tbody tr').forEach((tr,j)=>{if(T[j]){tr.style.cursor='pointer';tr.onclick=()=>pickTeam(T[j].i)}});
   const F=FIX.filter(f=>partOk(f)&&f.q&&f.hs!=null),ot=F.filter(f=>d3.sum(f.q[0])!==f.hs||d3.sum(f.q[1])!==f.as).length;
@@ -1976,7 +1984,7 @@ function form(){
   // phones: team, record, last 5, streak, home and away (and the sorted column), unless all columns are asked for
   const FMK=['n','wp','last','streak','hw','aw',FM.k],FC=EVPH()&&!MORE.fm?FMC.filter(([k])=>FMK.includes(k)):FMC;Tb.classList.toggle('short',FC!==FMC);
   Tb.innerHTML=`<thead><tr>${FC.map(([k,l])=>`<th data-k="${k}"${FM.k===k?` aria-sort="${FM.dir<0?'descending':'ascending'}"`:''}>${l}</th>`).join('')}</tr></thead><tbody>`+
-    T.map(t=>`<tr class="${rowc(t.i)}">${FC.map(([k])=>`<td>${c(t,k)}</td>`).join('')}</tr>`).join('')+'</tbody>';
+    T.map(t=>`<tr class="${rowc(t.i)}"${tcs(t.i)}>${FC.map(([k])=>`<td>${c(t,k)}</td>`).join('')}</tr>`).join('')+'</tbody>';
   Tb.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;FM.dir=FM.k===k?-FM.dir:(k==='n'?1:-1);FM.k=k;form()});
   Tb.querySelectorAll('tbody tr').forEach((tr,j)=>{tr.style.cursor='pointer';tr.onclick=()=>pickTeam(T[j].i)});
   document.getElementById('fmS').textContent=`Record${PRT()} and last five results (oldest to newest), current streak, and point difference per game over the last five; home and away records with points scored–conceded per game; close games: decided by 5 points or less; `+
