@@ -1615,7 +1615,7 @@ function teamStrip(id,key,unit,dom,bw){
   const box=document.getElementById(id),svg=box.querySelector('svg');
   const base=D.filter(p=>p.gp>=S.gp&&key(p)!=null),rowP=p=>mt(p,['team','stg','lc'])&&key(p)!=null,sel=filtOn(),vsOn=vsLine();
   const rowOn=i=>S.team>=0?i===S.team||(vsOn&&i===S.vs):stgOk(i)&&(!S.lc||TC[i]===S.lc);
-  const rows=TEAMS.map((n,i)=>{const ps=D.filter(p=>p.t===i&&rowP(p)),v=ps.map(key);return{i,ps,v,avg:d3.mean(v)}}).filter(r=>r.v.length).sort((a,b)=>b.avg-a.avg);
+  const rows=TEAMS.map((n,i)=>{const ps=D.filter(p=>p.t===i&&rowP(p)),v=ps.map(key),ot=D.filter(p=>p.t===i&&p.gp>=S.gp&&key(p)!=null&&!rowP(p));return{i,ps,v,ot,avg:d3.mean(v)}})   // ot: the team's other players, in grey.filter(r=>r.v.length).sort((a,b)=>b.avg-a.avg);
   const DH=74,W=box.clientWidth,rh=26,m={t:8+DH+14,r:62,b:26,l:76},H=m.t+rows.length*rh+m.b;
   // same scale whatever the player filters
   const x=d3.scaleLinear().domain(dom(base.map(key))).nice().range([m.l,W-m.r]);
@@ -1634,6 +1634,7 @@ function teamStrip(id,key,unit,dom,bw){
     return`<g class="tsr" data-i="${r.i}" style="cursor:pointer"><rect x="0" y="${y-rh/2}" width="${W}" height="${rh}" fill="transparent"/>`+
       `<rect class="lgbg" x="${m.l-71}" y="${y-9}" width="18" height="18" rx="3"/><image href="logos/${TCODE[r.i]}.png" x="${m.l-70}" y="${y-8}" width="16" height="16"/><text x="${m.l-50}" y="${y}" dy=".32em" font-size="12.5" font-weight="${bold?700:400}" fill="var(--ink)">${esc(TCODE[r.i])}</text>`+
       `<line x1="${x(d3.min(r.v))}" x2="${x(d3.max(r.v))}" y1="${y}" y2="${y}" stroke="${c}" stroke-opacity=".35" stroke-width="2"/>`+
+      r.ot.map(p=>`<circle cx="${x(key(p))}" cy="${y}" r="4.2" fill="var(--lo)" fill-opacity=".6"/>`).join('')+   // players outside the selection: grey, under the selected ones
       r.ps.map((p,j)=>`<circle class="tsd" data-j="${j}" cx="${x(key(p))}" cy="${y}" r="4.2" fill="${c}" fill-opacity="${on?.55:.35}"/>`).join('')+
       `<rect x="${x(r.avg)-1.5}" y="${y-9}" width="3" height="18" rx="1.5" fill="${on?'var(--ink)':'var(--lo)'}"/>`+
       `<text x="${W-m.r+8}" y="${y}" dy=".32em" font-size="12.5" fill="var(--ink)" style="font-variant-numeric:tabular-nums">${f1(r.avg)}${unit}</text></g>`}).join('');
