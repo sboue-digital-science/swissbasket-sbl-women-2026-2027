@@ -393,6 +393,7 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
 :root[data-theme=dark] .tour-pop{box-shadow:0 0 0 1px rgba(255,255,255,.25),0 10px 30px rgba(0,0,0,.5)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tour-pop{box-shadow:0 0 0 1px rgba(255,255,255,.25),0 10px 30px rgba(0,0,0,.5)}}
 .iinv{width:min(440px,calc(100vw - 24px));align-items:flex-start;line-height:1.45}.iinv .tinv-x{margin-top:-4px}
+#plzX{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}#plzX:hover{opacity:.85}#plzX:focus-visible{outline:2px solid var(--hint);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -2226,6 +2227,6 @@ function teams(){
 }
 </script>
 <div class="evz" id="evz" hidden role="dialog" aria-modal="true" aria-labelledby="evzT"><div class="evzh"><div><h2 id="evzT"></h2><p class="sub" id="evzS"></p></div><button type="button" id="evzX" onclick="evzClose()">✕ Close</button></div><div class="tev" id="evzC"></div></div>
-<div class="evz" id="plz" hidden role="dialog" aria-modal="true" aria-labelledby="plzT"><div class="evzh"><div class="plhd"><span class="plav" id="plzA" aria-hidden="true"></span><h2 id="plzT"></h2><p class="plinfo" id="plzI"></p><p class="sub" id="plzS"></p></div><button type="button" id="plzX" onclick="plClose()">✕ Close</button></div><div class="tabs" id="plzTabs"></div><div class="tev" id="plzC"></div></div>
+<div class="evz" id="plz" hidden role="dialog" aria-modal="true" aria-labelledby="plzT"><div class="evzh"><div class="plhd"><span class="plav" id="plzA" aria-hidden="true"></span><h2 id="plzT"></h2><p class="plinfo" id="plzI"></p><p class="sub" id="plzS"></p></div><button type="button" id="plzX" onclick="plClose()" title="Close (Esc)" aria-keyshortcuts="Escape">✕ Close</button></div><div class="tabs" id="plzTabs"></div><div class="tev" id="plzC"></div></div>
 </body>
 </html>
