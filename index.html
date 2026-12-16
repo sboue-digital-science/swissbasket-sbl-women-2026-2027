@@ -869,10 +869,12 @@ const TSTEPS=[
    prep:()=>{const c=document.getElementById('teTabs').closest('.card'),g=[...c.querySelectorAll('.rinf')].sort((x,y)=>y.getBoundingClientRect().top-x.getBoundingClientRect().top)[0];if(g)g.dispatchEvent(new MouseEvent('click',{bubbles:true}));
      return()=>c.querySelectorAll('.rpop:not([hidden])').forEach(x=>x.hidden=true)}},
   {t:'All teams side by side',x:()=>`The bars rank every team on the chosen statistic; the dashed line is the league average. ${TAPC()} a team to select it.`,
-   el:()=>document.getElementById('tv2').parentElement},   // from the view switch down to the bars, as in the next stop
+   // computers: from the view switch down to the bars, as in the next stop; phones: the top six bars (the whole is taller than the screen)
+   el:()=>EVPH()?[...document.querySelectorAll('#teams2 .trow')].slice(0,6):document.getElementById('tv2').parentElement},
   // shown for real: the selected team (or the current leader) game by game; the page goes back to how it was afterwards
   {t:'A team over time',x:()=>`Switch to “Evolution over time” to see the statistic game by game, shown here for ${TEAMS[S.team]}, with the team’s average.${EVPH()?' Swipe the chart sideways for the earlier games.':' “Full screen” shows the chart bigger.'}`,
-   el:()=>document.getElementById('tv2').parentElement,
+   // phones: the chart only (with the switch and the menus above, it is taller than the screen)
+   el:()=>EVPH()?(document.querySelector('#tev2 .evw')||document.getElementById('tev2')):document.getElementById('tv2').parentElement,
    prep:()=>tourSet({team:S.team>=0?S.team:(RF.length?RF[RF.length-1].st[0].i:0),vs:-1,v2:'time'})},
   // two teams compared: the leader and the best-placed team it has already played; first the filter, then their head-to-head record
   {t:'Compare two teams',x:()=>`Choose a team, then a second one in “Compare with”, here ${TEAMS[S.team]} and ${TEAMS[S.vs]}. Both are then highlighted in their colours in every chart.`,
@@ -885,14 +887,15 @@ const TSTEPS=[
    prep:()=>{const [a,b]=tourPair();if(b==null)return;return tourSet({team:a,vs:b,v2:'cmp'})}},
   {t:'How to read this',x:()=>'Under each title: one line on what the chart shows, an instruction in this colour, and “How to read this” for the details.',el:()=>[...document.querySelectorAll('#teamCards .howto, .card .howto')].find(b=>b.offsetParent)},
   {t:'Shooting by court zone',x:()=>'Where each team shoots from, and how well: field goals made and attempted in each zone, with the 2‑pt and 3‑pt split. Switch to “Shots conceded” for its defence.',
-   el:()=>[document.getElementById('szV'),document.getElementById('szC')]},
+   // short screens: the court only
+   el:()=>innerHeight<760?document.getElementById('szC'):[document.getElementById('szV'),document.getElementById('szC')]},
   // the other sections, named in the section bar
   {t:'More to explore',x:()=>'Game situations (fast breaks, points in the paint…), scoring by quarter, form with home and away and the strength of schedule, the players’ age and height, minutes against efficiency, citizenships, and, with a team selected, each player’s share of her team.',
    el:()=>{const n=document.getElementById('snav'),a=['#sitCard','#qCard','#fmCard','#profCard','#trCard'].map(h=>n.querySelector(`a[href="${h}"]`)).filter(a=>a&&a.getClientRects().length);return a.length?a:n},
    prep:()=>{const n=document.getElementById('snav'),a=n.querySelector('a[href="#sitCard"]');if(a&&n.scrollWidth>n.clientWidth){const x=n.scrollLeft;n.scrollLeft=a.offsetLeft-12;return()=>{n.scrollLeft=x}}}},
   // the players' bar chart: the statistic list and the top rows
   {t:'Players side by side',x:()=>`The leading players on the chosen statistic, each bar in her club’s colour. ${TAPC()} a name to see her season game by game.`,
-   el:()=>{const L=document.getElementById('leaders'),t=document.getElementById('ldTabs'),ps=t.parentElement.querySelector('.psel:not([hidden])');return[ps||t,...[...L.querySelectorAll('.row')].slice(0,5)]}},
+   el:()=>{const L=document.getElementById('leaders'),t=document.getElementById('ldTabs'),ps=t.parentElement.querySelector('.psel:not([hidden])');return[ps||t,...[...L.querySelectorAll('.row')].slice(0,innerHeight<760?3:5)]}},   // short screens: three rows
   // then what a click on a name opens: the popup of the chart's first player (it closes after this stop)
   {t:'A player over time',x:()=>`This is what opens: her statistics game by game (choose the statistic above the chart), and her shooting map.`,
    el:()=>document.getElementById('plzTabs'),
@@ -941,13 +944,14 @@ function tourStart(){
   if(TOUR)return;hideTip();
   const o=document.createElement('div');o.className='tour';o.innerHTML='<div class="tour-hole"></div><div class="tour-pop" role="dialog" aria-modal="true" aria-labelledby="tourT" tabindex="-1"><button type="button" class="tour-x" aria-label="Close the tour">×</button><p class="tour-n"></p><h3 id="tourT"></h3><p class="tour-t"></p><div class="tour-b"><button type="button" class="tour-back">Back</button><button type="button" class="tour-next">Next</button></div></div>';
   document.body.appendChild(o);
-  TOUR={o,i:-1,undo:null,back:document.activeElement,hole:o.querySelector('.tour-hole'),pop:o.querySelector('.tour-pop')};
+  const pb=document.body.style.paddingBottom;document.body.style.paddingBottom=innerHeight+'px';   // room to scroll the last sections up
+  TOUR={pb,o,i:-1,undo:null,back:document.activeElement,hole:o.querySelector('.tour-hole'),pop:o.querySelector('.tour-pop')};
   o.querySelector('.tour-x').onclick=tourEnd;o.querySelector('.tour-next').onclick=()=>tourGo(TOUR.i+1,1);o.querySelector('.tour-back').onclick=()=>tourGo(TOUR.i-1,-1);
   o.addEventListener('keydown',e=>{if(e.key==='Escape')tourEnd();else if(e.key==='ArrowRight')tourGo(TOUR.i+1,1);else if(e.key==='ArrowLeft')tourGo(TOUR.i-1,-1);else if(e.key==='Tab'){const f=[...TOUR.pop.querySelectorAll('button:not([hidden])')],k=f.indexOf(document.activeElement);e.preventDefault();f[(k+(e.shiftKey?-1:1)+f.length)%f.length].focus()}});
   addEventListener('resize',tourPlace);addEventListener('scroll',tourPlace,{passive:true});
   tourGo(0,1);
 }
-function tourEnd(){if(!TOUR)return;if(TOUR.undo)TOUR.undo();removeEventListener('resize',tourPlace);removeEventListener('scroll',tourPlace);TOUR.o.remove();const b=TOUR.back;TOUR=null;if(b&&b.focus)b.focus()}
+function tourEnd(){if(!TOUR)return;if(TOUR.undo)TOUR.undo();removeEventListener('resize',tourPlace);removeEventListener('scroll',tourPlace);TOUR.o.remove();document.body.style.paddingBottom=TOUR.pb;const b=TOUR.back;TOUR=null;if(b&&b.focus)b.focus()}
 function tourGo(i,dir){
   if(!TOUR)return;if(i>=TSTEPS.length)return tourEnd();if(i<0)return;
   if(TOUR.undo){TOUR.undo();TOUR.undo=null}
@@ -958,8 +962,8 @@ function tourGo(i,dir){
   TOUR.pop.querySelector('.tour-n').textContent=`${TSTEPS.filter((x,j)=>j<=i&&(!x.on||x.on())).length} of ${TSTEPS.filter(x=>!x.on||x.on()).length}`;TOUR.pop.querySelector('#tourT').textContent=st.t;TOUR.pop.querySelector('.tour-t').textContent=st.x();
   TOUR.pop.querySelector('.tour-back').hidden=i===0;TOUR.pop.querySelector('.tour-next').textContent=TSTEPS.slice(i+1).every(x=>x.on&&!x.on())?'Finish':'Next';
   // jump to the stop (a smooth scroll over a long page can end after the card is placed), then fade the card in
-  els[0].scrollIntoView({block:els[0].getBoundingClientRect().height>innerHeight*.6?'start':'center',behavior:'auto'});
-  if(getComputedStyle(els[0].closest('.evz')||els[0]).position!=='fixed'){const fb=document.getElementById('fbar'),off=fb&&!fb.contains(els[0])?fb.getBoundingClientRect().bottom:0,t=Math.min(...els.map(e=>e.getBoundingClientRect().top));if(t<off+14)scrollBy(0,t-off-14)}
+  els[0].scrollIntoView({block:Math.max(...els.map(e=>e.getBoundingClientRect().bottom))-Math.min(...els.map(e=>e.getBoundingClientRect().top))>innerHeight*.35?'start':'center',behavior:'auto'});   // tall parts at the top, so the card fits below
+  if(getComputedStyle(els[0].closest('.evz')||els[0]).position!=='fixed'){const fb=document.getElementById('fbar'),off=fb&&!fb.contains(els[0])?Math.max(0,fb.getBoundingClientRect().bottom):0,t=Math.min(...els.map(e=>e.getBoundingClientRect().top));if(t<off+14)scrollBy(0,t-off-14)}
   TOUR.pop.classList.remove('in');tourPlace();requestAnimationFrame(()=>{tourPlace();TOUR&&TOUR.pop.classList.add('in')});
   TOUR.pop.querySelector('.tour-next').focus({preventScroll:true});
 }
