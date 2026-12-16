@@ -835,8 +835,8 @@ const TSTEPS=[
    el:()=>{const c=document.getElementById('teTabs');const ps=c.parentElement.querySelector('.psel:not([hidden])');return ps||c}},
   // a statistic's definition, opened for real on the radar of the team efficiency card
   {t:'What each statistic means',x:()=>`Every statistic has a definition: ${tapc()} the i next to it, on the radar as here, or ${EVPH()?'next to the list of statistics':'under the list of statistics'}.`,
-   el:()=>{const c=document.getElementById('teTabs').closest('.card');const p=c.querySelector('.rpop:not([hidden])');   // the radar and the open definition; short screens: the i and its definition only
-     return innerHeight<760&&p?[p._g||p,p]:[c.querySelector('svg[id^=rad]'),p]},
+   el:()=>{const c=document.getElementById('teTabs').closest('.card');const p=c.querySelector('.rpop:not([hidden])');   // one i on the radar and its open definition
+     return p?[p._g||p,p]:c.querySelector('svg[id^=rad]')},
    // a definition from the bottom of the radar: it opens below the chart, which stays in view
    prep:()=>{const c=document.getElementById('teTabs').closest('.card'),g=[...c.querySelectorAll('.rinf')].sort((x,y)=>y.getBoundingClientRect().top-x.getBoundingClientRect().top)[0];if(g)g.dispatchEvent(new MouseEvent('click',{bubbles:true}));
      return()=>c.querySelectorAll('.rpop:not([hidden])').forEach(x=>x.hidden=true)}},
