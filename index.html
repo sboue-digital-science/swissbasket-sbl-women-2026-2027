@@ -846,8 +846,13 @@ const tourPair=()=>{const st=RF.length?RF[RF.length-1].st.map(t=>t.i):[];for(let
 
 const TAPC=()=>TOUCH()?'Tap':'Click',tapc=()=>TOUCH()?'tap':'click';
 const TSTEPS=[
-  {t:'Pick a team or player characteristic',x:()=>'Two kinds of filters. Teams: choose a team to follow it through every chart, or compare it with a second one. Players: find a player by name, or pick a group (position, citizenship, age…); the page then shows player statistics only.',
-   el:()=>document.getElementById('fgrid'),prep:()=>{const fb=document.getElementById('fbar'),ft=document.getElementById('fTog');if(getComputedStyle(ft).display!=='none'&&!fb.classList.contains('open')){ft.click();return()=>{if(fb.classList.contains('open'))ft.click()}}}},
+  // phones: stop 1 frames the Teams group (the Players group is the next stop)
+  {t:'Pick a team or player characteristic',x:()=>'Two kinds of filters. Teams: choose a team to follow it through every chart, or compare it with a second one. Players: find a player by name, or pick a group of players (position, citizenship, age…).',
+   el:()=>{if(!EVPH())return document.getElementById('fgrid');const a=[];let e=document.getElementById('fghT');while(e&&e.id!=='fghP'){if(e.getClientRects().length)a.push(e);e=e.nextElementSibling}return a},prep:()=>{const fb=document.getElementById('fbar'),ft=document.getElementById('fTog');if(getComputedStyle(ft).display!=='none'&&!fb.classList.contains('open')){ft.click();return()=>{if(fb.classList.contains('open'))ft.click()}}}},
+  // the player filters: what they show and what they hide
+  {t:'Player filters',x:()=>'Choosing a player name or characteristic (position, citizenship, age…) hides the statistics of whole teams: standings, results, team statistics, situations, quarters, form, head to head and the map. What stays is about the players chosen: their share, shooting, profile and statistics. “Clear filters” brings everything back.',
+   el:()=>{const h=document.getElementById('fghP'),a=[h];let e=h.nextElementSibling;while(e){if(e.getClientRects().length)a.push(e);e=e.nextElementSibling}return EVPH()?a.slice(0,5):a},   // phones: the heading and the first filters
+   prep:()=>{const fb=document.getElementById('fbar'),ft=document.getElementById('fTog');if(getComputedStyle(ft).display!=='none'&&!fb.classList.contains('open')){ft.click();return()=>{if(fb.classList.contains('open'))ft.click()}}}},
   {t:'Jump to a section',x:()=>`The bar under the filters takes you straight to any part of the page: standings, results, team charts, players, map…${EVPH()?' Swipe it sideways to see all the sections.':''}`,el:()=>document.getElementById('snav')},
   {t:'The standings race',x:()=>'Press Play to watch the standings change game day by game day, or drag the slider to any date.',el:()=>document.querySelector('#raceCard .rctl')},
   {t:'Results and calendar',x:()=>`Every game, with the winner in bold. The icons open the box score (FIBA LiveStats) and the game video, when there is one.${document.getElementById('rsL').hidden?'':' Switch between Played and To play (with the start times), and use “Show earlier game days” to go further back.'}`,
@@ -890,7 +895,7 @@ const TSTEPS=[
    el:()=>{const L=document.getElementById('leaders'),t=document.getElementById('ldTabs'),ps=t.parentElement.querySelector('.psel:not([hidden])');return[ps||t,...[...L.querySelectorAll('.row')].slice(0,5)]}},
   // then what a click on a name opens: the popup of the chart's first player (it closes after this stop)
   {t:'A player over time',x:()=>`This is what opens: her statistics game by game (choose the statistic above the chart), and her shooting map.`,
-   el:()=>EVPH()?document.getElementById('plzTabs'):[document.getElementById('plzTabs'),document.getElementById('plzC')],
+   el:()=>document.getElementById('plzTabs'),
    prep:()=>{const b=document.querySelector('#leaders .pbtn')||document.querySelector('#stT .pbtn');if(!b)return;PLZ=+b.dataset.pi;plOpen();return()=>{if(!document.getElementById('plz').hidden)plClose()}}},
   {t:'Sort the tables',x:()=>`${TAPC()} any column title to sort; the sorted column is highlighted.`,el:()=>document.querySelector('#stT thead tr')},
   {t:'Averages, totals or per 40 minutes',x:()=>'Show the players’ averages per game, their season totals, or their numbers per 40 minutes on court; type a name to find a player.',
