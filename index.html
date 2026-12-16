@@ -1207,7 +1207,6 @@ function update(){
   requestAnimationFrame(()=>{snavSync();howtoSync()});   // after this redraw: section links and "How to read this" toggles
   if(VTEAM!==null&&S.team!==VTEAM)S.vs=-1;VTEAM=S.team;
   teamColour();
-  MAPFULL=false;   // a new selection zooms again
   P=D.filter(p=>p.gp>=S.gp&&posOk(p)&&ageOk(p)&&stgOk(p.t)&&(!S.lc||TC[p.t]===S.lc)&&(!S.cit||p.c.includes(S.cit))&&chOk(p)&&ycOk(p));
   // the standings race is hidden with position, citizenship or age filters; with a team selected it stays, that team in blue
   const rOff=S.pos!=='A'||!!S.cit||!!S.age||!!S.ch||!!S.yc||S.part==='po';document.getElementById('raceCard').hidden=rOff;if(rOff)stopRace();
@@ -1452,77 +1451,96 @@ const STN={1:'qualifier-only teams',2:'main-stage teams',3:'play-off teams'};
 const stn=v=>v===2&&PO?'main-stage-only teams':STN[v];
 const flabel=()=>{const l=[S.team>=0?TEAMS[S.team]:S.lc?'Teams in '+(CN[S.lc]||S.lc)+(S.stg?' ('+stn(S.stg)+')':''):S.stg?stn(S.stg):'',S.cit?(CN[S.cit]||S.cit)+' citizens':'',S.pos!=='A'?{G:'guards',F:'forwards',C:'centers',U:'position not specified'}[S.pos]:'',S.age?`aged ${S.age}–${S.age+4}`:'',S.ch?(S.ch==='y'?'trained in Switzerland':'not trained in Switzerland'):'',S.yc?ycTxt():''].filter(Boolean).join(' · ');return l.charAt(0).toUpperCase()+l.slice(1)};
 function pickTeam(i){S.team=S.team===i?-1:i;if(S.team<0||S.vs===S.team)S.vs=-1;if(S.team>=0&&S.lc&&TC[S.team]!==S.lc){S.lc='';document.getElementById('fLc').value=''}if(S.team>=0&&!stgOk(S.team)){S.stg=0;document.getElementById('fStg').value=''}fillTeams();update()}
-// map zoom state (scale + translate on top of the whole-Europe view), kept between renders for the animation
-let MZ={s:1,tx:0,ty:0},MZsize='',MZraf=0,MAPFULL=false;
-function map(){
-  const box=document.getElementById('map'),svg=box.querySelector('svg');if(!D||!GEO)return;
+// ---- map: where the teams play ----
+// Dots closer together than about a dot's width are merged into one bigger dot, named after the largest of its towns, with the number of
+// teams in it; clicking that dot (or its name) zooms in until its teams are apart. Clicking a single dot or a town's name selects the team.
+let MPSIDE=60,MZ={s:1,tx:0,ty:0},MZsize='',MZraf=0,MZT=null;   // MZ: current zoom (scale + translate); MZT: the teams of the group zoomed to (null: whole map)
+const MTW=(()=>{let c=null;return(t,fs,b)=>{if(!c)c=document.createElement('canvas').getContext('2d');c.font=`${b?700:400} ${fs}px "Open Sans",system-ui,sans-serif`;return c.measureText(t).width}})();
+function mapDraw(o){   // o: {cls(m) → fill colour, bold(m) → true for the selected/compared teams, tip(m,name) → popup html, pick(team), side(name,W) → preferred label side or ''}
+  const box=document.getElementById('map'),svg=box.querySelector('svg');
   let W=box.clientWidth,H=box.clientHeight,pad=W<520?18:34;
-  const ix=TEAMS.map((t,i)=>i).filter(i=>CITY[i]);
-  const pts={type:'MultiPoint',coordinates:ix.map(i=>[CITY[i][2],CITY[i][1]])};
+  const ix=TEAMS.map((t,i)=>i).filter(i=>CITY[i]),ll=i=>[CITY[i][2],CITY[i][1]];
+  const pts={type:'MultiPoint',coordinates:ix.map(ll)};
   let pr=d3.geoConicConformal().parallels([45.8,47.8]).rotate([-8.2,0]).fitExtent([[pad,pad],[W-pad,H-pad]],{type:'MultiPoint',coordinates:[[5.95,45.82],[10.49,47.81],[5.95,47.81],[10.49,45.82]]});
-  // phones: zoomed to the teams' towns (room left and right for the names), and the map only as tall as that area needs
-  if(EVPH()&&pts.coordinates.length>1){pr=d3.geoConicConformal().parallels([45.8,47.8]).rotate([-8.2,0]).fitWidth(W-130,pts);
+  // phones: zoomed to the teams' towns (with room at the sides for the names: wide when there are few towns, narrower when there are
+  // many, so they stay apart), and the map only as tall as that area needs
+  if(EVPH()&&pts.coordinates.length>1){pr=d3.geoConicConformal().parallels([45.8,47.8]).rotate([-8.2,0]).fitWidth(W-(pts.coordinates.length>12?(W<340?30:MPSIDE):130),pts);
     const P2=pts.coordinates.map(c=>pr(c)),x0=d3.min(P2,q=>q[0]),x1=d3.max(P2,q=>q[0]),y0=d3.min(P2,q=>q[1]),y1=d3.max(P2,q=>q[1]),t=pr.translate();
     pr.translate([t[0]+(W-x0-x1)/2,t[1]+36-y0]);H=Math.round(y1-y0+72);box.style.minHeight=H+'px';box.style.height=H+'px'}
   else if(box.style.height){box.style.height='';box.style.minHeight='';H=box.clientHeight}
-  const path=d3.geoPath(pr);
-  const on=filtOn(),cnt=d3.rollup(P.filter(inScope),v=>v.length,p=>p.t);
-  // one dot per place: teams whose cities fall within a few pixels are merged
-  const pk=i=>CITY[i][0];
-  const cl=[...d3.group(ix,pk)].map(([name,m])=>{const xy=m.map(i=>pr([CITY[i][2],CITY[i][1]]));return{name,m,x:d3.mean(xy,p=>p[0]),y:d3.mean(xy,p=>p[1])}});
-  const base=W<520?4:5;
-  const vsOn=vsLine();   // comparison mode: the comparison team's town in its colour
-  cl.forEach(c=>{c.n=c.m.length;c.r=base*Math.sqrt(c.n);c.c=d3.sum(c.m,i=>cnt.get(i)||0);c.sel=c.m.includes(S.team);c.vs=vsOn&&c.m.includes(S.vs)});
+  const path=d3.geoPath(pr),B=new Map(ix.map(i=>[i,pr(ll(i))])),base=W<520?4:5,thr=2*base+4,fs=W<520?11.5:13;
+  // zoom: the whole map, or (after a click on a group) close enough that the group's teams are at least ~2.5 dot widths apart
+  let Z={s:1,tx:0,ty:0};
+  if(MZT){const g=MZT.filter(i=>B.has(i)).map(i=>B.get(i));
+    if(g.length>1){let dmin=Infinity;g.forEach((p,a)=>g.forEach((q,b)=>{if(b>a){const d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d>.5)dmin=Math.min(dmin,d)}}));
+      const ext=Math.max(d3.max(g,p=>p[0])-d3.min(g,p=>p[0]),d3.max(g,p=>p[1])-d3.min(g,p=>p[1]),1),cx=d3.mean(g,p=>p[0]),cy=d3.mean(g,p=>p[1]);
+      const k=Math.max(1.5,Math.min(60,dmin<Infinity?thr*2.6/dmin:1,(Math.min(W,H)-2*pad-80)/ext));Z={s:k,tx:W/2-k*cx,ty:H/2-k*cy}}
+    else MZT=null}
+  const at=(p,z)=>[z.s*p[0]+z.tx,z.s*p[1]+z.ty];
+  // groups at this zoom: towns closer than thr pixels join (single linkage)
+  const par=new Map(ix.map(i=>[i,i])),find=i=>par.get(i)===i?i:find(par.get(i));
+  ix.forEach((a,u)=>ix.forEach((b,v)=>{if(v>u){const p=at(B.get(a),Z),q=at(B.get(b),Z);if(Math.hypot(p[0]-q[0],p[1]-q[1])<thr)par.set(find(a),find(b))}}));
+  const cl=[...d3.group(ix,find).values()].map(m=>{const top=m.reduce((a,b)=>(CITY[b][3]||0)>(CITY[a][3]||0)?b:a),same=new Set(m.map(i=>CITY[i][0])).size===1;
+    return{m,n:m.length,grp:!same,name:CITY[top][0],x:d3.mean(m,i=>B.get(i)[0]),y:d3.mean(m,i=>B.get(i)[1])}});
+  cl.forEach(d=>{d.r=d.grp?base*1.9+(d.n>2?2:0):base*Math.sqrt(d.n);d.fill=o.cls(d.m);d.b=o.bold(d.m)});
   cl.sort((a,b)=>b.r-a.r);
-  // zoom in when a filter leaves 1–10 coloured places; never closer than about 5° × 3° so the region stays recognisable
-  const hl=on?cl.filter(d=>d.c):[];let Z={s:1,tx:0,ty:0};
-  if(false){
-    const lon=hl.flatMap(d=>d.m.map(i=>CITY[i][2])),lat=hl.flatMap(d=>d.m.map(i=>CITY[i][1]));
-    let x0=d3.min(lon),x1=d3.max(lon),y0=d3.min(lat),y1=d3.max(lat);const cx=(x0+x1)/2,cy=(y0+y1)/2;
-    if(x1-x0<5){x0=cx-2.5;x1=cx+2.5}if(y1-y0<3){y0=cy-1.5;y1=cy+1.5}
-    const zp=d3.geoConicConformal().parallels([38,58]).rotate([-15,0]).fitExtent([[pad*2,pad*2],[W-pad*2,H-pad*2]],{type:'MultiPoint',coordinates:[[x0,y0],[x1,y1],[x0,y1],[x1,y0]]});
-    const k=zp.scale()/pr.scale();
-    if(k>1)Z={s:k,tx:zp.translate()[0]-k*pr.translate()[0],ty:zp.translate()[1]-k*pr.translate()[1]};
-  }
-  // button to switch between the zoomed selection and the whole of Europe
-  const mb=document.getElementById('mapBtn'),canZoom=Z.s>1;
-  mb.hidden=!canZoom;mb.textContent=MAPFULL?'Zoom to selection':'Show all of Europe';
-  mb.onclick=()=>{MAPFULL=!MAPFULL;map()};
-  if(MAPFULL)Z={s:1,tx:0,ty:0};
+  // labels: each name goes where it overlaps least with the names already placed and with the dots (the preferred side first if given,
+  // then right, left, above, below, then the four corners); names stay inside the map
+  const placed=[],S0=cl.map(d=>at([d.x,d.y],Z)),ov=(a,b)=>Math.max(0,Math.min(a[0]+a[2],b[0]+b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[1]+a[3],b[1]+b[3])-Math.max(a[1],b[1]));
+  const cost=(r,k)=>(r[0]<2||r[1]<1||r[0]+r[2]>W-2||r[1]+r[3]>H-1?1e6:0)+placed.reduce((t,q)=>t+ov(r,q),0)+
+    cl.reduce((t,e,j)=>{const [X,Y]=S0[j],rr=e.r+1.5;return t+3*ov(r,[X-rr,Y-rr,2*rr,2*rr])},0);
+  cl.forEach((d,k)=>{const [X,Y]=S0[k],w=MTW(d.name+(d.grp?` (${d.n})`:''),fs,d.b)+2,h=fs*1.15,g=d.r+4,v=d.r+fs*.55+2,dg=d.r*.7+2;
+    const C={r:[g,0,'start',[X+g,Y-h/2,w,h]],l:[-g,0,'end',[X-g-w,Y-h/2,w,h]],a:[0,-v,'middle',[X-w/2,Y-v-h/2,w,h]],b:[0,v,'middle',[X-w/2,Y+v-h/2,w,h]],
+      ar:[dg,-v,'start',[X+dg,Y-v-h/2,w,h]],br:[dg,v,'start',[X+dg,Y+v-h/2,w,h]],al:[-dg,-v,'end',[X-dg-w,Y-v-h/2,w,h]],bl:[-dg,v,'end',[X-dg-w,Y+v-h/2,w,h]]};
+    const pref=o.side(d.name,W),ord=[...(pref?[pref]:[]),'r','l','a','b','ar','br','al','bl'].filter((v,j,a)=>a.indexOf(v)===j);
+    let best=ord[0],bc=Infinity;for(const c of ord){const x=cost(C[c][3],k);if(x<bc-.5){bc=x;best=c}if(!x)break}
+    [d.ox,d.oy,d.an]=C[best];placed.push(C[best][3])});
+  // button back to the whole map
+  const mb=document.getElementById('mapBtn');mb.hidden=!MZT;mb.textContent='Show the whole map';mb.onclick=()=>{MZT=null;hideTip();map()};
   let s=`<defs><clipPath id="mclip"><rect width="${W}" height="${H}" rx="8"/></clipPath></defs><g clip-path="url(#mclip)"><rect width="${W}" height="${H}" fill="var(--sea)"/>`;
   s+='<g id="mz">'+GEO.features.map(f=>path(f)).filter(Boolean).map(d=>`<path d="${d}" fill="var(--land)" stroke="var(--bg)" stroke-width=".8" vector-effect="non-scaling-stroke"/>`).join('')+'</g>';
-  s+=cl.map((d,k)=>`<circle class="md" data-k="${k}" cx="${d.x}" cy="${d.y}" r="${d.r}" fill="${on?(d.c?'var(--hi)':d.vs?'var(--vs)':'var(--lo)'):'var(--all)'}"/>`).join('');
-  const city=d=>d.name;
-  const lab=cl.slice();
-  const sl=cl.find(d=>d.sel);if(sl&&!lab.includes(sl))lab.push(sl);
-  // label sides: Aarau's name on the left (Zürich is just to its right); Monthey's under its dot (Vétroz to its right, Geneva to its left)
-  // phones: the map is small, so Geneva's name also goes under its dot and Baden's above
-  const LEFT=new Set(['Aarau']),BELOW=new Set(W<520?['Monthey','Geneva']:['Monthey']),ABOVE=new Set(W<520?['Baden']:[]);
-  const mid=d=>BELOW.has(d.name)||ABOVE.has(d.name);
-  const lx=(d,x)=>mid(d)?x:LEFT.has(d.name)?x-d.r-5:x+d.r+5,ly=(d,y)=>BELOW.has(d.name)?y+d.r+11:ABOVE.has(d.name)?y-d.r-8:y;
-  s+=lab.map(d=>`<text class="ml" data-k="${cl.indexOf(d)}" x="${lx(d,d.x)}" text-anchor="${mid(d)?'middle':LEFT.has(d.name)?'end':'start'}" y="${ly(d,d.y)}" dy=".32em" font-size="${W<520?11.5:13}" font-weight="${d.sel||d.vs?700:400}" fill="var(--ink)" paint-order="stroke" stroke="var(--bg)" stroke-width="4">${esc(city(d))}</text>`).join('');
-  s+=cl.map((d,k)=>`<circle class="mh" data-k="${k}" cx="${d.x}" cy="${d.y}" r="${Math.max(12,d.r+4)}" fill="transparent" style="cursor:pointer"/>`).join('');
+  s+=cl.map((d,k)=>`<circle class="md" data-k="${k}" r="${d.r}" fill="${d.fill}"${d.grp?' stroke="var(--bg)" stroke-width="1.5"':''}/>`).join('');
+  s+=cl.map((d,k)=>d.grp?`<text class="mn" data-k="${k}" text-anchor="middle" dy=".35em" font-size="10.5" font-weight="700" fill="#fff" pointer-events="none">${d.n}</text>`:'').join('');
+  s+=cl.map((d,k)=>`<text class="ml" data-k="${k}" text-anchor="${d.an}" dy=".32em" font-size="${fs}" font-weight="${d.b?700:400}" fill="var(--ink)" paint-order="stroke" stroke="var(--bg)" stroke-width="4" style="cursor:pointer">${esc(d.name)}${d.grp?`<tspan fill="var(--ink2)" font-weight="400"> (${d.n})</tspan>`:''}</text>`).join('');
+  s+=cl.map((d,k)=>`<circle class="mh" data-k="${k}" r="${Math.max(12,d.r+4)}" fill="transparent" style="cursor:pointer"/>`).join('');
   s+='</g>';
   svg.innerHTML=s;
   // place everything for a zoom state z, then animate from the current state to the target
-  const mz=svg.querySelector('#mz'),dots=[...svg.querySelectorAll('.md,.mh')],labs=[...svg.querySelectorAll('.ml')];
+  const mz=svg.querySelector('#mz'),dots=[...svg.querySelectorAll('.md,.mh,.mn')],labs=[...svg.querySelectorAll('.ml')];
   const apply=z=>{mz.setAttribute('transform',`translate(${z.tx},${z.ty}) scale(${z.s})`);
-    for(const c of dots){const d=cl[+c.dataset.k];c.setAttribute('cx',z.s*d.x+z.tx);c.setAttribute('cy',z.s*d.y+z.ty)}
-    for(const t of labs){const d=cl[+t.dataset.k];t.setAttribute('x',lx(d,z.s*d.x+z.tx));t.setAttribute('y',ly(d,z.s*d.y+z.ty))}};
+    for(const c of dots){const d=cl[+c.dataset.k],[X,Y]=at([d.x,d.y],z);if(c.tagName==='text'){c.setAttribute('x',X);c.setAttribute('y',Y)}else{c.setAttribute('cx',X);c.setAttribute('cy',Y)}}
+    for(const t of labs){const d=cl[+t.dataset.k],[X,Y]=at([d.x,d.y],z);t.setAttribute('x',X+d.ox);t.setAttribute('y',Y+d.oy)}};
   cancelAnimationFrame(MZraf);
   const key=W+'x'+H,from=MZsize===key?MZ:Z;MZsize=key;
   if(matchMedia('(prefers-reduced-motion: reduce)').matches||(from.s===Z.s&&from.tx===Z.tx&&from.ty===Z.ty)){MZ=Z;apply(Z)}
   else{const ip=d3.interpolate(from,Z),t0=performance.now(),dur=750;apply(from);
     const step=now=>{const t=Math.min(1,(now-t0)/dur);MZ=ip(d3.easeCubicInOut(t));apply(MZ);if(t<1)MZraf=requestAnimationFrame(step);else MZ=Z};
     MZraf=requestAnimationFrame(step)}
+  // a group: zoom in to it; teams sharing one town: each click selects the next of them; a single team: select it
+  const act=d=>{hideTip();if(d.grp){MZT=d.m.slice();map();return}const k=d.m.indexOf(S.team);o.pick(k<0?d.m[0]:k<d.n-1?d.m[k+1]:S.team)};
   svg.querySelectorAll('.mh').forEach(c=>{const d=cl[+c.dataset.k];
-    onHover(c,e=>showTip(e,`<b>${esc(city(d))}</b><br>`+d.m.map(i=>esc(TEAMS[i])+(d.n>1&&CITY[i][0]!==d.name?` (${esc(CITY[i][0])})`:'')+(on?` — ${cnt.get(i)||0} matching`:'')).join('<br>')),d);
-    // touch: the first tap on a dot only shows its box; tapping the same dot again selects the team
-    let tapShown=false;c.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')tapShown=TIPKEY!==d},true);
-    c.onclick=()=>{if(tapShown){tapShown=false;return}hideTip();const k=d.m.indexOf(S.team);if(k<0)pickTeam(d.m[0]);else if(k<d.n-1)pickTeam(d.m[k+1]);else pickTeam(S.team)}});
-  const nc=new Set(CITY.map(c=>c[0])).size,nk=new Set(TC).size;
-  const top=on?cl.filter(d=>d.c).sort((a,b)=>b.c-a.c)[0]:null;
-  document.getElementById('mpS').textContent=(on?`Coloured: places whose teams have ${desc(2)}${top?`; most in ${city(top)} (${top.c})`:''}. `:`The ${TEAMS.length} teams and their home towns. `)+(Z.s>1?'Zoomed to the coloured places. ':canZoom?'Showing all of Europe. ':'')+'Click a dot to select a team.';
+    onHover(c,e=>showTip(e,o.tip(d)),d);
+    // touch: the first tap on a single dot only shows its box; tapping it again selects the team (a group zooms at once)
+    let tapShown=false;c.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')tapShown=!d.grp&&TIPKEY!==d},true);
+    c.onclick=()=>{if(tapShown){tapShown=false;return}act(d)}});
+  svg.querySelectorAll('.ml').forEach(t=>{const d=cl[+t.dataset.k];t.onclick=()=>act(d)});
+  return{cl,zoomed:!!MZT,groups:cl.filter(d=>d.grp).length};
+}
+function map(){
+  if(!D||!GEO)return;
+  const on=filtOn(),cnt=d3.rollup(P.filter(inScope),v=>v.length,p=>p.t),vsOn=vsLine(),c=m=>d3.sum(m,i=>cnt.get(i)||0);
+  // label sides: Aarau's name on the left (Zürich is just to its right); Monthey's under its dot (Vétroz to its right, Geneva to its left);
+  // phones: the map is small, so Geneva's name also goes under its dot and Baden's above
+  const r=mapDraw({
+    cls:m=>on?(c(m)?'var(--hi)':vsOn&&m.includes(S.vs)?'var(--vs)':'var(--lo)'):'var(--all)',
+    bold:m=>m.includes(S.team)||(vsOn&&m.includes(S.vs)),
+    tip:d=>`<b>${d.grp?`${d.n} teams around ${esc(d.name)}`:esc(d.name)}</b><br>`+d.m.map(i=>esc(TEAMS[i])+(d.grp?` (${esc(CITY[i][0])})`:'')+(on?` — ${cnt.get(i)||0} matching`:'')).join('<br>')+(d.grp?'<br><i>Click to zoom in</i>':''),
+    pick:pickTeam,
+    side:(n,W)=>n==='Aarau'?'l':n==='Monthey'||(W<520&&n==='Geneva')?'b':W<520&&n==='Baden'?'a':''});
+  const top=on?d3.rollups(TEAMS.map((t,i)=>i).filter(i=>CITY[i]),v=>c(v),i=>CITY[i][0]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1])[0]:null;
+  document.getElementById('mpS').textContent=(on?`Coloured: places whose teams have ${desc(2)}${top?`; most in ${top[0]} (${top[1]})`:''}. `:`The ${TEAMS.length} teams and their home towns. `)+
+    (r.groups?'Teams whose towns are too close to tell apart share a bigger dot showing how many they are. ':'')+(r.zoomed?'Zoomed in to a group of towns. ':'')+
+    (r.groups?'Click a bigger dot or its name to zoom in, a dot or a town’s name to select its team.':'Click a dot or a town’s name to select its team.');
   document.getElementById('mpKey').innerHTML=on?`<span><i style="background:var(--hi)"></i>${S.team>=0?LOGO(S.team)+esc(TEAMS[S.team]):'Has matching players'}</span>${vsOn?`<span><i style="background:var(--vs)"></i>${LOGO(S.vs)}${esc(TEAMS[S.vs])}</span>`:''}<span><i style="background:var(--lo)"></i>${S.team>=0?'Other teams':'None'}</span>`:'';
 }
 // citizenships: name and flag on the axis, then a bar with its share of the players (the longest bar leaves room for its label, 5.7em)
