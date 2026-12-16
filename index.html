@@ -1614,7 +1614,7 @@ function hist(id,bins,key,lab,every,range){
     onHover(r,e=>showTip(e,(sel?(k?`<b>${k}</b> of ${n} player${n>1?'s':''} ${lab(b.a)}<br>${who.slice(0,12).map(line).join('<br>')}${who.length>12?`<br>+ ${who.length-12} more`:''}`:`<b>0</b> of ${n} player${n>1?'s':''} ${lab(b.a)}<br>${tn}`):`<b>${n}</b> player${n>1?'s':''}<br>${lab(b.a)}`)+vt))});
   return{tm,base};
 }
-const vsLine=()=>S.team>=0&&S.vs>=0&&!document.getElementById('teamCards').hidden;
+const vsLine=()=>S.team>=0&&S.vs>=0&&S.vs!==S.team;   // the comparison team, also when player filters hide the team sections
 // ---- age and height (as in the NLB dashboard): on top, how the league's players spread (selected players in colour,
 // the comparison team's stacked on top); below, one row per team, a dot per player, the team's average as a dark mark ----
 const pline=p=>`${esc(p.n)}${p.no?' #'+esc(p.no):''}${flags(p)} — ${[p.age!=null?p.age+' years':'',p.h?p.h+' cm':'',p.pos||''].filter(Boolean).join(' · ')} — ${esc(TCODE[p.t])} · ${f1(pg(p,'pts'))} pts/game`;
