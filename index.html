@@ -265,7 +265,7 @@ html.teamsel .bar:not([style*="var(--lo)"]){box-shadow:0 0 0 .25px var(--hiLine)
 .rsw{overflow-x:auto;-webkit-overflow-scrolling:touch}.rsw[hidden]{display:none}
 /* phones: the results as a list of games by game day (newest first), with box-score and video links */
 .rsl .tabs{margin:4px 0 6px}.rsl h3{font-size:12.5px;font-weight:600;color:var(--ink2);margin:16px 0 4px}
-.rsr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line)}
+.rsr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) var(--lkw,auto);align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line)}
 .rtm{font:inherit;font-size:14px;background:none;border:0;padding:0;color:var(--ink);display:flex;align-items:center;gap:6px;cursor:pointer;min-width:0}.rtm.h{justify-content:flex-end}.rtm.a{justify-content:flex-start}.rtm.w{font-weight:700}.rtm .lg{width:18px;height:18px;flex:none}
 .rsc{font-weight:600;font-variant-numeric:tabular-nums;padding:3px 8px;border-radius:6px;min-width:64px;text-align:center;font-size:14px}.rsc.up{background:light-dark(#e8e9ec,#2a2c31);color:var(--ink2);font-weight:400;font-size:12.5px;line-height:1.25}.rsc .rtime{display:block;font-weight:600;color:var(--ink);font-size:13px}
 .rsr .rgls{display:flex;justify-content:flex-end;gap:12px;margin:0 0 0 10px}.rsr .rgl{padding:4px}.rsr .rgl svg{width:22px;height:22px}
@@ -1007,6 +1007,8 @@ function resList(FP,sel,vs=-1){
   L.innerHTML=`<div class="tabs" role="group" aria-label="Played or still to play"><button type="button" data-k="pl" aria-pressed="${pl}">Played</button><button type="button" data-k="up" aria-pressed="${!pl}">To play</button></div>`+
     (show.length?show.map(x=>head(x)+x.fs.map(row).join('')).join(''):`<p class="empty">${pl?'No games played yet.':'No games left to play.'}</p>`)+
     (show.length<days.length?`<button type="button" class="rsmore">${pl?'Show earlier game days':'Show later game days'}</button>`:'');
+  // the link column is as wide on every row as the most icons any shown game has, so scores line up whether a game has links or not
+  const ni=d3.max(show.flatMap(x=>x.fs),f=>!!f.ls+!!f.yt)||0;L.style.setProperty('--lkw',ni?`${ni*30+(ni-1)*12+10}px`:'0px');
   L.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{RL.tab=b.dataset.k;RL.n=3;resList(FP,sel,vs)});
   L.querySelectorAll('.rtm').forEach(b=>b.onclick=()=>pickTeam(+b.dataset.t));
   const m=L.querySelector('.rsmore');if(m)m.onclick=()=>{RL.n+=3;resList(FP,sel,vs)};
