@@ -902,6 +902,10 @@ function instOpen(){
   document.body.appendChild(d);d.querySelector('.tinv-x').onclick=()=>d.remove();d.querySelector('.tinv-x').focus();
 }
 let TOUR=null;
+// touch screens: swiping the page down folds the open filters away (not a swipe inside the filters, nor during the tour)
+{let y0=null;
+ addEventListener('touchstart',e=>{const fb=document.getElementById('fbar');y0=fb.classList.contains('open')&&!fb.contains(e.target)&&!TOUR?e.touches[0].clientY:null},{passive:true});
+ addEventListener('touchmove',e=>{if(y0===null||y0-e.touches[0].clientY<24)return;y0=null;const fb=document.getElementById('fbar');if(fb.classList.contains('open')&&!TOUR)document.getElementById('fTog').click()},{passive:true});}
 function tourStart(){
   try{localStorage.setItem(TOUR_KEY,'1')}catch(e){}
   document.querySelector('.tinv')?.remove();
