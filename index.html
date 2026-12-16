@@ -392,6 +392,7 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tour-hole{box-shadow:0 0 0 2px var(--hint),0 0 0 9999px rgba(255,255,255,.4)}}
 :root[data-theme=dark] .tour-pop{box-shadow:0 0 0 1px rgba(255,255,255,.25),0 10px 30px rgba(0,0,0,.5)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tour-pop{box-shadow:0 0 0 1px rgba(255,255,255,.25),0 10px 30px rgba(0,0,0,.5)}}
+.iinv{width:min(440px,calc(100vw - 24px));align-items:flex-start;line-height:1.45}.iinv .tinv-x{margin-top:-4px}
 </style>
 </head>
 <body>
@@ -402,7 +403,7 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
     <a role="menuitem" data-s="email">Email</a><a role="menuitem" data-s="wa" target="_blank" rel="noopener">WhatsApp</a><a role="menuitem" data-s="fb" target="_blank" rel="noopener">Facebook</a><a role="menuitem" data-s="li" target="_blank" rel="noopener">LinkedIn</a><button role="menuitem" data-s="copy">Copy link</button>
   </div>
   <button class="shb thb" id="thB" type="button"></button></div></div>
-  <p id="lede"><span id="upd">Last updated 26 Nov 2026</span> · <span class="hint-in"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V4.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5v-2a1.5 1.5 0 0 1 3 0V12"/><path d="M14 10.5a1.5 1.5 0 0 1 3 0V12"/><path d="M17 11.5a1.5 1.5 0 0 1 3 0V16a6 6 0 0 1-6 6h-2h.208a6 6 0 0 1-5.012-2.7L7 19c-.312-.479-1.407-2.388-3.286-5.728a1.5 1.5 0 0 1 .536-2.022a1.867 1.867 0 0 1 2.28.28L8 13"/></svg>Pick a team or player characteristics to browse the data.</span> · <button type="button" class="tourb" id="tourB">Take the tour</button></p>
+  <p id="lede"><span id="upd">Last updated 26 Nov 2026</span> · <span class="hint-in"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V4.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5v-2a1.5 1.5 0 0 1 3 0V12"/><path d="M14 10.5a1.5 1.5 0 0 1 3 0V12"/><path d="M17 11.5a1.5 1.5 0 0 1 3 0V16a6 6 0 0 1-6 6h-2h.208a6 6 0 0 1-5.012-2.7L7 19c-.312-.479-1.407-2.388-3.286-5.728a1.5 1.5 0 0 1 .536-2.022a1.867 1.867 0 0 1 2.28.28L8 13"/></svg>Pick a team or player characteristics to browse the data.</span> · <button type="button" class="tourb" id="tourB">Take the tour</button><span id="instS" hidden> · </span><button type="button" class="tourb" id="instB" hidden>Install as an app</button></p>
 </div></header>
 <div class="fbar" id="fbar"><button id="fTog" class="ftog" type="button" aria-expanded="false" aria-controls="fgrid"><span id="fTogL">Filters</span><span class="chev" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></span></button><div class="wrap filters" id="fgrid">
     <label>Team<select id="fTeam"><option value="-1">All teams</option></select></label>
@@ -714,7 +715,7 @@ function init(){
   initRace();
   for(const [id,fn] of [['teamCards',()=>{if(!document.getElementById('teamCards').hidden)teams()}],['resCard',()=>results()],['shCard',(()=>{let w=0;return()=>{const nw=document.getElementById('shCard').clientWidth;if(nw!==w){w=nw;shares()}}})()],['race',()=>race(0)],['sc',()=>scatter()],['age',()=>ages()],['hgt',()=>ages()],['map',()=>map()]]){const el=document.getElementById(id);new ResizeObserver(fn).observe(el)}
   howtoInit();update();
-  document.getElementById('tourB').onclick=tourStart;tourInvite();
+  document.getElementById('tourB').onclick=tourStart;document.getElementById('instB').onclick=instOpen;instSync();tourInvite();
 }
 // ---- shareable links: the address carries the current view (team=…, stage=…, etc.) ----
 const slug=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -876,8 +877,30 @@ const TSTEPS=[
   {t:'Show all columns',on:()=>EVPH(),x:()=>'On a phone, tables show the main columns only. “Show all columns” brings back every statistic; swipe the table sideways to see them.',
    el:()=>document.querySelector('#stCard .morec:not([hidden])')},
   {t:'Where the teams play',x:()=>`${TAPC()} a dot or a town’s name to select its team.`,el:()=>document.getElementById('map')},
-  {t:'Share and dark mode',x:()=>`Share sends a link to exactly what you are looking at, filters and views included. The other button switches between light and dark mode.${TOUCH()?' On a phone, add the dashboard to your Home Screen to use it like an app.':''} You can replay this tour any time from “Take the tour”.`,el:()=>[document.getElementById('shB'),document.getElementById('thB')]},
+  // phones and tablets in the browser: how to install the dashboard as an app (skipped once installed)
+  {t:'Install as an app',on:()=>INSTOK(),x:()=>`Put the dashboard on your Home Screen and use it like an app. ${BIP?'Tap “Install as an app” here at any time and confirm.':`${instSteps()} “Install as an app” here shows these steps again.`} ${INST_WHY}`,
+   el:()=>document.getElementById('instB')},
+  {t:'Share and dark mode',x:()=>`Share sends a link to exactly what you are looking at, filters and views included. The other button switches between light and dark mode. You can replay this tour any time from “Take the tour”.`,el:()=>[document.getElementById('shB'),document.getElementById('thB')]},
 ];
+// ---- install as an app: phones and tablets in the browser only (not once installed). Android/Chrome: its own install prompt
+// when it offers one; otherwise, and on iPhone/iPad, the steps from the browser's menu
+const STANDALONE=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const IOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const INSTOK=()=>(TOUCH()||IOS())&&!STANDALONE();
+let BIP=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e});
+addEventListener('appinstalled',()=>{BIP=null;instSync()});
+const instSteps=()=>IOS()?'Tap the Share button (the square with an arrow, at the bottom of the screen in Safari), then “Add to Home Screen”.':
+  'Open the browser menu (⋮, top right) and choose “Install app” or “Add to Home screen”.';
+const INST_WHY='It then opens full screen from its own icon, and shows the latest data each time you open it while online.';
+function instSync(){const b=document.getElementById('instB'),s=document.getElementById('instS');const on=INSTOK();if(b)b.hidden=!on;if(s)s.hidden=!on}
+function instOpen(){
+  if(BIP){const e=BIP;BIP=null;e.prompt();e.userChoice.finally(instSync);return}
+  document.querySelector('.iinv')?.remove();
+  const d=document.createElement('div');d.className='tinv iinv';d.setAttribute('role','dialog');d.setAttribute('aria-label','Install as an app');
+  d.innerHTML=`<span><b>Install as an app.</b> ${instSteps()} ${INST_WHY}</span><button type="button" class="tinv-x" aria-label="Close">×</button>`;
+  document.body.appendChild(d);d.querySelector('.tinv-x').onclick=()=>d.remove();d.querySelector('.tinv-x').focus();
+}
 let TOUR=null;
 function tourStart(){
   try{localStorage.setItem(TOUR_KEY,'1')}catch(e){}
