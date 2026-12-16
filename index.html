@@ -400,6 +400,9 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
 @media(min-width:900px) and (hover:hover) and (prefers-color-scheme:dark){:root:not([data-theme=light]) #plz{box-shadow:0 0 0 1px rgba(255,255,255,.25),0 0 0 100vmax rgba(255,255,255,.3)}}
 #plzS{display:none}
 #plz .plib{width:26px;height:26px}
+.filters input[type=search]{width:100%;text-transform:none;letter-spacing:normal;font-weight:400;-webkit-appearance:none;appearance:none}
+.filters input[type=search].act{border:2px solid #2EA6FF;padding:0 11px;background:#10273a}
+@media (min-width:701px) and (max-width:1100px),(min-width:701px) and (max-height:520px){.filters input[type=search]{height:34px;font-size:13.5px;padding:0 8px}.filters input[type=search].act{padding:0 7px}}
 </style>
 </head>
 <body>
@@ -415,6 +418,7 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
 <div class="fbar" id="fbar"><button id="fTog" class="ftog" type="button" aria-expanded="false" aria-controls="fgrid"><span id="fTogL">Filters</span><span class="chev" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></span></button><div class="wrap filters" id="fgrid">
     <label>Team<select id="fTeam"><option value="-1">All teams</option></select></label>
     <label id="fVsL" hidden>Compare with<select id="fVsF"></select></label>
+    <label id="fQL">Find a player<input type="search" id="fQ" placeholder="Name" aria-label="Find a player by name" autocomplete="off"></label>
     <label id="fPartL">Season part<select id="fPart"><option value="all">All</option><option value="pre">Preliminary phase</option><option value="po">Play-offs</option></select></label>
     <label hidden>Competition stage<select id="fStg"><option value="">All stages</option><option value="1">Qualifiers only</option><option value="2">Main stage</option><option value="3">Play-offs</option></select></label>
     <label hidden>League country<select id="fLc"><option value="">All countries</option></select></label>
@@ -697,7 +701,7 @@ function init(){
   const ag=document.getElementById('fAge'),ar=[...new Set(D.filter(p=>p.age!=null).map(p=>Math.floor(p.age/5)*5))].sort((a,b)=>a-b);
   ag.insertAdjacentHTML('beforeend',ar.map(a=>`<option value="${a}">${a}–${a+4}</option>`).join(''));
   ag.onchange=e=>{S.age=+e.target.value;update()};
-  document.getElementById('fClr').onclick=()=>{const rp=S.part!=='all';Object.assign(S,{age:0,stg:0,lc:'',cit:'',ch:'',yc:0,team:-1,vs:-1,pos:'A',gp:0});document.getElementById('fCh').value='';document.getElementById('fYc').value=1;document.getElementById('fYcV').textContent=1;lc.value='';document.getElementById('fStg').value='';ct.value='';document.getElementById('fGp').value=0;document.getElementById('fGpV').textContent=0;document.getElementById('fPos').value='A';document.getElementById('fAge').value='0';fillTeams();if(rp)setPart('all');else update()};
+  document.getElementById('fClr').onclick=()=>{S.q='';for(const id of ['fQ','stQ'])document.getElementById(id).value='';document.getElementById('fQ').classList.remove('act');const rp=S.part!=='all';Object.assign(S,{age:0,stg:0,lc:'',cit:'',ch:'',yc:0,team:-1,vs:-1,pos:'A',gp:0});document.getElementById('fCh').value='';document.getElementById('fYc').value=1;document.getElementById('fYcV').textContent=1;lc.value='';document.getElementById('fStg').value='';ct.value='';document.getElementById('fGp').value=0;document.getElementById('fGpV').textContent=0;document.getElementById('fPos').value='A';document.getElementById('fAge').value='0';fillTeams();if(rp)setPart('all');else update()};
   document.getElementById('fGp').oninput=e=>{S.gp=+e.target.value;document.getElementById('fGpV').textContent=S.gp;update()};
   document.getElementById('fPart').onchange=e=>setPart(e.target.value);
   document.getElementById('ldTabs').innerHTML=M.map(([k,l])=>`<button data-k="${k}" aria-pressed="${k===S.metric}">${l}</button>`).join('');
@@ -713,7 +717,9 @@ function init(){
   fromURL();fillTeams();
   initShare();
   document.getElementById('fVsF').onchange=e=>{S.vs=+e.target.value;update()};
-  document.getElementById('stQ').oninput=e=>{S.q=fold(e.target.value);stats();scatter()};
+  // "Find a player": in the filters and above the players table, the two boxes kept in step
+  const setQ=v=>{S.q=fold(v);for(const id of ['fQ','stQ']){const b=document.getElementById(id);if(b.value!==v)b.value=v}document.getElementById('fQ').classList.toggle('act',!!S.q);stats();scatter();fCount()};
+  for(const id of ['fQ','stQ'])document.getElementById(id).oninput=e=>setQ(e.target.value);
   document.querySelectorAll('#stTabs button').forEach(b=>b.onclick=()=>{ST.mode=b.dataset.k;document.querySelectorAll('#stTabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));stats()});
   document.querySelectorAll('#ldTabs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===S.metric));
   document.querySelectorAll('#tsTabs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===S.ts));
@@ -1393,6 +1399,10 @@ const PNOUN={A:['player','players'],G:['guard','guards'],F:['forward','forwards'
 const desc=n=>`${PNOUN[S.pos][n===1?0:1]}${S.gp?` with ${S.gp}+ games`:''} ${scope()}${S.pos==='U'?', position not specified':''}`;
 const scope=()=>(S.part!=='all'?(S.team>=0?'at '+TEAMS[S.team]+', ':'')+'in the '+PNAME[S.part]:S.team>=0?'at '+TEAMS[S.team]:S.stg?'at '+stn(S.stg)+(S.lc?' in '+(CN[S.lc]||S.lc):''):S.lc?'at teams in '+(CN[S.lc]||S.lc):'in the competition')+(S.cit?', with '+(CN[S.cit]||S.cit)+' citizenship':'')+(S.age?`, aged ${S.age}–${S.age+4}`:'')+(S.ch?(S.ch==='y'?', trained in Switzerland':', not trained in Switzerland'):'')+(S.yc?', '+ycTxt():'');
 let VTEAM=null;   // team at the last update: a change of main team resets the comparison (not on first load, so shared links keep it)
+// the Filters button ("Filters · 2 active") and Clear filters
+function fCount(){document.getElementById('fClr').disabled=!filtOn()&&!S.gp&&S.part==='all'&&!S.q;
+  const na=[S.part!=='all',S.gp>0,S.stg,S.lc,S.team>=0,S.team>=0&&S.vs>=0,S.pos!=='A',S.cit,S.age,S.ch,S.yc,S.q].filter(Boolean).length;
+  document.getElementById('fTogL').textContent=na?`Filters · ${na} active`:'Filters'}
 function update(){
   requestAnimationFrame(()=>{snavSync();howtoSync()});   // after this redraw: section links and "How to read this" toggles
   if(VTEAM!==null&&S.team!==VTEAM)S.vs=-1;VTEAM=S.team;
@@ -1401,8 +1411,9 @@ function update(){
   P=D.filter(p=>p.gp>=S.gp&&posOk(p)&&ageOk(p)&&stgOk(p.t)&&(!S.lc||TC[p.t]===S.lc)&&(!S.cit||p.c.includes(S.cit))&&chOk(p)&&ycOk(p));
   // the standings race is hidden with position, citizenship or age filters; with a team selected it stays, that team in blue
   const rOff=S.pos!=='A'||!!S.cit||!!S.age||!!S.ch||!!S.yc||S.part==='po';document.getElementById('raceCard').hidden=rOff;if(rOff)stopRace();
-  // team scoring / efficiency are hidden with a position or age filter
-  const tOff=S.pos!=='A'||!!S.age;document.getElementById('teamCards').hidden=tOff;
+  // team scoring / efficiency are hidden with a player characteristic (position, citizenship, age, trained in Switzerland,
+  // seasons in the club): their numbers are about whole teams, not the players chosen
+  const tOff=S.pos!=='A'||!!S.cit||!!S.age||!!S.ch||!!S.yc;document.getElementById('teamCards').hidden=tOff;
   // situations, quarters and form: about teams, hidden like the team cards
   for(const id of ['sitCards','fmCard'])document.getElementById(id).hidden=tOff;if(!tOff){situations();quarters();form()}
   // results grid: about teams, so hidden while a player filter (citizenship, position or age) is on
@@ -1412,9 +1423,7 @@ function update(){
     const L=document.getElementById('fVsL'),fs=document.getElementById('fVsF'),on=S.team>=0;L.hidden=!on;const fg=document.getElementById('fgrid');fg.style.setProperty('--fn',[...fg.querySelectorAll(':scope>label')].filter(l=>!l.hidden).length);
     if(on){fs.innerHTML='<option value="-1">No comparison</option>'+TEAMS.map((t,i)=>i===S.team?'':`<option value="${i}">${esc(t)}</option>`).join('');fs.value=S.vs}
     fs.classList.toggle('act',on&&S.vs>=0)}
-  document.getElementById('fClr').disabled=!filtOn()&&!S.gp&&S.part==='all';
-  const na=[S.part!=='all',S.gp>0,S.stg,S.lc,S.team>=0,S.team>=0&&S.vs>=0,S.pos!=='A',S.cit,S.age,S.ch,S.yc].filter(Boolean).length;
-  document.getElementById('fTogL').textContent=na?`Filters · ${na} active`:'Filters';
+  fCount();
   for(const [id,on] of [['fPart',S.part!=='all'],['fGp',S.gp>0],['fStg',S.stg],['fLc',S.lc],['fTeam',S.team>=0],['fPos',S.pos!=='A'],['fCit',S.cit],['fAge',S.age],['fCh',S.ch],['fYc',S.yc]])document.getElementById(id).classList.toggle('act',!!on);
   headline();
   toURL();
