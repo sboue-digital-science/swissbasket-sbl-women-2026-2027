@@ -820,11 +820,30 @@ const TSTEPS=[
    el:()=>{const L=document.getElementById('rsL');if(!L.hidden)return L.querySelector('.rgls a')?.closest('.rsr')||L;return document.querySelector('#rsT a.rgl')?.closest('td')||document.getElementById('rsT')}},
   {t:'Team statistics',x:()=>`Choose a statistic to rank the teams${EVPH()?'; the i next to it explains it':''}. The radar beside it shows each team’s profile, and the i on each axis explains that statistic.`,
    el:()=>{const c=document.getElementById('teTabs');const ps=c.parentElement.querySelector('.psel:not([hidden])');return ps||c}},
+  // the definition of a statistic, opened for real: the i next to the dropdown (phones) or on a radar axis
+  {t:'What each statistic means',x:()=>`Every statistic has a definition: ${EVPH()?'tap the i next to the list (or on a radar axis)':'click the i on a radar axis (the list shows its definition under it)'} to read it.`,
+   el:()=>{const c=document.getElementById('teTabs').closest('.card');if(EVPH()){const w=c.querySelector('.psel:not([hidden])');return w?[w,w.querySelector('.pinfo')]:null}const g=c.querySelector('.rinf');return g?[g,c.querySelector('.rpop')]:null},
+   prep:()=>{const c=document.getElementById('teTabs').closest('.card');if(EVPH()){const b=c.querySelector('.psel:not([hidden]) .pib');if(b&&b.getAttribute('aria-expanded')!=='true')b.click()}
+     else{const g=c.querySelector('.rinf');if(g)g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
+     return()=>{c.querySelectorAll('.pinfo:not([hidden]),.rpop:not([hidden])').forEach(x=>x.hidden=true);c.querySelectorAll('.pib').forEach(b=>b.setAttribute('aria-expanded','false'))}}},
+  // shown for real: the selected team (or the current leader) game by game; the page goes back to how it was afterwards
+  {t:'A team over time',x:()=>`Switch to “Evolution over time” to see the statistic game by game, shown here for ${TEAMS[S.team]}, with the team’s average.`,
+   el:()=>document.getElementById('tv2').parentElement,
+   prep:()=>{const was={team:S.team,vs:S.vs,v2:S.v2},lead=RF.length?RF[RF.length-1].st[0].i:0;if(S.team<0){S.team=lead;S.vs=-1}S.v2='time';fillTeams();update();
+     return()=>{S.team=was.team;S.vs=-1;S.v2=was.v2;fillTeams();update();if(was.vs>=0){S.vs=was.vs;update()}}}},
+  // two teams compared, briefly: the leader and the second, highlighted in their colours
+  {t:'Compare two teams',x:()=>`Choose a team, then a second one in “Compare with”: both are highlighted in their colours in every chart, here ${TEAMS[S.team]} and ${TEAMS[S.vs]}.`,
+   el:()=>document.getElementById('teTabs').closest('.card').querySelector('.rad'),
+   prep:()=>{const was={team:S.team,vs:S.vs,v2:S.v2},st=RF.length?RF[RF.length-1].st:[];if(st.length<2)return;S.team=st[0].i;S.vs=-1;S.v2='cmp';fillTeams();update();S.vs=st[1].i;update();
+     return()=>{S.team=was.team;S.vs=-1;S.v2=was.v2;fillTeams();update();if(was.vs>=0){S.vs=was.vs;update()}}}},
   {t:'How to read this',x:()=>'Under each title: one line on what the chart shows, an instruction in this colour, and “How to read this” for the details.',el:()=>[...document.querySelectorAll('#teamCards .howto, .card .howto')].find(b=>b.offsetParent)},
   {t:'Sort the tables',x:()=>`Click any column title to sort; the sorted column is highlighted.${EVPH()?' “Show all columns” brings back every statistic.':''}`,el:()=>document.querySelector('#stT thead tr')},
-  {t:'A team over time',x:()=>'With a team selected, switch to “Evolution over time” to see the statistic game by game, with the team’s average.',el:()=>document.getElementById('tv2')},
-  {t:'A player over time',x:()=>'Click a player’s name to see her statistics game by game, and her shooting map.',el:()=>document.querySelector('#stT .pbtn')},
+  // the popup of the table's first player opens during this stop, and closes after it
+  {t:'A player over time',x:()=>`Click a player’s name to open this: her statistics game by game (choose the statistic above the chart), and her shooting map.`,
+   el:()=>EVPH()?document.getElementById('plzTabs'):[document.getElementById('plzTabs'),document.getElementById('plzC')],
+   prep:()=>{const b=document.querySelector('#stT .pbtn');if(!b)return;PLZ=+b.dataset.pi;plOpen();return()=>{if(!document.getElementById('plz').hidden)plClose()}}},
   {t:'Where the teams play',x:()=>'Click a dot or a town’s name to select its team.',el:()=>document.getElementById('map')},
+  {t:'Share and dark mode',x:()=>'Share sends a link to exactly what you are looking at, filters and views included. The other button switches between light and dark mode. You can replay this tour any time from “Take the tour”.',el:()=>[document.getElementById('shB'),document.getElementById('thB')]},
 ];
 let TOUR=null;
 function tourStart(){
@@ -844,18 +863,20 @@ function tourGo(i,dir){
   if(!TOUR)return;if(i>=TSTEPS.length)return tourEnd();if(i<0)return;
   if(TOUR.undo){TOUR.undo();TOUR.undo=null}
   const st=TSTEPS[i];TOUR.undo=st.prep?st.prep()||null:null;const el=st.el();
-  if(!el||!el.offsetParent&&getComputedStyle(el).position!=='fixed'){if(TOUR.undo){TOUR.undo();TOUR.undo=null}return tourGo(i+dir,dir)}   // not shown: skip
-  TOUR.i=i;TOUR.el=el;
+  const els=[].concat(el||[]).filter(Boolean);
+  if(!els.length||els.some(e=>!e.getClientRects().length)){if(TOUR.undo){TOUR.undo();TOUR.undo=null}return tourGo(i+dir,dir)}   // not shown: skip
+  TOUR.i=i;TOUR.el=els;
   TOUR.pop.querySelector('.tour-n').textContent=`${i+1} of ${TSTEPS.length}`;TOUR.pop.querySelector('#tourT').textContent=st.t;TOUR.pop.querySelector('.tour-t').textContent=st.x();
   TOUR.pop.querySelector('.tour-back').hidden=i===0;TOUR.pop.querySelector('.tour-next').textContent=i===TSTEPS.length-1?'Finish':'Next';
   // jump to the stop (a smooth scroll over a long page can end after the card is placed), then fade the card in
-  el.scrollIntoView({block:'center',behavior:'auto'});
+  els[0].scrollIntoView({block:els[0].getBoundingClientRect().height>innerHeight*.6?'start':'center',behavior:'auto'});
+  if(getComputedStyle(els[0].closest('.evz')||els[0]).position!=='fixed'){const fb=document.getElementById('fbar'),off=fb&&!fb.contains(els[0])?fb.getBoundingClientRect().bottom:0,t=Math.min(...els.map(e=>e.getBoundingClientRect().top));if(t<off+14)scrollBy(0,t-off-14)}
   TOUR.pop.classList.remove('in');tourPlace();requestAnimationFrame(()=>{tourPlace();TOUR&&TOUR.pop.classList.add('in')});
   TOUR.pop.querySelector('.tour-next').focus({preventScroll:true});
 }
 function tourPlace(){
   if(!TOUR||!TOUR.el)return;
-  const r=TOUR.el.getBoundingClientRect(),pad=6,W=innerWidth,H=innerHeight,h=TOUR.hole,p=TOUR.pop;
+  const rs=TOUR.el.map(e=>e.getBoundingClientRect()),r={left:Math.min(...rs.map(q=>q.left)),top:Math.min(...rs.map(q=>q.top)),right:Math.max(...rs.map(q=>q.right)),bottom:Math.max(...rs.map(q=>q.bottom))};r.width=r.right-r.left;r.height=r.bottom-r.top;const pad=6,W=innerWidth,H=innerHeight,h=TOUR.hole,p=TOUR.pop;
   Object.assign(h.style,{left:r.left-pad+'px',top:r.top-pad+'px',width:r.width+2*pad+'px',height:r.height+2*pad+'px'});
   const pw=Math.min(340,W-24);p.style.width=pw+'px';const ph=p.offsetHeight;
   // below the highlighted part if it fits, else above, else over the bottom of the screen
