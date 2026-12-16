@@ -819,7 +819,7 @@ const tourPair=()=>{const st=RF.length?RF[RF.length-1].st.map(t=>t.i):[];for(let
 
 const TSTEPS=[
   {t:'Pick a team',x:()=>`Start here: choose a team${TOUCH()?'':' in the filters'} to follow it through every chart, or compare it with a second team. The other filters narrow down the players (position, citizenship, age…).`,
-   el:()=>document.getElementById('fTeam').closest('label'),prep:()=>{const fb=document.getElementById('fbar'),ft=document.getElementById('fTog');if(getComputedStyle(ft).display!=='none'&&!fb.classList.contains('open')){ft.click();return()=>{if(fb.classList.contains('open'))ft.click()}}}},
+   el:()=>document.getElementById('fgrid'),prep:()=>{const fb=document.getElementById('fbar'),ft=document.getElementById('fTog');if(getComputedStyle(ft).display!=='none'&&!fb.classList.contains('open')){ft.click();return()=>{if(fb.classList.contains('open'))ft.click()}}}},
   {t:'The standings race',x:()=>'Press Play to watch the standings change game day by game day, or drag the slider to any date.',el:()=>document.querySelector('#raceCard .rctl')},
   {t:'Results and calendar',x:()=>`Every game, with the winner in bold. The icons open the box score (FIBA LiveStats) and the game video, when there is one.${document.getElementById('rsL').hidden?'':' Switch between Played and To play for the coming games and their times.'}`,
    el:()=>{const L=document.getElementById('rsL');if(!L.hidden)return L.querySelector('.rgls a')?.closest('.rsr')||L;return document.querySelector('#rsT a.rgl')?.closest('td')||document.getElementById('rsT')}},
@@ -831,7 +831,7 @@ const TSTEPS=[
    prep:()=>{const c=document.getElementById('teTabs').closest('.card'),g=c.querySelector('.rinf');if(g)g.dispatchEvent(new MouseEvent('click',{bubbles:true}));
      return()=>c.querySelectorAll('.rpop:not([hidden])').forEach(x=>x.hidden=true)}},
   {t:'All teams side by side',x:()=>`The bars rank every team on the chosen statistic; the dashed line is the league average. ${TOUCH()?'Tap':'Click'} a team to select it.`,
-   el:()=>document.getElementById('teams2')},
+   el:()=>document.getElementById('tv2').parentElement},   // from the view switch down to the bars, as in the next stop
   // shown for real: the selected team (or the current leader) game by game; the page goes back to how it was afterwards
   {t:'A team over time',x:()=>`Switch to “Evolution over time” to see the statistic game by game, shown here for ${TEAMS[S.team]}, with the team’s average.`,
    el:()=>document.getElementById('tv2').parentElement,
