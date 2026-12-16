@@ -1452,6 +1452,13 @@ function counts(){
   const cs=document.getElementById('fCit');cs._all=cs._all||[...cs.options];
   for(const o of cs._all){if(!o.value)continue;const n=cc.get(o.value)||0;o.textContent=`${cname(o.value)} (${n})`;o.disabled=false;o._n=n}
   cs.replaceChildren(...cs._all.filter(o=>!o.value||o._n||o.value===S.cit));cs.value=S.cit;
+  // the other player filters the same way: each choice with its number of players (given the other filters); empty choices removed
+  const oc=(id,skip,allV,cur,test)=>{const sel=document.getElementById(id);sel._all=sel._all||[...sel.options].map(o=>(o._lab=o.textContent,o));const ps=D.filter(p=>mt(p,[skip]));
+    for(const o of sel._all){if(o.value===allV)continue;o._n=ps.filter(p=>test(p,o.value)).length;o.textContent=`${o._lab} (${o._n})`}
+    sel.replaceChildren(...sel._all.filter(o=>o.value===allV||o._n||o.value===String(cur)));sel.value=String(cur)};
+  oc('fPos','pos','A',S.pos,(p,v)=>p.p===v);
+  oc('fAge','age','0',S.age,(p,v)=>p.age!=null&&Math.floor(p.age)>=+v&&Math.floor(p.age)<=+v+4);
+  oc('fCh','ch','',S.ch,(p,v)=>v==='y'?p.ch===true:p.ch===false);
 }
 const inScope=p=>S.team<0||p.t===S.team;
 function figs(){
