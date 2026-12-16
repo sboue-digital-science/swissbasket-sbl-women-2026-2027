@@ -388,6 +388,10 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
 @media(max-width:860px){.grid,.grid2{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){#sc{min-height:380px}#map{min-height:340px}.figs div{border-right:0;border-bottom:1px solid var(--line)}}
 @media(prefers-reduced-motion:reduce){.tip,.ftog .chev{transition:none}}
+:root[data-theme=dark] .tour-hole{box-shadow:0 0 0 2px var(--hint),0 0 0 9999px rgba(255,255,255,.4)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tour-hole{box-shadow:0 0 0 2px var(--hint),0 0 0 9999px rgba(255,255,255,.4)}}
+:root[data-theme=dark] .tour-pop{box-shadow:0 0 0 1px rgba(255,255,255,.25),0 10px 30px rgba(0,0,0,.5)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tour-pop{box-shadow:0 0 0 1px rgba(255,255,255,.25),0 10px 30px rgba(0,0,0,.5)}}
 </style>
 </head>
 <body>
