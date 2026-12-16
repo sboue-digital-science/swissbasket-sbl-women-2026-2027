@@ -1456,7 +1456,7 @@ function pickTeam(i){S.team=S.team===i?-1:i;if(S.team<0||S.vs===S.team)S.vs=-1;i
 // teams in it; clicking that dot (or its name) zooms in until its teams are apart. Clicking a single dot or a town's name selects the team.
 let MPSIDE=60,MZ={s:1,tx:0,ty:0},MZsize='',MZraf=0,MZT=null;   // MZ: current zoom (scale + translate); MZT: the teams of the group zoomed to (null: whole map)
 const MTW=(()=>{let c=null;return(t,fs,b)=>{if(!c)c=document.createElement('canvas').getContext('2d');c.font=`${b?700:400} ${fs}px "Open Sans",system-ui,sans-serif`;return c.measureText(t).width}})();
-function mapDraw(o){   // o: {cls(m) → fill colour, bold(m) → true for the selected/compared teams, tip(m,name) → popup html, pick(team), side(name,W) → preferred label side or ''}
+function mapDraw(o){   // o: {col(team) → its dot colour, bold(m) → true for the selected/compared teams, tip(m,name) → popup html, pick(team), side(name,W) → preferred label side or ''}
   const box=document.getElementById('map'),svg=box.querySelector('svg');
   let W=box.clientWidth,H=box.clientHeight,pad=W<520?18:34;
   const ix=TEAMS.map((t,i)=>i).filter(i=>CITY[i]),ll=i=>[CITY[i][2],CITY[i][1]];
@@ -1482,7 +1482,7 @@ function mapDraw(o){   // o: {cls(m) → fill colour, bold(m) → true for the s
   ix.forEach((a,u)=>ix.forEach((b,v)=>{if(v>u){const p=at(B.get(a),Z),q=at(B.get(b),Z);if(Math.hypot(p[0]-q[0],p[1]-q[1])<thr)par.set(find(a),find(b))}}));
   const cl=[...d3.group(ix,find).values()].map(m=>{const top=m.reduce((a,b)=>(CITY[b][3]||0)>(CITY[a][3]||0)?b:a),same=new Set(m.map(i=>CITY[i][0])).size===1;
     return{m,n:m.length,grp:!same,name:CITY[top][0],x:d3.mean(m,i=>B.get(i)[0]),y:d3.mean(m,i=>B.get(i)[1])}});
-  cl.forEach(d=>{d.r=d.grp?base*1.9+(d.n>2?2:0):base*Math.sqrt(d.n);d.fill=o.cls(d.m);d.b=o.bold(d.m)});
+  cl.forEach(d=>{d.r=d.n>1?base*1.9+(d.n>2?2:0):base;d.m.sort((a,b)=>CITY[a][2]-CITY[b][2]);d.b=o.bold(d.m)});
   cl.sort((a,b)=>b.r-a.r);
   // labels: each name goes where it overlaps least with the names already placed and with the dots (the preferred side first if given,
   // then right, left, above, below, then the four corners); names stay inside the map
@@ -1499,16 +1499,21 @@ function mapDraw(o){   // o: {cls(m) → fill colour, bold(m) → true for the s
   const mb=document.getElementById('mapBtn');mb.hidden=!MZT;mb.textContent='Show the whole map';mb.onclick=()=>{MZT=null;hideTip();map()};
   let s=`<defs><clipPath id="mclip"><rect width="${W}" height="${H}" rx="8"/></clipPath></defs><g clip-path="url(#mclip)"><rect width="${W}" height="${H}" fill="var(--sea)"/>`;
   s+='<g id="mz">'+GEO.features.map(f=>path(f)).filter(Boolean).map(d=>`<path d="${d}" fill="var(--land)" stroke="var(--bg)" stroke-width=".8" vector-effect="non-scaling-stroke"/>`).join('')+'</g>';
-  s+=cl.map((d,k)=>`<circle class="md" data-k="${k}" r="${d.r}" fill="${d.fill}"${d.grp?' stroke="var(--bg)" stroke-width="1.5"':''}/>`).join('');
-  s+=cl.map((d,k)=>d.grp?`<text class="mn" data-k="${k}" text-anchor="middle" dy=".35em" font-size="10.5" font-weight="700" fill="#fff" pointer-events="none">${d.n}</text>`:'').join('');
+  // dots in the team's colour; a dot for several teams is split into one slice per team, each in its club's colour (two teams: halves,
+  // the team further west on the left)
+  const ring='stroke="light-dark(rgba(0,0,0,.35),rgba(255,255,255,.55))" stroke-width=".8"';
+  const slices=d=>{const n=d.n,R=d.r,pt=a=>`${(R*Math.sin(a)).toFixed(2)},${(-R*Math.cos(a)).toFixed(2)}`;
+    return d.m.map((i,j)=>{const a0=Math.PI*(1+2*j/n),a1=Math.PI*(1+2*(j+1)/n);   // from the bottom, clockwise: first slice on the left
+      return`<path d="M0,0L${pt(a0)}A${R},${R} 0 ${a1-a0>Math.PI?1:0} 1 ${pt(a1)}Z" fill="${o.col(i)}"/>`}).join('')+`<circle r="${R}" fill="none" ${ring}/>`+(n>1?`<line x1="0" y1="${-R}" x2="0" y2="${R}" stroke="var(--bg)" stroke-width="1" ${n>2?'display="none"':''}/>`:'')};
+  s+=cl.map((d,k)=>`<g class="md" data-k="${k}">${d.n>1?slices(d):`<circle r="${d.r}" fill="${o.col(d.m[0])}" ${ring}/>`}</g>`).join('');
   s+=cl.map((d,k)=>`<text class="ml" data-k="${k}" text-anchor="${d.an}" dy=".32em" font-size="${fs}" font-weight="${d.b?700:400}" fill="var(--ink)" paint-order="stroke" stroke="var(--bg)" stroke-width="4" style="cursor:pointer">${esc(d.name)}${d.grp?`<tspan fill="var(--ink2)" font-weight="400"> (${d.n})</tspan>`:''}</text>`).join('');
   s+=cl.map((d,k)=>`<circle class="mh" data-k="${k}" r="${Math.max(12,d.r+4)}" fill="transparent" style="cursor:pointer"/>`).join('');
   s+='</g>';
   svg.innerHTML=s;
   // place everything for a zoom state z, then animate from the current state to the target
-  const mz=svg.querySelector('#mz'),dots=[...svg.querySelectorAll('.md,.mh,.mn')],labs=[...svg.querySelectorAll('.ml')];
+  const mz=svg.querySelector('#mz'),dots=[...svg.querySelectorAll('.md,.mh')],labs=[...svg.querySelectorAll('.ml')];
   const apply=z=>{mz.setAttribute('transform',`translate(${z.tx},${z.ty}) scale(${z.s})`);
-    for(const c of dots){const d=cl[+c.dataset.k],[X,Y]=at([d.x,d.y],z);if(c.tagName==='text'){c.setAttribute('x',X);c.setAttribute('y',Y)}else{c.setAttribute('cx',X);c.setAttribute('cy',Y)}}
+    for(const c of dots){const d=cl[+c.dataset.k],[X,Y]=at([d.x,d.y],z);if(c.tagName==='g')c.setAttribute('transform',`translate(${X},${Y})`);else{c.setAttribute('cx',X);c.setAttribute('cy',Y)}}
     for(const t of labs){const d=cl[+t.dataset.k],[X,Y]=at([d.x,d.y],z);t.setAttribute('x',X+d.ox);t.setAttribute('y',Y+d.oy)}};
   cancelAnimationFrame(MZraf);
   const key=W+'x'+H,from=MZsize===key?MZ:Z;MZsize=key;
@@ -1532,7 +1537,8 @@ function map(){
   // label sides: Aarau's name on the left (Zürich is just to its right); Monthey's under its dot (Vétroz to its right, Geneva to its left);
   // phones: the map is small, so Geneva's name also goes under its dot and Baden's above
   const r=mapDraw({
-    cls:m=>on?(c(m)?'var(--hi)':vsOn&&m.includes(S.vs)?'var(--vs)':'var(--lo)'):'var(--all)',
+    // each team's dot in its club colour; with a filter on, only the teams it concerns (with matching players; the selected and compared teams)
+    col:i=>!on?TCOL(TCODE[i]):S.team>=0?(i===S.team&&cnt.get(i)?'var(--hi)':vsOn&&i===S.vs?'var(--vs)':'var(--lo)'):cnt.get(i)?TCOL(TCODE[i]):'var(--lo)',
     bold:m=>m.includes(S.team)||(vsOn&&m.includes(S.vs)),
     tip:d=>`<b>${d.grp?`${d.n} teams around ${esc(d.name)}`:esc(d.name)}</b><br>`+d.m.map(i=>esc(TEAMS[i])+(d.grp?` (${esc(CITY[i][0])})`:'')+(on?` — ${cnt.get(i)||0} matching`:'')).join('<br>')+(d.grp?'<br><i>Click to zoom in</i>':''),
     pick:pickTeam,
@@ -1541,7 +1547,7 @@ function map(){
   document.getElementById('mpS').textContent=(on?`Coloured: places whose teams have ${desc(2)}${top?`; most in ${top[0]} (${top[1]})`:''}. `:`The ${TEAMS.length} teams and their home towns. `)+
     (r.groups?'Teams whose towns are too close to tell apart share a bigger dot showing how many they are. ':'')+(r.zoomed?'Zoomed in to a group of towns. ':'')+
     (r.groups?'Click a bigger dot or its name to zoom in, a dot or a town’s name to select its team.':'Click a dot or a town’s name to select its team.');
-  document.getElementById('mpKey').innerHTML=on?`<span><i style="background:var(--hi)"></i>${S.team>=0?LOGO(S.team)+esc(TEAMS[S.team]):'Has matching players'}</span>${vsOn?`<span><i style="background:var(--vs)"></i>${LOGO(S.vs)}${esc(TEAMS[S.vs])}</span>`:''}<span><i style="background:var(--lo)"></i>${S.team>=0?'Other teams':'None'}</span>`:'';
+  document.getElementById('mpKey').innerHTML=on?(S.team>=0?`<span><i style="background:var(--hi)"></i>${LOGO(S.team)+esc(TEAMS[S.team])}</span>`:'<span>In club colours: teams with matching players</span>')+`${vsOn?`<span><i style="background:var(--vs)"></i>${LOGO(S.vs)}${esc(TEAMS[S.vs])}</span>`:''}<span><i style="background:var(--lo)"></i>${S.team>=0?'Other teams':'None'}</span>`:'';
 }
 // citizenships: name and flag on the axis, then a bar with its share of the players (the longest bar leaves room for its label, 5.7em)
 const cbar=(n,N,mx,st)=>{const v=n/(N||1);return`<div class="cb"><div class="bar" style="width:calc((100% - 5.7em) * ${(v/mx).toFixed(4)});min-width:${v?2:0}px;${st}"></div><span>${v>0&&v<.005?'<1%':pct(v)} <small>(${n}/${N})</small></span></div>`};   // share, then (players / all players)
