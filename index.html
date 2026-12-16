@@ -266,7 +266,7 @@ html.teamsel svg .rsel{stroke:var(--hi);stroke-width:2.2px}
 html.teamsel .bar:not([style*="var(--lo)"]){box-shadow:0 0 0 .25px var(--hiLine)}
 .rsw{overflow-x:auto;-webkit-overflow-scrolling:touch}.rsw[hidden]{display:none}
 /* phones: the results as a list of games by game day (newest first), with box-score and video links */
-.rsl .tabs{margin:4px 0 6px}.rsl h3{font-size:12.5px;font-weight:600;color:var(--ink2);margin:16px 0 4px}
+.rsl{max-width:640px}.rsl .tabs{margin:4px 0 6px}.rsl h3{font-size:12.5px;font-weight:600;color:var(--ink2);margin:16px 0 4px}
 .rsr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) var(--lkw,auto);align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line)}
 .rtm{font:inherit;font-size:14px;background:none;border:0;padding:0;color:var(--ink);display:flex;align-items:center;gap:6px;cursor:pointer;min-width:0}.rtm.h{justify-content:flex-end}.rtm.a{justify-content:flex-start}.rtm.w{font-weight:700}.rtm .lg{width:18px;height:18px;flex:none}
 .rsc{font-weight:600;font-variant-numeric:tabular-nums;padding:3px 8px;border-radius:6px;min-width:64px;text-align:center;font-size:14px}.rsc.up{background:light-dark(#e8e9ec,#2a2c31);color:var(--ink2);font-weight:400;font-size:12.5px;line-height:1.25}.rsc .rtime{display:block;font-weight:600;color:var(--ink);font-size:13px}
@@ -952,7 +952,8 @@ let INK=[];
 function results(){
   INK=TEAMS.map((n,i)=>TSEL[TCODE[i]]&&lumOf(TSEL[TCODE[i]])>.25?'#111214':'#fff');
   const T=document.getElementById('rsT');if(!T||!FIX.length)return;
-  const narrow=document.getElementById('resCard').clientWidth<600,sel=S.team,ix=d3.range(TEAMS.length).sort((a,b)=>TCODE[a].localeCompare(TCODE[b]));   // rows and columns by 3-letter code
+  // the list of games instead of the grid: phones, and tablets held upright (portrait, up to 1100 px wide)
+  const narrow=document.getElementById('resCard').clientWidth<600||matchMedia('(orientation:portrait) and (max-width:1100px) and (pointer:coarse)').matches,sel=S.team,ix=d3.range(TEAMS.length).sort((a,b)=>TCODE[a].localeCompare(TCODE[b]));   // rows and columns by 3-letter code
   const FP=FIX.filter(f=>!f.po),g=d3.group(FP,f=>f.h+'-'+f.a),ddm=d3.timeFormat('%d-%b-%y');
   // comparison: the compared team's row, column and games are highlighted too (its colour), not dimmed
   const vs=sel>=0&&vsLine()?S.vs:-1,inv=(h,a,t)=>t>=0&&(h===t||a===t),hc=i=>i===sel?'on':i===vs?'on2':'';
