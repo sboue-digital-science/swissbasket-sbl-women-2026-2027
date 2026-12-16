@@ -1137,7 +1137,7 @@ function stats(){
   if(!ps.length)T.innerHTML+=`<tbody><tr><td colspan="${COLS.length}" class="empty">No players match these filters.</td></tr></tbody>`;
   T.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(k==='rk')return;ST.dir=ST.k===k?-ST.dir:(k==='n'||k==='t'||k==='age'?1:-1);ST.k=k;stats()});
   const nv=vsOn?ps.filter(p=>p.t===S.vs).length:0;
-  document.getElementById('stS').textContent=`${vsOn?`${ps.length-nv} ${desc(ps.length-nv)} and ${nv} from ${TEAMS[S.vs]} for comparison (each team marked in its colour)`:`${ps.length} ${desc(ps.length)}`}${S.q?`, matching “${document.getElementById('stQ').value.trim()}”`:''}${pm?', with at least 40 minutes played (fewer minutes give unreliable per-40 figures)':''}. ${avg?'Averages per game played':pm?'Per 40 minutes on court (the Min column shows season minutes)':'Season totals'}; FG, 3-pt and FT show ${avg?'shots made per game':pm?'shots made per 40 minutes':'made/attempted'}. Age = ${new Date().getFullYear()} minus year of birth; SBL seasons counts this one. Games: games in which the player got on court / games in which she was on the game sheet (box score). Trained in CH: “formé en Suisse”, from the team’s roster on swiss.basketball. Years in club: consecutive seasons at her club up to this one, youth and reserve teams included (from her profile, which lists the seasons in which she was registered for a competition since about 2012); Ravens de Genève LPLO counts Lancy PLO. Team: 3-letter code${EVPH()?'':' (hover for the name)'}. Fouls = fouls committed; fouls drawn = fouls committed against the player. +/−: the team’s points difference while the player is on court. Click a column title to sort, or a name to see the player’s evolution over time, game by game.`;
+  document.getElementById('stS').textContent=`${vsOn?`${ps.length-nv} ${desc(ps.length-nv)} and ${nv} from ${TEAMS[S.vs]} for comparison (each team marked in its colour)`:`${ps.length} ${desc(ps.length)}`}${pm?', with at least 40 minutes played (fewer minutes give unreliable per-40 figures)':''}. ${avg?'Averages per game played':pm?'Per 40 minutes on court (the Min column shows season minutes)':'Season totals'}; FG, 3-pt and FT show ${avg?'shots made per game':pm?'shots made per 40 minutes':'made/attempted'}. Age = ${new Date().getFullYear()} minus year of birth; SBL seasons counts this one. Games: games in which the player got on court / games in which she was on the game sheet (box score). Trained in CH: “formé en Suisse”, from the team’s roster on swiss.basketball. Years in club: consecutive seasons at her club up to this one, youth and reserve teams included (from her profile, which lists the seasons in which she was registered for a competition since about 2012); Ravens de Genève LPLO counts Lancy PLO. Team: 3-letter code${EVPH()?'':' (hover for the name)'}. Fouls = fouls committed; fouls drawn = fouls committed against the player. +/−: the team’s points difference while the player is on court. Click a column title to sort, or a name to see the player’s evolution over time, game by game.`;
 }
 // ---- results grid: home teams down the side, away teams across ----
 const lumOf=c=>{const pr=document.createElement('i');pr.style.color=c;document.body.appendChild(pr);const m=getComputedStyle(pr).color.match(/[\d.]+/g).map(Number);pr.remove();
@@ -1406,7 +1406,7 @@ function fillTeams(){
 }
 const PNOUN={A:['player','players'],G:['guard','guards'],F:['forward','forwards'],C:['center','centers'],U:['player','players']};
 const desc=n=>`${PNOUN[S.pos][n===1?0:1]}${S.gp?` with ${S.gp}+ games`:''} ${scope()}${S.pos==='U'?', position not specified':''}`;
-const scope=()=>(S.part!=='all'?(S.team>=0?'at '+TEAMS[S.team]+', ':'')+'in the '+PNAME[S.part]:S.team>=0?'at '+TEAMS[S.team]:S.stg?'at '+stn(S.stg)+(S.lc?' in '+(CN[S.lc]||S.lc):''):S.lc?'at teams in '+(CN[S.lc]||S.lc):'in the competition')+(S.cit?', with '+(CN[S.cit]||S.cit)+' citizenship':'')+(S.age?`, aged ${S.age}–${S.age+4}`:'')+(S.ch?(S.ch==='y'?', trained in Switzerland':', not trained in Switzerland'):'')+(S.yc?', '+ycTxt():'');
+const scope=()=>(S.part!=='all'?(S.team>=0?'at '+TEAMS[S.team]+', ':'')+'in the '+PNAME[S.part]:S.team>=0?'at '+TEAMS[S.team]:S.stg?'at '+stn(S.stg)+(S.lc?' in '+(CN[S.lc]||S.lc):''):S.lc?'at teams in '+(CN[S.lc]||S.lc):'in the competition')+(S.cit?', with '+(CN[S.cit]||S.cit)+' citizenship':'')+(S.age?`, aged ${S.age}–${S.age+4}`:'')+(S.ch?(S.ch==='y'?', trained in Switzerland':', not trained in Switzerland'):'')+(S.yc?', '+ycTxt():'')+(S.q?`, matching “${document.getElementById('fQ').value.trim()}”`:'');
 let VTEAM=null;   // team at the last update: a change of main team resets the comparison (not on first load, so shared links keep it)
 // the Filters button ("Filters · 2 active") and Clear filters
 function fCount(){document.getElementById('fClr').disabled=!filtOn()&&!S.gp&&S.part==='all'&&!S.q;
@@ -1438,7 +1438,7 @@ function update(){
   headline();
   toURL();
 }
-const mt=(p,skip)=>p.gp>=S.gp&&(skip.includes('pos')||posOk(p))&&(skip.includes('age')||ageOk(p))&&(skip.includes('stg')||stgOk(p.t))&&(skip.includes('lc')||!S.lc||TC[p.t]===S.lc)&&(skip.includes('cit')||!S.cit||p.c.includes(S.cit))&&(skip.includes('ch')||chOk(p))&&(skip.includes('yc')||ycOk(p))&&(skip.includes('team')||S.team<0||p.t===S.team);
+const mt=(p,skip)=>p.gp>=S.gp&&(skip.includes('pos')||posOk(p))&&(skip.includes('age')||ageOk(p))&&(skip.includes('stg')||stgOk(p.t))&&(skip.includes('lc')||!S.lc||TC[p.t]===S.lc)&&(skip.includes('cit')||!S.cit||p.c.includes(S.cit))&&(skip.includes('ch')||chOk(p))&&(skip.includes('yc')||ycOk(p))&&(skip.includes('q')||qOk(p))&&(skip.includes('team')||S.team<0||p.t===S.team);
 function counts(){
   const cname=k=>CN[k]||k;
   const tt=[...new Set(D.filter(p=>mt(p,['stg','team'])).map(p=>p.t))],SL={1:'Qualifiers only',2:PO?'Main stage only':'Main stage',3:'Play-offs'};
@@ -1658,7 +1658,7 @@ function ages(){
 const stgOk=(i,v=S.stg)=>!v||(v===2&&!PO?STG[i]>=2:STG[i]===v);
 // looking at players: a player characteristic or a name search; the page then shows player-level sections only
 const plMode=()=>!!(S.pos!=='A'||S.cit||S.age||S.ch||S.yc||S.q);
-const filtOn=()=>S.team>=0||S.stg||S.lc||S.cit||S.pos!=='A'||S.age||S.ch||S.yc;
+const filtOn=()=>S.team>=0||S.stg||S.lc||S.cit||S.pos!=='A'||S.age||S.ch||S.yc||!!S.q;   // the name search counts as a selection too
 const STN={1:'qualifier-only teams',2:'main-stage teams',3:'play-off teams'};
 const stn=v=>v===2&&PO?'main-stage-only teams':STN[v];
 const flabel=()=>{const l=[S.team>=0?TEAMS[S.team]:S.lc?'Teams in '+(CN[S.lc]||S.lc)+(S.stg?' ('+stn(S.stg)+')':''):S.stg?stn(S.stg):'',S.cit?(CN[S.cit]||S.cit)+' citizens':'',S.pos!=='A'?{G:'guards',F:'forwards',C:'centers',U:'position not specified'}[S.pos]:'',S.age?`aged ${S.age}–${S.age+4}`:'',S.ch?(S.ch==='y'?'trained in Switzerland':'not trained in Switzerland'):'',S.yc?ycTxt():'',S.q?`players matching “${document.getElementById('fQ').value.trim()}”`:''].filter(Boolean).join(' · ');return l.charAt(0).toUpperCase()+l.slice(1)};
