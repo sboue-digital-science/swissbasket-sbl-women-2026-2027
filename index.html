@@ -394,6 +394,10 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tour-pop{box-shadow:0 0 0 1px rgba(255,255,255,.25),0 10px 30px rgba(0,0,0,.5)}}
 .iinv{width:min(440px,calc(100vw - 24px));align-items:flex-start;line-height:1.45}.iinv .tinv-x{margin-top:-4px}
 #plzX,#evzX{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}#plzX:hover,#evzX:hover{opacity:.85}#plzX:focus-visible,#evzX:focus-visible{outline:2px solid var(--hint);outline-offset:2px}
+/* computers: the player popup leaves the page visible, dimmed, around it */
+@media(min-width:900px) and (hover:hover){#plz{inset:5vh 5vw;border-radius:14px;box-shadow:0 0 0 100vmax rgba(10,11,14,.55),0 20px 60px rgba(0,0,0,.35);padding:22px 28px}}
+@media(min-width:900px) and (hover:hover){#plz{z-index:82}.tip{z-index:88}:root[data-theme=dark] #plz{box-shadow:0 0 0 1px rgba(255,255,255,.25),0 0 0 100vmax rgba(255,255,255,.3)}}
+@media(min-width:900px) and (hover:hover) and (prefers-color-scheme:dark){:root:not([data-theme=light]) #plz{box-shadow:0 0 0 1px rgba(255,255,255,.25),0 0 0 100vmax rgba(255,255,255,.3)}}
 </style>
 </head>
 <body>
@@ -2032,6 +2036,8 @@ function plShots(p){
     onHover(g,e=>showTip(e,`<b>${SZN[SHZ.z[i]]}</b><br>${c[0]}/${c[1]} · <b>${f1(c[1]?c[0]/c[1]*100:0)}%</b><br>${f1(c[1]/n*100)}% of her shots<br>League in this zone: ${f1(r[1]?r[0]/r[1]*100:0)}%`),'plsz'+i)});
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&PLZ!=null)plClose()});
+// a click on the dimmed page around the player popup closes it (and does nothing else)
+addEventListener('click',e=>{const o=document.getElementById('plz');if(PLZ==null||o.hidden||o.contains(e.target)||e.target.closest('.tip,.tour'))return;e.preventDefault();e.stopPropagation();plClose()},true);
 addEventListener('resize',()=>{if(PLZ!=null)plChart(D[PLZ])});
 {let tw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==tw){tw=innerWidth;if(S.team>=0)shareTree()}})}
 function evzOpen(){
