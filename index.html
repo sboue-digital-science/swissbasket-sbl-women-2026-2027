@@ -403,6 +403,12 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
 .filters input[type=search]{width:100%;text-transform:none;letter-spacing:normal;font-weight:400;-webkit-appearance:none;appearance:none}
 .filters input[type=search].act{border:2px solid #2EA6FF;padding:0 11px;background:#10273a}
 @media (min-width:701px) and (max-width:1100px),(min-width:701px) and (max-height:520px){.filters input[type=search]{height:34px;font-size:13.5px;padding:0 8px}.filters input[type=search].act{padding:0 7px}}
+/* filters in two groups: Teams (team, comparison, season part) and Players (name, characteristics, minimum games) */
+.fgh{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--bandink);align-self:end;line-height:44px;white-space:nowrap}
+@media(min-width:701px){.filters{grid-template-columns:auto repeat(8,minmax(0,1fr))!important;column-gap:10px}.fgh{grid-column:1;padding-right:6px}#fghP{border-top:0}
+  #fghT~label:has(#fTeam),#fVsL,#fPartL{grid-column:span 2}}   /* team names need the room */
+@media (min-width:701px) and (max-width:1100px),(min-width:701px) and (max-height:520px){.fgh{line-height:34px;font-size:11px}}
+@media(max-width:700px){.fgh{grid-column:1/-1;line-height:1.2;padding-top:4px}#fghP{padding-top:10px;border-top:1px solid rgba(255,255,255,.12);margin-top:4px}}
 </style>
 </head>
 <body>
@@ -416,12 +422,14 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
   <p id="lede"><span id="upd">Last updated 26 Nov 2026</span> · <span class="hint-in"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V4.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5v-2a1.5 1.5 0 0 1 3 0V12"/><path d="M14 10.5a1.5 1.5 0 0 1 3 0V12"/><path d="M17 11.5a1.5 1.5 0 0 1 3 0V16a6 6 0 0 1-6 6h-2h.208a6 6 0 0 1-5.012-2.7L7 19c-.312-.479-1.407-2.388-3.286-5.728a1.5 1.5 0 0 1 .536-2.022a1.867 1.867 0 0 1 2.28.28L8 13"/></svg>Pick a team or player characteristics to browse the data.</span> · <button type="button" class="tourb" id="tourB">Take the tour</button><span id="instS" hidden> · </span><button type="button" class="tourb" id="instB" hidden>Install as an app</button></p>
 </div></header>
 <div class="fbar" id="fbar"><button id="fTog" class="ftog" type="button" aria-expanded="false" aria-controls="fgrid"><span id="fTogL">Filters</span><span class="chev" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></span></button><div class="wrap filters" id="fgrid">
+    <span class="fgh" id="fghT">Teams</span>
     <label>Team<select id="fTeam"><option value="-1">All teams</option></select></label>
     <label id="fVsL" hidden>Compare with<select id="fVsF"></select></label>
-    <label id="fQL">Find a player<input type="search" id="fQ" placeholder="Name" aria-label="Find a player by name" autocomplete="off"></label>
     <label id="fPartL">Season part<select id="fPart"><option value="all">All</option><option value="pre">Preliminary phase</option><option value="po">Play-offs</option></select></label>
     <label hidden>Competition stage<select id="fStg"><option value="">All stages</option><option value="1">Qualifiers only</option><option value="2">Main stage</option><option value="3">Play-offs</option></select></label>
     <label hidden>League country<select id="fLc"><option value="">All countries</option></select></label>
+    <span class="fgh" id="fghP">Players</span>
+    <label id="fQL">Find a player<input type="search" id="fQ" placeholder="Name" aria-label="Find a player by name" autocomplete="off"></label>
     <label>Position<select id="fPos"><option value="A">All positions</option><option value="G">Guards</option><option value="F">Forwards</option><option value="C">Centers</option></select></label>
     <label>Citizenship<select id="fCit"><option value="">All citizenships</option></select></label>
     <label>Age range<select id="fAge"><option value="0">All ages</option></select></label>
@@ -718,7 +726,8 @@ function init(){
   initShare();
   document.getElementById('fVsF').onchange=e=>{S.vs=+e.target.value;update()};
   // "Find a player": in the filters and above the players table, the two boxes kept in step
-  const setQ=v=>{S.q=fold(v);for(const id of ['fQ','stQ']){const b=document.getElementById(id);if(b.value!==v)b.value=v}document.getElementById('fQ').classList.toggle('act',!!S.q);stats();scatter();fCount()};
+  let QT=null;const setQ=v=>{const was=plMode();S.q=fold(v);for(const id of ['fQ','stQ']){const b=document.getElementById(id);if(b.value!==v)b.value=v}document.getElementById('fQ').classList.toggle('act',!!S.q);
+    clearTimeout(QT);QT=setTimeout(update,was!==plMode()?250:150)};
   for(const id of ['fQ','stQ'])document.getElementById(id).oninput=e=>setQ(e.target.value);
   document.querySelectorAll('#stTabs button').forEach(b=>b.onclick=()=>{ST.mode=b.dataset.k;document.querySelectorAll('#stTabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));stats()});
   document.querySelectorAll('#ldTabs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===S.metric));
@@ -837,7 +846,7 @@ const tourPair=()=>{const st=RF.length?RF[RF.length-1].st.map(t=>t.i):[];for(let
 
 const TAPC=()=>TOUCH()?'Tap':'Click',tapc=()=>TOUCH()?'tap':'click';
 const TSTEPS=[
-  {t:'Pick a team or player characteristic',x:()=>`Start here: choose a team${TOUCH()?'':' in the filters'} to follow it through every chart, or compare it with a second team. The other filters narrow down the players (position, citizenship, age, minimum games…).`,
+  {t:'Pick a team or player characteristic',x:()=>'Two kinds of filters. Teams: choose a team to follow it through every chart, or compare it with a second one. Players: find a player by name, or pick a group (position, citizenship, age…); the page then shows player statistics only.',
    el:()=>document.getElementById('fgrid'),prep:()=>{const fb=document.getElementById('fbar'),ft=document.getElementById('fTog');if(getComputedStyle(ft).display!=='none'&&!fb.classList.contains('open')){ft.click();return()=>{if(fb.classList.contains('open'))ft.click()}}}},
   {t:'Jump to a section',x:()=>`The bar under the filters takes you straight to any part of the page: standings, results, team charts, players, map…${EVPH()?' Swipe it sideways to see all the sections.':''}`,el:()=>document.getElementById('snav')},
   {t:'The standings race',x:()=>'Press Play to watch the standings change game day by game day, or drag the slider to any date.',el:()=>document.querySelector('#raceCard .rctl')},
@@ -1211,8 +1220,8 @@ function resList(FP,sel,vs=-1){
 function shares(){
   // shown as soon as a player filter is on (position, citizenship, age, trained in Switzerland, years in the club):
   // the selection's share of the league's players, minutes and points, or of the selected team's; with "Compare with", one row per team
-  const on=!!(S.pos!=='A'||S.cit||S.age||S.ch||S.yc),card=document.getElementById('shCard');card.hidden=!on;if(!on)return;
-  const pick=p=>posOk(p)&&ageOk(p)&&(!S.cit||p.c.includes(S.cit))&&chOk(p)&&ycOk(p),who=flabel();
+  const on=plMode(),card=document.getElementById('shCard');card.hidden=!on;if(!on)return;
+  const pick=p=>posOk(p)&&ageOk(p)&&(!S.cit||p.c.includes(S.cit))&&chOk(p)&&ycOk(p)&&qOk(p),who=flabel();
   const rows=S.team<0?[[-1,'var(--hi)']]:S.vs>=0&&S.vs!==S.team?[[S.team,'var(--hi)'],[S.vs,'var(--vs)']]:[[S.team,'var(--hi)']];
   // comparison: the selection without the first team's name (each row names its team)
   const wh=rows.length>1?who.split(' · ').filter(x=>x!==TEAMS[S.team]).join(' · '):who;
@@ -1353,7 +1362,7 @@ function playoffs(){
 }
 // ---- head-to-head record: shown only in comparison view (team and "Compare with" both chosen in the filters) ----
 function compare(){
-  const card=document.getElementById('cmpCard'),a=S.team,b=S.vs,on=a>=0&&b>=0;card.hidden=!on;if(!on)return;
+  const card=document.getElementById('cmpCard'),a=S.team,b=S.vs,on=a>=0&&b>=0&&!plMode();card.hidden=!on;if(!on)return;
   const gs=FIX.filter(f=>partOk(f)&&((f.h===a&&f.a===b)||(f.h===b&&f.a===a))).sort((x,y)=>(x.date||'9').localeCompare(y.date||'9'));
   const dm=d=>d?fdate(pdate(d)):'Date to be set',pl=gs.filter(f=>f.hs!=null),w=pl.filter(f=>(f.h===a?f.hs>f.as:f.as>f.hs)).length;
   document.getElementById('h2S').textContent=`${TEAMS[a]} against ${TEAMS[b]} ${S.part==='all'?'this season':'in the '+PNAME[S.part]}: `+(pl.length?`${w} won, ${pl.length-w} lost`:'not played yet')+(gs.length>pl.length?`, ${gs.length-pl.length} still to play`:'')+'. Home team first; icons open the box score and the video in a new tab.';
@@ -1408,17 +1417,18 @@ function update(){
   if(VTEAM!==null&&S.team!==VTEAM)S.vs=-1;VTEAM=S.team;
   teamColour();
   {const gs=document.getElementById('fGp'),mx=d3.max(D,p=>p.gp)||10;if(+gs.max!==mx)gs.max=mx;if(S.gp>mx){S.gp=mx;gs.value=mx;document.getElementById('fGpV').textContent=mx}}
-  P=D.filter(p=>p.gp>=S.gp&&posOk(p)&&ageOk(p)&&stgOk(p.t)&&(!S.lc||TC[p.t]===S.lc)&&(!S.cit||p.c.includes(S.cit))&&chOk(p)&&ycOk(p));
+  P=D.filter(p=>p.gp>=S.gp&&posOk(p)&&ageOk(p)&&stgOk(p.t)&&(!S.lc||TC[p.t]===S.lc)&&(!S.cit||p.c.includes(S.cit))&&chOk(p)&&ycOk(p)&&qOk(p));
   // the standings race is hidden with position, citizenship or age filters; with a team selected it stays, that team in blue
-  const rOff=S.pos!=='A'||!!S.cit||!!S.age||!!S.ch||!!S.yc||S.part==='po';document.getElementById('raceCard').hidden=rOff;if(rOff)stopRace();
+  const PLM=plMode(),rOff=PLM||S.part==='po';document.getElementById('raceCard').hidden=rOff;if(rOff)stopRace();
   // team scoring / efficiency are hidden with a player characteristic (position, citizenship, age, trained in Switzerland,
   // seasons in the club): their numbers are about whole teams, not the players chosen
-  const tOff=S.pos!=='A'||!!S.cit||!!S.age||!!S.ch||!!S.yc;document.getElementById('teamCards').hidden=tOff;
+  const tOff=PLM;document.getElementById('teamCards').hidden=tOff;
   // situations, quarters and form: about teams, hidden like the team cards
   for(const id of ['sitCards','fmCard'])document.getElementById(id).hidden=tOff;if(!tOff){situations();quarters();form()}
   // results grid: about teams, so hidden while a player filter (citizenship, position or age) is on
-  const resOff=!!S.cit||S.pos!=='A'||!!S.age||!!S.ch||!!S.yc;document.getElementById('resCard').hidden=resOff||S.part==='po';document.getElementById('poCard').hidden=resOff||S.part==='pre'||!HASPO;
-  figs();shareTree();scatter();leaders();ages();cits();map();if(!tOff)teams();document.getElementById('szCard').hidden=!SHZ;if(SHZ)zones();compare();counts();if(!rOff)race(0);stats();if(!resOff){if(S.part!=='po')results();if(S.part!=='pre'&&HASPO)playoffs()}shares();
+  const resOff=PLM;document.getElementById('resCard').hidden=resOff||S.part==='po';document.getElementById('poCard').hidden=resOff||S.part==='pre'||!HASPO;
+  document.getElementById('mapCard').hidden=PLM;   // where the teams play: about teams
+  figs();shareTree();scatter();leaders();ages();cits();if(!PLM)map();if(!tOff)teams();document.getElementById('szCard').hidden=!SHZ;if(SHZ)zones();compare();counts();if(!rOff)race(0);stats();if(!resOff){if(S.part!=='po')results();if(S.part!=='pre'&&HASPO)playoffs()}shares();
   { // "Compare with" filter: shown whenever a team is selected, same choice as the box at the top
     const L=document.getElementById('fVsL'),fs=document.getElementById('fVsF'),on=S.team>=0;L.hidden=!on;const fg=document.getElementById('fgrid');fg.style.setProperty('--fn',[...fg.querySelectorAll(':scope>label')].filter(l=>!l.hidden).length);
     if(on){fs.innerHTML='<option value="-1">No comparison</option>'+TEAMS.map((t,i)=>i===S.team?'':`<option value="${i}">${esc(t)}</option>`).join('');fs.value=S.vs}
@@ -1646,10 +1656,12 @@ function ages(){
 // stage filter: before the play-offs start, main stage = reached at least the regular season (play-off
 // qualifiers included); once they start, it becomes 'main stage only' and play-off teams move to Play-offs
 const stgOk=(i,v=S.stg)=>!v||(v===2&&!PO?STG[i]>=2:STG[i]===v);
+// looking at players: a player characteristic or a name search; the page then shows player-level sections only
+const plMode=()=>!!(S.pos!=='A'||S.cit||S.age||S.ch||S.yc||S.q);
 const filtOn=()=>S.team>=0||S.stg||S.lc||S.cit||S.pos!=='A'||S.age||S.ch||S.yc;
 const STN={1:'qualifier-only teams',2:'main-stage teams',3:'play-off teams'};
 const stn=v=>v===2&&PO?'main-stage-only teams':STN[v];
-const flabel=()=>{const l=[S.team>=0?TEAMS[S.team]:S.lc?'Teams in '+(CN[S.lc]||S.lc)+(S.stg?' ('+stn(S.stg)+')':''):S.stg?stn(S.stg):'',S.cit?(CN[S.cit]||S.cit)+' citizens':'',S.pos!=='A'?{G:'guards',F:'forwards',C:'centers',U:'position not specified'}[S.pos]:'',S.age?`aged ${S.age}–${S.age+4}`:'',S.ch?(S.ch==='y'?'trained in Switzerland':'not trained in Switzerland'):'',S.yc?ycTxt():''].filter(Boolean).join(' · ');return l.charAt(0).toUpperCase()+l.slice(1)};
+const flabel=()=>{const l=[S.team>=0?TEAMS[S.team]:S.lc?'Teams in '+(CN[S.lc]||S.lc)+(S.stg?' ('+stn(S.stg)+')':''):S.stg?stn(S.stg):'',S.cit?(CN[S.cit]||S.cit)+' citizens':'',S.pos!=='A'?{G:'guards',F:'forwards',C:'centers',U:'position not specified'}[S.pos]:'',S.age?`aged ${S.age}–${S.age+4}`:'',S.ch?(S.ch==='y'?'trained in Switzerland':'not trained in Switzerland'):'',S.yc?ycTxt():'',S.q?`players matching “${document.getElementById('fQ').value.trim()}”`:''].filter(Boolean).join(' · ');return l.charAt(0).toUpperCase()+l.slice(1)};
 function pickTeam(i){S.team=S.team===i?-1:i;if(S.team<0||S.vs===S.team)S.vs=-1;if(S.team>=0&&S.lc&&TC[S.team]!==S.lc){S.lc='';document.getElementById('fLc').value=''}if(S.team>=0&&!stgOk(S.team)){S.stg=0;document.getElementById('fStg').value=''}fillTeams();update()}
 // ---- map: where the teams play ----
 // Dots closer together than about a dot's width are merged into one bigger dot, named after the largest of its towns, with the number of
@@ -1934,7 +1946,7 @@ function zones(){
   const sel=S.team,psel=document.getElementById('szP');
   // player filters (citizenship, position, age, minimum games changed from 2+…): the courts then add up the shots of the players in P,
   // the filtered players; without them, the official team totals
-  const pf=!!(S.cit||S.pos!=='A'||S.age||S.ch||S.yc||S.stg||S.lc||S.gp>0),inP=new Set(P.map(p=>p.ix));
+  const pf=!!(S.cit||S.pos!=='A'||S.age||S.ch||S.yc||S.q||S.stg||S.lc||S.gp>0),inP=new Set(P.map(p=>p.ix));
   const taken=ti=>ti<0?(pf?sum(P.map(p=>SHZ.p[p.ix])):lg):S.szp>=0&&ti===sel?SHZ.p[S.szp]:pf?sum(P.filter(p=>p.t===ti).map(p=>SHZ.p[p.ix])):SHZ.t[ti];
   const conceded=ti=>pf?sum(P.filter(p=>p.t!==ti).map(p=>(SHZ.po&&SHZ.po[p.ix]||{})[ti])):SHZ.o[ti];
   const ZZ=ti=>ti<0?taken(-1):S.sz==='o'?conceded(ti):taken(ti);
