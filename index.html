@@ -2208,7 +2208,7 @@ function nextGames(){
   const ds=[...new Set(G.map(f=>dd(pdate(f.date))))];
   document.getElementById('nxH').textContent=TM?`Next games: ${TEAMS[sel]}`:`Next games: ${day}${G.some(f=>f.comp)?' and cup':''}`;
   document.getElementById('nxS').textContent=`${G.length} game${G.length>1?'s':''}, ${TM?`${G.length>1?'from':'on'} ${ds[0]}${G.length>1?' to '+ds[ds.length-1]:''}`:ds.length>1?ds.slice(0,-1).join(', ')+' and '+ds[ds.length-1]:ds[0]}. Rank, record and last five results of each team, its top scorer (points per game) and the teams’ meetings so far.`;
-  document.getElementById('nxG').innerHTML=(TM?G:G.sort((a,b)=>mine(b)-mine(a)||tsort(a,b))).map(f=>`<div class="nxm${mine(f)&&!TM?' on':''}"><div class="nxw">${f.comp?CUPB(f)+(f.rd?' '+esc(f.rd):'')+' · ':TM?esc(f.day)+' · ':''}${dd(pdate(f.date))}${f.tm?' · '+f.tm:''} · at ${esc(TEAMS[f.h])}${GLKS(f)?' '+GLKS(f):''}</div>
+  document.getElementById('nxG').innerHTML=(TM?G:G.sort((a,b)=>mine(b)-mine(a)||tsort(a,b))).map(f=>`<div class="nxm${mine(f)&&!TM?' on':''}"${TSEL[TCODE[f.h]]?` style="background:color-mix(in srgb,${TSEL[TCODE[f.h]]} 10%,transparent)"`:''}><div class="nxw">${f.comp?CUPB(f)+(f.rd?' '+esc(f.rd):'')+' · ':TM?esc(f.day)+' · ':''}${dd(pdate(f.date))}${f.tm?' · '+f.tm:''} · at ${esc(TEAMS[f.h])}${GLKS(f)?' '+GLKS(f):''}</div>
     <div class="nxv">${side(f.h)}<span class="nxvs" aria-hidden="true">v</span>${side(f.a)}</div><div class="nxh">${h2h(f)}</div></div>`).join('');
   card.querySelectorAll('.nxt').forEach(b=>b.onclick=()=>pickTeam(+b.dataset.t));
   card.querySelectorAll('.nxpb').forEach(b=>b.onclick=()=>{PLZ=+b.dataset.pi;plOpen()});
