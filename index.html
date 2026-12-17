@@ -989,7 +989,7 @@ const TSTEPS=[
   {t:'How to read this',x:()=>'Under each title: one line on what the chart shows, an instruction in this colour, and “How to read this” for the details.',el:()=>[...document.querySelectorAll('#teamCards .howto, .card .howto')].find(b=>b.offsetParent)},
   {t:'Shooting by court zone',x:()=>'Where each team shoots from, and how well: field goals made and attempted in each zone, with the 2‑pt and 3‑pt split. Switch to “Shots conceded” for its defence.',
    // short screens: the court only
-   el:()=>innerHeight<760?document.getElementById('szC'):[document.getElementById('szV'),document.getElementById('szC')]},
+   el:()=>innerHeight<800?document.getElementById('szC'):[document.getElementById('szV'),document.getElementById('szC')]},
   // the other sections, named in the section bar
   {t:'More to explore',x:()=>'Game situations (fast breaks, points in the paint…), scoring by quarter, form with home and away and the strength of schedule, the players’ age and height, minutes against efficiency, citizenships, and, with a team selected, each player’s share of her team.',
    el:()=>{const n=document.getElementById('snav'),a=['#sitCard','#qCard','#fmCard','#profCard','#trCard'].map(h=>n.querySelector(`a[href="${h}"]`)).filter(a=>a&&a.getClientRects().length);return a.length?a:n},
