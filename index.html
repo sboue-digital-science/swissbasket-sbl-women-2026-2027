@@ -417,7 +417,7 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
 .ftag:focus-visible{outline:2px solid var(--hint);outline-offset:2px}
 /* game details */
 #gmz .evzh{align-items:flex-start}#gmzT{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:22px;line-height:1.2}
-.gmt{display:inline-flex;align-items:center;gap:6px}.gmt .lg{width:26px;height:26px}.gms{font-variant-numeric:tabular-nums;padding:2px 10px;border-radius:8px;background:var(--ink);color:var(--bg)}
+.gmt{display:inline-flex;align-items:center;gap:6px}.gmt .lg{width:26px;height:26px}.gms{font-variant-numeric:tabular-nums;padding:2px 10px;border-radius:8px;background:var(--ink);color:var(--bg);box-shadow:0 0 0 1px var(--line)}
 .gmsub{font-style:normal!important;color:var(--ink2);margin-top:6px}.gmlk{display:inline-flex;vertical-align:middle;margin-left:6px}.gmlk .rgls{display:inline-flex;gap:10px}
 #gmzX{font:inherit;font-size:14px;height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer;flex:none}#gmzX:hover{opacity:.85}#gmzX:focus-visible{outline:2px solid var(--hint);outline-offset:2px}
 .gmhd{font-size:15px;margin:18px 0 8px}.gmn{font-weight:400;color:var(--ink2);font-size:13px}
@@ -2261,7 +2261,7 @@ function PINK(pl,bgEl){const rgba=c=>(c.match(/[\d.]+/g)||[]).map(Number),lin=v=
 function gmOpen(k){
   const f=GF(k);if(!f||f.hs==null)return;GMZ=k;const C=!!f.comp;
   const o=document.getElementById('gmz'),H=f.h,A=f.a,X=C?f.x&&f.x[0]:TG.find(g=>g.d===f.date&&g.t===H&&g.o===A),Y=C?f.x&&f.x[1]:TG.find(g=>g.d===f.date&&g.t===A&&g.o===H);
-  document.getElementById('gmzT').innerHTML=`<span class="gmt">${LOGO(H)}${esc(TEAMS[H])}</span> <span class="gms">${f.hs}–${f.as}</span> <span class="gmt">${esc(TEAMS[A])}${LOGO(A)}</span>`;
+  document.getElementById('gmzT').innerHTML=`<span class="gmt">${LOGO(H)}${esc(TEAMS[H])}</span> <span class="gms"${(()=>{const w=f.hs>f.as?H:A;return TSEL[TCODE[w]]?` style="background:${WCB[w]||TSEL[TCODE[w]]};color:${INK[w]}"`:''})()}>${f.hs}–${f.as}</span> <span class="gmt">${esc(TEAMS[A])}${LOGO(A)}</span>`;
   document.getElementById('gmzS').innerHTML=[C?CUPB(f)+(f.rd?' '+esc(f.rd):''):esc(f.day),fdate(pdate(f.date))+(f.tm?' · '+f.tm:''),`${esc(TEAMS[f.hs>f.as?H:A])} won ${f.hs>f.as?'at home':'away'}`].join(' · ')+(GLKS(f)?` <span class="gmlk">${GLKS(f)}</span>`:'');
   // score by quarter (overtimes after the fourth)
   const q=f.q&&f.q.length===2?f.q:null,nq=q?Math.max(q[0].length,q[1].length):0,ql=i=>i<4?'Q'+(i+1):'OT'+(nq>5?i-3:'');
