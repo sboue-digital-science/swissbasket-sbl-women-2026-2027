@@ -459,6 +459,14 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
 .plsw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
 .plck{margin:0 0 6px}.plck .kdash{color:var(--ink2)}
 .plcs{display:flex}.plcs .evsc{overflow-x:auto}
+/* season highs */
+.hig4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 20px}.hib h3{font-size:14px;margin:0 0 6px}.hib ol{margin:0;padding:0;list-style:none}
+.hib li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:start;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px}.hib li .lg{width:16px;height:16px;vertical-align:-3px}
+.hiv{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}.hid{color:var(--ink2);font-size:12.5px}
+.hig{font:inherit;background:none;border:0;padding:0;color:inherit;text-decoration:underline dotted;cursor:pointer}.hig:focus-visible{outline:2px solid var(--hint);outline-offset:2px}
+.hirs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.hir{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:3px}.hil{font-size:12px;color:var(--ink2);text-transform:uppercase;letter-spacing:.05em}.hir .lg{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
+@media(max-width:900px){.hig4,.hirs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.hig4{grid-template-columns:1fr}.hirs{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -488,7 +496,7 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
     <label class="gpl"><span>Minimum games: <b id="fGpV">0</b></span><input type="range" id="fGp" min="0" max="10" step="1" value="0" aria-label="Minimum number of games played (0 includes players listed for a game who have not played yet)"></label>
 
     <button id="fClr" class="clr" type="button">Clear filters</button>
-</div><nav class="wrap snav" id="snav" aria-label="Sections"><a href="#nxCard">Next games</a><a href="#raceCard">Standings</a><a href="#resCard">Results</a><a href="#poCard">Play-offs</a><a href="#teamCards">Teams</a><a href="#sitCard">Situations</a><a href="#qCard">Quarters</a><a href="#fmCard">Form</a><a href="#szCard">Shooting</a><a href="#profCard">Profile</a><a href="#trCard">Share of team</a><a href="#stCard">Players</a><a href="#mapCard">Map</a></nav></div>
+</div><nav class="wrap snav" id="snav" aria-label="Sections"><a href="#nxCard">Next games</a><a href="#raceCard">Standings</a><a href="#resCard">Results</a><a href="#poCard">Play-offs</a><a href="#teamCards">Teams</a><a href="#sitCard">Situations</a><a href="#qCard">Quarters</a><a href="#fmCard">Form</a><a href="#szCard">Shooting</a><a href="#profCard">Profile</a><a href="#trCard">Share of team</a><a href="#stCard">Players</a><a href="#hiCard">Highs</a><a href="#mapCard">Map</a></nav></div>
 
 <!-- key figures row: hidden for now (remove "hidden" to bring it back) -->
 <section class="figband" hidden><div class="wrap figs" id="figs"></div></section>
@@ -650,6 +658,11 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
       <input type="search" id="stQ" placeholder="Find a player" aria-label="Find a player by name" autocomplete="off">
     </div>
     <div class="stw"><table class="st" id="stT"></table></div>
+  </div>
+  <div class="card" id="hiCard">
+    <h2>Season highs</h2>
+    <p class="sub" id="hiS"></p>
+    <div id="hiC"></div>
   </div>
   <div class="card" id="mapCard">
     <h2>Where the teams play</h2>
@@ -1534,7 +1547,7 @@ function update(){
     fs.classList.toggle('act',on&&S.vs>=0)}
   fCount();
   for(const [id,on] of [['fPart',S.part!=='all'],['fGp',S.gp>0],['fStg',S.stg],['fLc',S.lc],['fTeam',S.team>=0],['fPos',S.pos!=='A'],['fCit',S.cit],['fAge',S.age],['fCh',S.ch],['fYc',S.yc]])document.getElementById(id).classList.toggle('act',!!on);
-  nextGames();headline();
+  nextGames();highs();headline();
   toURL();
 }
 const mt=(p,skip)=>p.gp>=S.gp&&(skip.includes('pos')||posOk(p))&&(skip.includes('age')||ageOk(p))&&(skip.includes('stg')||stgOk(p.t))&&(skip.includes('lc')||!S.lc||TC[p.t]===S.lc)&&(skip.includes('cit')||!S.cit||p.c.includes(S.cit))&&(skip.includes('ch')||chOk(p))&&(skip.includes('yc')||ycOk(p))&&(skip.includes('q')||qOk(p))&&(skip.includes('team')||S.team<0||p.t===S.team);
@@ -2150,6 +2163,36 @@ function nextGames(){
   card.querySelectorAll('.nxg').forEach(b=>b.onclick=()=>gmOpen(+b.dataset.k));
   card.hidden=false;
 }
+// ---- season highs: the best single games of players (the players who pass the filters) and teams' records ----
+function highs(){
+  const card=document.getElementById('hiCard');if(!card)return;
+  const sel=S.team,vs=vsLine()?S.vs:-1,tOk=t=>sel<0||t===sel||t===vs,ddm=d3.timeFormat('%-d %b');
+  const gk=(d,t)=>FIX.findIndex(f=>f.hs!=null&&f.date===d&&(f.h===t||f.a===t));   // the game of that team on that date
+  const G=P.filter(p=>tOk(p.t)).flatMap(p=>p.log.map(g=>({p,g})));
+  const top=(k,n=3)=>G.filter(x=>x.g[k]!=null).sort((a,b)=>b.g[k]-a.g[k]||a.g.d.localeCompare(b.g.d)).slice(0,n);
+  const col=(lab,k,u)=>`<div class="hib"><h3>${lab}</h3><ol>${top(k).map(({p,g})=>{const fk=gk(g.d,p.t);return`<li><b class="hiv">${g[k]}${u}</b><span><button type="button" class="pbtn" data-pi="${p.ix}">${esc(p.n)}</button> ${LOGO(p.t)}<br><span class="hid">${g.h?'v':'at'} ${esc(TCODE[g.o]??g.o)}, ${fk>=0?`<button type="button" class="hig" data-k="${fk}">${ddm(pdate(g.d))}</button>`:ddm(pdate(g.d))}</span></span></li>`}).join('')||'<li class="empty">–</li>'}</ol></div>`;
+  let h=`<h3 class="gmhd">Players: best single games</h3><div class="hig4">${col('Points','pts','')}${col('Rebounds','reb','')}${col('Assists','ast','')}${col('Efficiency','eff','')}</div>`;
+  // team records: not with player filters (they are about whole teams)
+  if(!plMode()){
+    const F=FIX.filter(f=>f.hs!=null&&(sel<0||[f.h,f.a].some(tOk)));
+    const gl=f=>`<button type="button" class="hig" data-k="${FIX.indexOf(f)}">${esc(TCODE[f.h])} ${f.hs}–${f.as} ${esc(TCODE[f.a])}</button>, ${ddm(pdate(f.date))}`;
+    const big=F.slice().sort((a,b)=>Math.abs(b.hs-b.as)-Math.abs(a.hs-a.as))[0];
+    const most=F.flatMap(f=>[[f,f.h,f.hs],[f,f.a,f.as]]).filter(x=>tOk(x[1])).sort((a,b)=>b[2]-a[2])[0];
+    const qs=F.filter(f=>f.q&&f.q.length===2).flatMap(f=>[0,1].flatMap(j=>f.q[j].map((v,i)=>({f,t:j?f.a:f.h,v,i})))).filter(x=>tOk(x.t)).sort((a,b)=>b.v-a.v)[0];
+    // longest winning streak (and whether it is still going)
+    const st=TEAMS.map((_,t)=>{if(!tOk(t))return null;const P2=FIX.filter(f=>f.hs!=null&&(f.h===t||f.a===t)).sort((a,b)=>a.date.localeCompare(b.date));let cur=0,best=0,end=-1;P2.forEach((f,i)=>{const w=(f.h===t)===(f.hs>f.as);cur=w?cur+1:0;if(cur>best){best=cur;end=i}});return{t,best,on:best>0&&end===P2.length-1&&cur===best}}).filter(Boolean).sort((a,b)=>b.best-a.best)[0];
+    const rec=(lab,v,txt)=>`<div class="hir"><span class="hil">${lab}</span><b class="hiv">${v}</b><span class="hid">${txt}</span></div>`;
+    h+=`<h3 class="gmhd">Teams: season records</h3><div class="hirs">`+
+      (big?rec('Biggest win',`+${Math.abs(big.hs-big.as)}`,gl(big)):'')+
+      (most?rec('Most points in a game',most[2],`${LOGO(most[1])}${esc(TEAMS[most[1]])}: ${gl(most[0])}`):'')+
+      (qs?rec('Best quarter',qs.v,`${LOGO(qs.t)}${esc(TEAMS[qs.t])}, ${qs.i<4?'Q'+(qs.i+1):'overtime'}: ${gl(qs.f)}`):'')+
+      (st&&st.best?rec('Longest winning streak',st.best,`${LOGO(st.t)}${esc(TEAMS[st.t])}${st.on?' (still going)':''}`):'')+'</div>';
+  }
+  document.getElementById('hiS').textContent=`${plMode()?flabel():sel>=0?TEAMS[sel]+(vs>=0?' and '+TEAMS[vs]:''):'All teams'}: the best single-game figures so far this season.`;
+  document.getElementById('hiC').innerHTML=h;
+  card.querySelectorAll('.pbtn').forEach(b=>b.onclick=()=>{PLZ=+b.dataset.pi;plOpen()});
+  card.querySelectorAll('.hig').forEach(b=>b.onclick=()=>gmOpen(+b.dataset.k));
+}
 // ---- game details: a played game's summary (score by quarter, the four factors and other team statistics, top players, links) ----
 let GMZ=null;
 function gmOpen(k){
@@ -2224,7 +2267,7 @@ function plCmp(a,b){
   const key=`<div class="key plck"><span><i style="background:${ca}"></i>${esc(a.n)} <b>${fmt(va??0)}</b></span><span><i style="background:${cb}"></i>${esc(b.n)} <b>${fmt(vb??0)}</b></span><span class="kdash">Dashed: ${RT?'season figure':'average per game played'}</span></div>`;
   el.innerHTML=`<h3 class="gmhd">${esc(lab)}, game by game</h3>${key}<div class="evw">${ax}<div class="evs">${s}</div></div><h3 class="gmhd">The season compared</h3>${tb}`;
   const sc=el.querySelector('.evs');if(sc)sc.scrollLeft=sc.scrollWidth;
-  el.querySelectorAll('.plcg').forEach(g=>{const d=g.dataset.d,ga=LA.get(d),gb=LB.get(d),ln=(p,G)=>G?`${esc(p.n)}: <b>${fmt(G[k]??0)}</b> ${G.h?'v':'at'} ${esc(G.o)}`:`${esc(p.n)}: did not play`;
+  el.querySelectorAll('.plcg').forEach(g=>{const d=g.dataset.d,ga=LA.get(d),gb=LB.get(d),ln=(p,G)=>G?`${esc(p.n)}: <b>${fmt(G[k]??0)}</b> ${G.h?'v':'at'} ${esc(TEAMS[G.o]??G.o)}`:`${esc(p.n)}: did not play`;
     onHover(g,e=>showTip(e,`<b>${fdate(pdate(d))}</b><br>${ln(a,ga)}<br>${ln(b,gb)}`),'plc'+d)});
 }
 function plCmpShots(a,b){
