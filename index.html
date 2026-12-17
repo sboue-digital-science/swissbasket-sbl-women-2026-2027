@@ -2208,7 +2208,7 @@ function nextGames(){
       return`${!g.comp||g.x?`<button type="button" class="nxg" data-k="${k}">${t}</button>`:t} (${fdate(pdate(g.date))}${g.comp?' · '+esc(g.comp):''})`}).join(', '):'First meeting this season.'};
   if(!G.length){document.getElementById('nxH').textContent=`Next games: ${TEAMS[sel]}`;document.getElementById('nxS').textContent='No more games scheduled for this team yet.';document.getElementById('nxG').innerHTML='';card.hidden=false;return}
   const ds=[...new Set(G.map(f=>dd(pdate(f.date))))];
-  document.getElementById('nxH').textContent=TM?`Next games: ${TEAMS[sel]}`:`Next games: ${day}${G.some(f=>f.comp)?' and cup':''}`;
+  document.getElementById('nxH').textContent=TM?`Next games: ${TEAMS[sel]}`:'Next games';
   document.getElementById('nxS').textContent=`${G.length} game${G.length>1?'s':''}, ${TM?`${G.length>1?'from':'on'} ${ds[0]}${G.length>1?' to '+ds[ds.length-1]:''}`:ds.length>1?ds.slice(0,-1).join(', ')+' and '+ds[ds.length-1]:ds[0]}. Rank, record and last five results of each team, its top scorer (points per game) and the teams’ meetings so far.`;
   document.getElementById('nxG').innerHTML=(TM?G:G.sort((a,b)=>mine(b)-mine(a)||tsort(a,b))).map(f=>`<div class="nxm${mine(f)&&!TM?' on':''}"${TSEL[TCODE[f.h]]?` style="background:${NXT(f.h)}"`:''}><div class="nxw">${f.comp?CUPB(f)+(f.rd?' '+esc(f.rd):'')+' · ':f.day?`<span class="cupb">${esc(f.day)}</span> `:''}${dd(pdate(f.date))}${f.tm?' · '+f.tm:''} · at ${esc(TEAMS[f.h])}${GLKS(f)?' '+GLKS(f):''}</div>
     <div class="nxv">${side(f.h)}<span class="nxvs" aria-hidden="true">v</span>${side(f.a)}</div><div class="nxh">${h2h(f)}</div></div>`).join('');
