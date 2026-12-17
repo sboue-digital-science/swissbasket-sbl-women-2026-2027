@@ -2188,7 +2188,8 @@ function nextGames(){
   const card=document.getElementById('nxCard');if(!card)return;
   const up=FIX.filter(f=>f.hs==null&&f.date).sort((a,b)=>(a.date+(a.tm||'')).localeCompare(b.date+(b.tm||'')));
   if(!up.length||plMode()){card.hidden=true;return}
-  const day=up[0].day,G=up.filter(f=>f.day===day),dd=d3.timeFormat('%a %-d %b'),LST=RF.length?RF[RF.length-1].st:[],RK=new Map(LST.map(t=>[t.i,t.rk+1]));
+  const sel=S.team,mine=f=>sel>=0&&(f.h===sel||f.a===sel),TM=sel>=0;   // a team chosen: its next games (at most 4) instead of the next round
+  const day=up[0].day,G=TM?up.filter(mine).slice(0,4):up.filter(f=>f.day===day),dd=d3.timeFormat('%a %-d %b'),LST=RF.length?RF[RF.length-1].st:[],RK=new Map(LST.map(t=>[t.i,t.rk+1]));
   const played=t=>FIX.filter(f=>f.hs!=null&&(f.h===t||f.a===t)).sort((a,b)=>a.date.localeCompare(b.date)),won=(f,t)=>(f.h===t)===(f.hs>f.as);
   const side=t=>{const P=played(t),w=P.filter(f=>won(f,t)).length,l5=P.slice(-5);
     const tops=D.filter(p=>p.t===t&&p.gp>=Math.max(1,Math.ceil(P.length/2))).sort((a,b)=>b.pts/b.gp-a.pts/a.gp)[0];
@@ -2197,10 +2198,11 @@ function nextGames(){
       ${tops?`<div class="nxp">Top scorer: <button type="button" class="pbtn nxpb" data-pi="${tops.ix}">${esc(tops.n)}</button> ${f1(tops.pts/tops.gp)} pts</div>`:''}</div>`};
   const h2h=f=>{const M=FIX.filter(g=>g.hs!=null&&((g.h===f.h&&g.a===f.a)||(g.h===f.a&&g.a===f.h))).sort((a,b)=>a.date.localeCompare(b.date));
     return M.length?'Meetings so far: '+M.map(g=>`<button type="button" class="nxg" data-k="${FIX.indexOf(g)}">${esc(TCODE[g.h])} ${g.hs}–${g.as} ${esc(TCODE[g.a])}</button> (${fdate(pdate(g.date))})`).join(', '):'First meeting this season.'};
-  const sel=S.team,mine=f=>sel>=0&&(f.h===sel||f.a===sel);
-  document.getElementById('nxH').textContent=`Next games: ${day}`;
-  document.getElementById('nxS').textContent=`${G.length} game${G.length>1?'s':''}, ${[...new Set(G.map(f=>dd(pdate(f.date))))].join(' and ')}. Rank, record and last five results of each team, its top scorer (points per game) and the teams’ meetings so far.`;
-  document.getElementById('nxG').innerHTML=G.sort((a,b)=>mine(b)-mine(a)).map(f=>`<div class="nxm${mine(f)?' on':''}"><div class="nxw">${dd(pdate(f.date))}${f.tm?' · '+f.tm:''} · at ${esc(TEAMS[f.h])}${GLKS(f)?' '+GLKS(f):''}</div>
+  if(!G.length){document.getElementById('nxH').textContent=`Next games: ${TEAMS[sel]}`;document.getElementById('nxS').textContent='No more games scheduled for this team yet.';document.getElementById('nxG').innerHTML='';card.hidden=false;return}
+  const ds=[...new Set(G.map(f=>dd(pdate(f.date))))];
+  document.getElementById('nxH').textContent=TM?`Next games: ${TEAMS[sel]}`:`Next games: ${day}`;
+  document.getElementById('nxS').textContent=`${G.length} game${G.length>1?'s':''}, ${TM?`${G.length>1?'from':'on'} ${ds[0]}${G.length>1?' to '+ds[ds.length-1]:''}`:ds.join(' and ')}. Rank, record and last five results of each team, its top scorer (points per game) and the teams’ meetings so far.`;
+  document.getElementById('nxG').innerHTML=(TM?G:G.sort((a,b)=>mine(b)-mine(a))).map(f=>`<div class="nxm${mine(f)&&!TM?' on':''}"><div class="nxw">${TM?esc(f.day)+' · ':''}${dd(pdate(f.date))}${f.tm?' · '+f.tm:''} · at ${esc(TEAMS[f.h])}${GLKS(f)?' '+GLKS(f):''}</div>
     <div class="nxv">${side(f.h)}<span class="nxvs" aria-hidden="true">v</span>${side(f.a)}</div><div class="nxh">${h2h(f)}</div></div>`).join('');
   card.querySelectorAll('.nxt').forEach(b=>b.onclick=()=>pickTeam(+b.dataset.t));
   card.querySelectorAll('.nxpb').forEach(b=>b.onclick=()=>{PLZ=+b.dataset.pi;plOpen()});
