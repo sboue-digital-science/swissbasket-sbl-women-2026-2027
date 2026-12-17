@@ -308,10 +308,10 @@ function readCsv(f) {
       p: Object.fromEntries(players.map((p, i) => [i, SZ.p.get(p.team + '|' + p.player)]).filter(e => e[1])),
       // each player's shots against each opponent (so "shots conceded" can follow the player filters): { player index: { team index: zones } }
       po: Object.fromEntries(players.map((p, i) => [i, Object.fromEntries(TEAMS.map((n, t) => [t, SZ.po.get(p.team + '|' + p.player + '|' + [...new Set([...SZ.po.keys()].map(k => k.split('|')[2]))].find(o => norm(o) === norm(n)))]).filter(e => e[1]))]).filter(e => Object.keys(e[1]).length)) },
-    // each player's games (with minutes): [player index in players, date, opponent, home, min, pts, reb, ast, eff, +/−, won, turnovers, FGA, FTA]
+    // each player's games (with minutes): [player index in players, date, opponent, home, min, pts, reb, ast, eff, +/−, won, turnovers, FGA, FTA, FGM]
     plog: (() => { const pi = new Map(players.map((p, i) => [p.team + '|' + p.player, i]));
       return logs.filter(r => r.min > 0 && pi.has(r.team + '|' + r.player)).map(r => [pi.get(r.team + '|' + r.player), r.date, ti.get(norm(r.opponent)), r.home === 'H' ? 1 : 0,
-        r.min, r.pts, r.reb, r.ast, r.eff, r.pm, r.result[0] === 'W' ? 1 : 0, r.to, r.fga, r.fta]); })(),
+        r.min, r.pts, r.reb, r.ast, r.eff, r.pm, r.result[0] === 'W' ? 1 : 0, r.to, r.fga, r.fta, r.fgm]); })(),
     // games on the sheet without playing (0:00 in the box score): [player index, date, opponent, home, won]
     dnp: (() => { const pi = new Map(players.map((p, i) => [p.team + '|' + p.player, i]));
       return logs.filter(r => !(r.min > 0) && pi.has(r.team + '|' + r.player)).map(r => [pi.get(r.team + '|' + r.player), r.date, ti.get(norm(r.opponent)), r.home === 'H' ? 1 : 0, r.result[0] === 'W' ? 1 : 0]); })(),
