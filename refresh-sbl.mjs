@@ -8,6 +8,9 @@
 //    players.csv, player_games.csv.
 //
 // A failed download is skipped and retried at the next run; saved games are never deleted.
+// 4. Cup games between two SB League Women teams (SBL Cup, Patrick Baumann Swiss Cup): read from the cup schedules
+//    (and any new round listed in their menus), box scores saved once in cupgames/. They go only into dash.json's "cup" list
+//    (next games, meetings so far, game details) and never into the season tables. A cup failure never stops the refresh.
 // Env: SBL_SCHEDULE (schedule URLs, comma-separated), SBL_REFETCH=26-00909,… (force re-download of listed games).
 // Games saved before shot positions were kept (no "shots" field) are downloaded once more automatically.
 
@@ -265,6 +268,9 @@ function readCsv(f) {
     if (n) return n <= 2 ? 'G' : n <= 4 ? 'F' : 'C';
     const b = norm(boxPos); return /guard|^g$/.test(b) ? 'G' : /forward|^f$/.test(b) ? 'F' : /center|centre|^c$/.test(b) ? 'C' : 'U'; };
   let matched = 0;
+  // ---------- cup games between two SB League Women teams ----------
+  let cup = existsSync('dash.json') ? (JSON.parse(readFileSync('dash.json', 'utf8')).cup || []) : [];   // kept as is if the cup pages can't be read
+  if (!PART) try { cup = await cupGames(TEAMS); } catch (e) { console.log(`Cups: ${e.message} (previous cup list kept)`); }
   const dp = players.map(p => {
     const r = findProf(p.player, p.team); if (r) matched++;
     const c = r ? [code(r.nationality_1, r.nationality_1_iso2), code(r.nationality_2, r.nationality_2_iso2)].filter(Boolean) : [];
@@ -309,6 +315,9 @@ function readCsv(f) {
     // games on the sheet without playing (0:00 in the box score): [player index, date, opponent, home, won]
     dnp: (() => { const pi = new Map(players.map((p, i) => [p.team + '|' + p.player, i]));
       return logs.filter(r => !(r.min > 0) && pi.has(r.team + '|' + r.player)).map(r => [pi.get(r.team + '|' + r.player), r.date, ti.get(norm(r.opponent)), r.home === 'H' ? 1 : 0, r.result[0] === 'W' ? 1 : 0]); })(),
+    // cup games between two of the teams: comp, round, date, start time, teams, score, links, quarter scores,
+    // x: both teams' statistics (same fields as tg), tp: each team's three best players by efficiency [name, pts, reb, ast, eff]
+    cup,
     fixtures: sched.map(g => ({ date: g.date.slice(0, 10), ...(g.date.length > 10 ? { tm: g.date.slice(11, 16) } : {}), day: g.day, h: ti.get(norm(g.home)), a: ti.get(norm(g.away)), hs: g.hs, as: g.as, ls: g.ls || null, yt: g.yt || null, ...(/play-?off/i.test(g.phase) ? { po: 1 } : {}), ...(g.status === 'played' && QSC.get(String(g.ls)) ? { q: QSC.get(String(g.ls)) } : {}) })).filter(g => g.h != null && g.a != null) }));   // tm: start time (HH:MM, when basketplan gives one), ls: LiveStats game id, yt: YouTube video code, q: quarter scores [home Q1–Q4, away Q1–Q4] from the box score (overtime not included)
   // players who played but have no Swiss Basketball profile yet: the workflow then fetches the profiles and rebuilds
   const missing = dp.filter(p => !p.pid && p.gp > 0).map(p => `${p.n} (${TEAMS[p.t]})`);
@@ -316,4 +325,67 @@ function readCsv(f) {
   if (missing.length) console.log(`Players without a profile: ${missing.join(', ')}`);
   const unknown = [...new Set(dp.flatMap(p => p.c))].filter(c => !CN[c]);
   console.log(`${PART ? `dash-${PART}.json` : 'dash.json'}: ${dp.length} players (${matched} with a profile), ${dg.length} games${unknown.length ? `; country codes without a name: ${unknown.join(', ')}` : ''}.`);
+}
+
+// ---------- cups ----------
+async function cupGames(TEAMS) {
+  const CUPS = [
+    { comp: 'SBL Cup', url: 'https://basketplan.ch/showLeagueSchedule.do?federationId=12&seasonId=31&cateCode=L14&sex=F&leagueHoldingId=11675&runde=&matchDays=' },
+    { comp: 'Swiss Cup', url: 'https://basketplan.ch/showLeagueSchedule.do?federationId=11&seasonId=31&cateCode=C&sex=F&leagueHoldingId=11499&runde=&matchDays=' },
+    { comp: 'Swiss Cup', url: 'https://basketplan.ch/showLeagueSchedule.do?federationId=11&seasonId=31&cateCode=C&sex=F&leagueHoldingId=11650&runde=&matchDays=' },
+  ];
+  // a cup team is one of ours when all the words of its name are in exactly one of our team names
+  // ("Elfic Fribourg" → "BCF Elfic Fribourg"; "BCF Elfic Fribourg II" or "Nyon U20" match nothing)
+  const tok = n => norm(n).replace(/[-.]/g, ' ').split(' ').filter(Boolean);
+  const idx = name => { const exact = TEAMS.findIndex(t => norm(t) === norm(name)); if (exact >= 0) return exact;
+    const w = tok(name), hit = TEAMS.map((t, i) => [i, new Set(tok(t))]).filter(([, T]) => w.length >= 2 && w.every(x => T.has(x)));
+    return hit.length === 1 ? hit[0][0] : -1; };
+  mkdirSync('cupgames', { recursive: true });
+  const seen = new Set(), games = [], unknown = new Set();
+  const read = async (comp, url) => {
+    if (seen.has(url)) return; seen.add(url);
+    const html = await get(url);
+    for (const g of parseSchedule(html)) games.push({ ...g, comp });
+    // other rounds of the same cup listed in the page's menu (e.g. quarter-finals once scheduled)
+    const menu = ((html.match(/<select[^>]*name="leagueHoldingId"[\s\S]*?<\/select>/) || [''])[0]).matchAll(/<option value="(\d+)"[^>]*>/g);
+    for (const [, id] of menu) await read(comp, url.replace(/leagueHoldingId=\d+/, 'leagueHoldingId=' + id));
+  };
+  for (const c of CUPS) { try { await read(c.comp, c.url); } catch (e) { console.log(`  ! ${c.comp}: ${e.message}`); } }
+  const out = [], keys = new Set();
+  for (const g of games) {
+    const h = idx(g.home), a = idx(g.away);
+    if (h < 0 || a < 0) { for (const [n, i] of [[g.home, h], [g.away, a]]) if (i < 0 && n) unknown.add(n); continue; }
+    const key = g.no || `${g.date}|${h}|${a}`; if (keys.has(key)) continue; keys.add(key);
+    const o = { comp: g.comp, rd: g.day || g.phase || '', date: g.date.slice(0, 10), ...(g.date.length > 10 ? { tm: g.date.slice(11, 16) } : {}), h, a, hs: g.hs, as: g.as, ls: g.ls || null, yt: g.yt || null };
+    if (g.status === 'played' && g.ls) {
+      const f = `cupgames/${g.no || g.ls}.json`;
+      if (!existsSync(f) || REFETCH.has(g.no)) {
+        try { const d = await get(`${LS}${g.ls}/data.json`, true);
+          if (!d.tm?.[1]?.pl || !Object.keys(d.tm[1].pl).length) throw new Error('box score empty');
+          writeFileSync(f, JSON.stringify(compact(g, d))); console.log(`  + cup ${g.comp} ${g.home} ${g.hs}:${g.as} ${g.away}`); await sleep(400);
+        } catch (e) { console.log(`  ! cup ${g.no}: ${e.message} (will retry next run)`); }
+      }
+      if (existsSync(f)) Object.assign(o, cupBox(JSON.parse(readFileSync(f, 'utf8')), g));
+    }
+    out.push(o);
+  }
+  out.sort((x, y) => (x.date + (x.tm || '')).localeCompare(y.date + (y.tm || '')));
+  console.log(`Cups: ${games.length} games read, ${out.length} between two SB League Women teams (${out.filter(x => x.hs != null).length} played, ${out.filter(x => x.x).length} with box score).`);
+  if (unknown.size) console.log(`  cup teams not in the league (ignored): ${[...unknown].join(', ')}`);
+  return out;
+}
+// statistics of a saved cup box score: both teams (home first) as in tg, quarter scores and each team's three best players
+function cupBox(b, g) {
+  if (b.tm[0].score === g.as && b.tm[1].score === g.hs && g.hs !== g.as) b.tm.reverse();
+  const n = (t, k) => +t['tot_s' + k] || 0;
+  const line = (t, o) => ({ pts: t.score, opp: o.score, fg: [n(t, 'FieldGoalsMade'), n(t, 'FieldGoalsAttempted')], p3: [n(t, 'ThreePointersMade'), n(t, 'ThreePointersAttempted')],
+    ft: [n(t, 'FreeThrowsMade'), n(t, 'FreeThrowsAttempted')], oreb: n(t, 'ReboundsOffensive'), dreb: n(t, 'ReboundsDefensive'), reb: n(t, 'ReboundsTotal'),
+    ast: n(t, 'Assists'), stl: n(t, 'Steals'), blk: n(t, 'Blocks'), to: n(t, 'Turnovers'), paint: n(t, 'PointsInThePaint'), second: n(t, 'PointsSecondChance'),
+    fast: n(t, 'PointsFastBreak'), fromTo: n(t, 'PointsFromTurnovers'), bench: n(t, 'BenchPoints'), lead: r1(n(t, 'TimeLeading')) });
+  const top = (t, team) => t.pl.map(p => { const s = { sec: secs(p.sMinutes) }; for (const k of STAT) s[k] = +p[PF[k]] || 0;
+      const n0 = ([p.firstName, p.familyName].filter(Boolean).join(' ') || p.name || '').replace(/\s+/g, ' ').trim();
+      return [NAME_FIX[team + '|' + n0] || n0, s.pts, s.reb, s.ast, eff(s), s.sec]; })
+    .filter(r => r[5] > 0).sort((x, y) => y[4] - x[4] || y[1] - x[1]).slice(0, 3).map(r => r.slice(0, 5));
+  const q = b.tm[0].q?.length >= 4 && b.tm[1].q?.length >= 4 ? { q: [b.tm[0].q, b.tm[1].q] } : {};
+  return { x: [line(b.tm[0], b.tm[1]), line(b.tm[1], b.tm[0])], tp: [top(b.tm[0], g.home), top(b.tm[1], g.away)], ...q };
 }
