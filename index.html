@@ -470,7 +470,7 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
 /* section texts: one line on every screen; "How to read this" opens the full text */
 .card p.clamp:not(.open){display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 /* what's new */
-.news{display:flex;align-items:flex-start;gap:8px;margin:10px 0 0;padding:8px 10px 8px 12px;border-radius:10px;background:rgba(46,166,255,.14);border:1px solid rgba(46,166,255,.45);color:var(--bandink);font-size:14px;max-width:820px}
+.news{display:flex;align-items:flex-start;gap:8px;margin:10px 0 0;padding:8px 10px 8px 12px;border-radius:10px;background:rgba(46,166,255,.14);border:1px solid rgba(46,166,255,.45);color:var(--bandink);font-size:14px;max-width:820px}@media (min-width:900px){.news{width:fit-content;max-width:var(--tw,100%)}}
 .news b{color:#7cc8ff;flex:none}.news span{flex:1}.news button{flex:none;font:inherit;font-size:16px;line-height:1;width:26px;height:26px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:var(--bandink);cursor:pointer}
 .news button:focus-visible{outline:2px solid var(--hint);outline-offset:2px}
 .gsb{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;display:block;width:100%}.gsb:focus-visible{outline:2px solid var(--hint);outline-offset:2px;border-radius:3px}
@@ -830,6 +830,7 @@ function init(){
   for(const [id,fn] of [['teamCards',()=>{if(!document.getElementById('teamCards').hidden)teams()}],['resCard',()=>results()],['shCard',(()=>{let w=0;return()=>{const nw=document.getElementById('shCard').clientWidth;if(nw!==w){w=nw;shares()}}})()],['race',()=>race(0)],['sc',()=>scatter()],['age',()=>ages()],['hgt',()=>ages()],['map',()=>map()]]){const el=document.getElementById(id);new ResizeObserver(fn).observe(el)}
   howtoInit();update();
   if(URLPL!=null&&D[URLPL]){PLZ=URLPL;plOpen()}else if(URLGM!=null)gmOpen(URLGM);   // a link to a player opens her popup
+  {const tw=()=>document.getElementById('news').style.setProperty('--tw',document.getElementById('title').getBoundingClientRect().width+'px');tw();addEventListener('resize',tw);}   // the note: at most the title's width
   {const n=document.getElementById('news'),K='sbl-news-2026-12-17';let seen=false;try{seen=localStorage.getItem(K)==='1'}catch(e){}
     if(!seen){n.hidden=false;n.querySelector('button').onclick=()=>{n.hidden=true;try{localStorage.setItem(K,'1')}catch(e){}}}}   // what's new: until closed
   scrollA11y();document.getElementById('tourB').onclick=tourStart;document.getElementById('instB').onclick=instOpen;instSync();tourInvite();
