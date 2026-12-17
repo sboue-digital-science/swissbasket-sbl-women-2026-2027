@@ -473,6 +473,8 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
 .news{display:flex;align-items:flex-start;gap:8px;margin:10px 0 0;padding:8px 10px 8px 12px;border-radius:10px;background:rgba(46,166,255,.14);border:1px solid rgba(46,166,255,.45);color:var(--bandink);font-size:14px;max-width:820px}
 .news b{color:#7cc8ff;flex:none}.news span{flex:1}.news button{flex:none;font:inherit;font-size:16px;line-height:1;width:26px;height:26px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:var(--bandink);cursor:pointer}
 .news button:focus-visible{outline:2px solid var(--hint);outline-offset:2px}
+.gsb{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;display:block;width:100%}.gsb:focus-visible{outline:2px solid var(--hint);outline-offset:2px;border-radius:3px}
+.stw:focus-visible{outline:2px solid var(--hint);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -546,7 +548,7 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
     <div class="card">
       <h2>Team offensive efficiency</h2>
       <div class="tcw">
-        <div class="rad"><p class="sub rdS" id="rdS2"></p><div class="key rdK" id="rdK2"></div><svg id="rad2" role="img" aria-label="Radar of team offensive efficiency stats"></svg></div>
+        <div class="rad"><p class="sub rdS" id="rdS2"></p><div class="key rdK" id="rdK2"></div><svg id="rad2" role="group" aria-label="Radar of team offensive efficiency stats"></svg></div>
         <div>
           <div class="seg" id="tv2" role="group" aria-label="View"><button type="button" data-v="cmp" aria-pressed="true">Comparison to other teams</button><button type="button" data-v="time" aria-pressed="false">Evolution over time</button></div>
           <p class="sub vwx" id="vx2"></p>
@@ -560,7 +562,7 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
     <div class="card">
       <h2>Team scoring</h2>
       <div class="tcw">
-        <div class="rad"><p class="sub rdS" id="rdS1"></p><div class="key rdK" id="rdK1"></div><svg id="rad1" role="img" aria-label="Radar of team scoring stats"></svg></div>
+        <div class="rad"><p class="sub rdS" id="rdS1"></p><div class="key rdK" id="rdK1"></div><svg id="rad1" role="group" aria-label="Radar of team scoring stats"></svg></div>
         <div>
           <div class="seg" id="tv1" role="group" aria-label="View"><button type="button" data-v="cmp" aria-pressed="true">Comparison to other teams</button><button type="button" data-v="time" aria-pressed="false">Evolution over time</button></div>
           <p class="sub vwx" id="vx1"></p>
@@ -574,7 +576,7 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
     <div class="card">
       <h2>Team defensive efficiency</h2>
       <div class="tcw">
-        <div class="rad"><p class="sub rdS" id="rdS3"></p><div class="key rdK" id="rdK3"></div><svg id="rad3" role="img" aria-label="Radar of team defensive efficiency stats"></svg></div>
+        <div class="rad"><p class="sub rdS" id="rdS3"></p><div class="key rdK" id="rdK3"></div><svg id="rad3" role="group" aria-label="Radar of team defensive efficiency stats"></svg></div>
         <div>
           <div class="seg" id="tv3" role="group" aria-label="View"><button type="button" data-v="cmp" aria-pressed="true">Comparison to other teams</button><button type="button" data-v="time" aria-pressed="false">Evolution over time</button></div>
           <p class="sub vwx" id="vx3"></p>
@@ -826,13 +828,13 @@ function init(){
   if(URLPL!=null&&D[URLPL]){PLZ=URLPL;plOpen()}else if(URLGM!=null)gmOpen(URLGM);   // a link to a player opens her popup
   {const n=document.getElementById('news'),K='sbl-news-2026-12-17';let seen=false;try{seen=localStorage.getItem(K)==='1'}catch(e){}
     if(!seen){n.hidden=false;n.querySelector('button').onclick=()=>{n.hidden=true;try{localStorage.setItem(K,'1')}catch(e){}}}}   // what's new: until closed
-  document.getElementById('tourB').onclick=tourStart;document.getElementById('instB').onclick=instOpen;instSync();tourInvite();
+  scrollA11y();document.getElementById('tourB').onclick=tourStart;document.getElementById('instB').onclick=instOpen;instSync();tourInvite();
 }
 // ---- shareable links: the address carries the current view (team=…, stage=…, etc.) ----
 const slug=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const STGK={1:'qualifiers',2:'main',3:'playoffs'},POSK={G:'guards',F:'forwards',C:'centers',U:'unspecified'};
 const key=(o,v)=>Object.keys(o).find(k=>o[k]===v);
-let URLPL=null,URLGM=null;   // a player popup to open from the link, once the page is drawn
+let URLPL=null,URLGM=null,WCB=[];   // a player popup to open from the link, once the page is drawn
 function fromURL(){
   const q=new URLSearchParams(location.search),g=k=>(q.get(k)||'').trim().toLowerCase(),opt=(id,v)=>[...document.getElementById(id).options].some(o=>o.value===String(v)&&!o.disabled);
   const pt={preliminary:'pre','play-offs':'po',playoffs:'po'}[g('part')];if(pt&&HASPO)S.part=pt;
@@ -1090,6 +1092,8 @@ function tourInvite(){
   d.querySelector('.tinv-go').onclick=tourStart;
   d.querySelector('.tinv-x').onclick=()=>{try{localStorage.setItem(TOUR_KEY,'1')}catch(e){}d.remove()};
 }
+// tables that scroll sideways can be reached and scrolled with the keyboard
+function scrollA11y(){document.querySelectorAll('.stw').forEach(e=>{if(e.tabIndex===0)return;e.tabIndex=0;e.setAttribute('role','region');e.setAttribute('aria-label',(e.closest('.card')?.querySelector('h2')?.textContent||'Table')+', scrollable table')})}
 function howtoInit(){document.querySelectorAll('.card p.sub').forEach(p=>{if(p._g||p.classList.contains('lead'))return;
   const lead=document.createElement('p');lead.className=p.className+' lead clamp';
   const hint=document.createElement('p');hint.className='hint';hint.innerHTML=ICO_HAND+'<span></span>';
@@ -1254,7 +1258,8 @@ const lumOf=c=>{const pr=document.createElement('i');pr.style.color=c;document.b
   const L=m.slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*L[0]+.7152*L[1]+.0722*L[2]};
 let INK=[];
 function results(){
-  INK=TEAMS.map((n,i)=>TSEL[TCODE[i]]&&lumOf(TSEL[TCODE[i]])>.25?'#111214':'#fff');
+  INK=TEAMS.map((n,i)=>{const c=TSEL[TCODE[i]];if(!c)return'#fff';const L=lumOf(c);return(L+.05)/(.0065+.05)>1.05/(L+.05)?'#111214':'#fff'});   // the higher contrast of the two
+  WCB=TEAMS.map((n,i)=>{const c=TSEL[TCODE[i]];if(!c)return c;const L=lumOf(c);if(Math.max((L+.05)/(.0565),1.05/(L+.05))>=4.5)return c;INK[i]='#fff';return`color-mix(in srgb,${c} 80%,#000)`});   // darkened: white text   // winner cells: the club colour, darkened a little when no text colour reaches 4.5:1
   const T=document.getElementById('rsT');if(!T||!FIX.length)return;
   // the list of games instead of the grid: phones, and tablets held upright (portrait, up to 1100 px wide)
   const narrow=document.getElementById('resCard').clientWidth<600||matchMedia('(orientation:portrait) and (max-width:1100px) and (pointer:coarse)').matches,sel=S.team,LST=RF.length?RF[RF.length-1].st:[],RKT=new Map(LST.map(t=>[t.i,t.rk+1])),ix=d3.range(TEAMS.length).sort((a,b)=>(RKT.get(a)||99)-(RKT.get(b)||99)||TCODE[a].localeCompare(TCODE[b]));   // rows and columns by current ranking
@@ -1263,7 +1268,7 @@ function results(){
   const vs=sel>=0&&vsLine()?S.vs:-1,inv=(h,a,t)=>t>=0&&(h===t||a===t),hc=i=>i===sel?'on':i===vs?'on2':'';
   const nm=i=>TCODE[i],dim=(h,a)=>sel>=0&&!inv(h,a,sel)&&!inv(h,a,vs)?' dim':'';
   // desktop only: LiveStats and video icons under each score (in the cell's text colour), opening in a new tab
-  const lk=f=>narrow?'':GLKS(f);
+  const lk=f=>narrow?'':GLKS(f),SB=(f,k)=>`<button type="button" class="gsb" data-k="${k}" aria-label="Game details: ${esc(TEAMS[f.h])} ${f.hs}–${f.as} ${esc(TEAMS[f.a])}">${f.hs}–${f.as}</button>`;   // a played score: opens the game details
   T.innerHTML=`<thead><tr><th class="hc">Home ↓<br>Away →</th>${ix.map(a=>`<th scope="col" class="${hc(a)}" title="${esc(TEAMS[a])}"><span class="rlgc"><b class="rkn">${RKT.get(a)??''}</b>${LOGO(a)}${esc(TCODE[a])}</span></th>`).join('')}</tr></thead><tbody>`+
     ix.map(h=>`<tr><th scope="row" class="${hc(h)}" title="${esc(TEAMS[h])}"><span class="rlgc"><b class="rkn">${RKT.get(h)??''}</b>${LOGO(h)}${esc(nm(h))}</span></th>${ix.map(a=>{if(a===h)return`<td class="x${dim(h,a)}"></td>`;
       const gl=(g.get(h+'-'+a)||[]).sort((x,y)=>(x.date||'9').localeCompare(y.date||'9'));if(!gl.length)return`<td class="up${dim(h,a)}">–</td>`;
@@ -1271,9 +1276,9 @@ function results(){
         if(f.hs==null)return[`up${dim(h,a)}`,'',`${f.date?ddm(pdate(f.date)):'–'}${lk(f)}`,k];   // links too, as soon as basketplan lists them
         // selected team's games: its colour when it won, charcoal when it lost; no team selected: the winner's club colour
         const mine=sel>=0&&(h===sel||a===sel),won=mine&&((h===sel)===(f.hs>f.as)),wi=f.hs>f.as?h:a,wc=TSEL[TCODE[wi]];
-        if(sel<0&&wc)return['wc',`background:${wc};color:${INK[wi]}`,`${f.hs}–${f.as}${lk(f)}`,k];
+        if(sel<0&&wc)return['wc',`background:${WCB[wi]||wc};color:${INK[wi]}`,`${SB(f,k)}${lk(f)}`,k];
         const vm=!mine&&inv(h,a,vs),vwon=vm&&((h===vs)===(f.hs>f.as));   // compared team's games (head-to-head stays with the selected team)
-        return[`${mine?(won?'tw':'tl'):vm?(vwon?'vw':'tl'):f.hs>f.as?'hw':'aw'}${dim(h,a)}`,'',`${f.hs}–${f.as}${lk(f)}`,k]};
+        return[`${mine?(won?'tw':'tl'):vm?(vwon?'vw':'tl'):f.hs>f.as?'hw':'aw'}${dim(h,a)}`,'',`${SB(f,k)}${lk(f)}`,k]};
       if(gl.length===1){const [c,st,tx,k]=one(gl[0]);return`<td class="${c}" style="${st}" data-k="${k}">${tx}</td>`}
       // two games at the same home: one block per game, oldest first
       return`<td class="mg">${gl.map(f=>{const [c,st,tx,k]=one(f);return`<div class="${c}" style="${st}" data-k="${k}">${tx}</div>`}).join('')}</td>`}).join('')}</tr>`).join('')+'</tbody>';
@@ -1282,8 +1287,7 @@ function results(){
   if(!(narrow||matchMedia('(hover: none)').matches))T.querySelectorAll('[data-k]:not(.dim)').forEach(td=>{const f=FIX[+td.dataset.k];onHover(td,e=>showTip(e,f.hs==null?
     `<b>${esc(TEAMS[f.h])}</b> v <b>${esc(TEAMS[f.a])}</b><br>${f.date?'Scheduled '+fdate(pdate(f.date)):'Date to be set'} · ${esc(f.day)}`:
     `<b>${esc(TEAMS[f.h])} ${f.hs}–${f.as} ${esc(TEAMS[f.a])}</b><br>${fdate(pdate(f.date))} · ${esc(f.day)}<br>${esc(TEAMS[f.hs>f.as?f.h:f.a])} won ${f.hs>f.as?'at home':'away'}<br><i>Click for the game details</i>`),'rs'+td.dataset.k)});
-  T.querySelectorAll('[data-k]').forEach(td=>{const k=+td.dataset.k;if(FIX[k].hs==null)return;td.classList.add('gcl');td.tabIndex=0;td.setAttribute('role','button');td.setAttribute('aria-label',`Game details: ${TEAMS[FIX[k].h]} ${FIX[k].hs}–${FIX[k].as} ${TEAMS[FIX[k].a]}`);
-    td.onclick=e=>{if(!e.target.closest('a'))gmOpen(k)};td.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();gmOpen(k)}}});   // a played game: its details
+  T.querySelectorAll('td[data-k],div[data-k]').forEach(td=>{const k=+td.dataset.k;if(FIX[k].hs==null)return;td.classList.add('gcl');td.onclick=e=>{if(!e.target.closest('a'))gmOpen(k)}});   // a played game: the whole cell opens its details (the score is the keyboard button)
   T.querySelectorAll('tbody th').forEach((th,h)=>{th.style.cursor='pointer';th.onclick=()=>pickTeam(ix[h])});
   T.querySelectorAll('thead th[title]').forEach((th,a)=>{th.style.cursor='pointer';th.onclick=()=>pickTeam(ix[a])});
   // text on the team colour: white or near-black, whichever reads better
@@ -1296,12 +1300,12 @@ function results(){
   if(sel>=0)document.getElementById('rsK').innerHTML=`<span><i style="background:var(--hi)"></i>${esc(TEAMS[sel])} won</span>`+(vs>=0?`<span><i style="background:var(--vs)"></i>${esc(TEAMS[vs])} won</span><span><i style="background:#fff;box-shadow:inset 0 0 0 1px #9a9ca3"></i>Lost</span>`:`<span><i style="background:#fff;box-shadow:inset 0 0 0 1px #9a9ca3"></i>${esc(TEAMS[sel])} lost</span>`)+fut;
   else document.getElementById('rsK').innerHTML=`<span><i style="background:light-dark(#f3f4f6,#ffffff);box-shadow:inset 0 0 0 1px #c9cbd0"></i>Home team</span><span><i style="background:light-dark(#111214,#34363c);box-shadow:0 0 0 1px #fff,0 0 0 2px light-dark(#111214,transparent)"></i>Away team</span><span>Scores in the winning club’s colour</span>${fut}`;
   const rounds=Math.round(d3.max(d3.rollups(FP,v=>v.length,f=>[f.h,f.a].sort((a,b)=>a-b).join('-')),r=>r[1])||0),RW={1:'one',2:'two',3:'three',4:'four'},twice=[...g.values()].some(v=>v.length>1);
-  document.getElementById('rsS').textContent=(HASPO?`The ${FP.length} games of the preliminary phase`:`All ${FP.length} games of the season`)+(HASPO&&RW[rounds]?` (${RW[rounds]} round${rounds>1?'s':''})`:'')+`, ${np} played: home team down the side, away team across the top`+(twice?'; where a team hosted the same opponent twice, both games are shown, oldest first':'')+'.'+(HASPO?' Play-off games are in the bracket below.':'')+(sel>=0?(vs>=0?` ${TEAMS[sel]}’s and ${TEAMS[vs]}’s games are highlighted, each in its colour when it won.`:` ${TEAMS[sel]}’s games are highlighted.`):' Click a team to select it.');
+  document.getElementById('rsS').textContent=(HASPO?`The ${FP.length} games of the preliminary phase`:`All ${FP.length} games of the season`)+(HASPO&&RW[rounds]?` (${RW[rounds]} round${rounds>1?'s':''})`:'')+`, ${np} played: home team down the side, away team across the top`+(twice?'; where a team hosted the same opponent twice, both games are shown, oldest first':'')+'.'+(HASPO?' Play-off games are in the bracket below.':'')+(sel>=0?(vs>=0?` ${TEAMS[sel]}’s and ${TEAMS[vs]}’s games are highlighted, each in its colour when it won.`:` ${TEAMS[sel]}’s games are highlighted.`):' Click a team to select it.')+' Click a score for the game details.';
   // phones: the list replaces the grid (which needed scrolling both ways and had no room for the links)
   document.querySelector('#resCard .rsw').hidden=narrow;document.getElementById('rsL').hidden=!narrow;
   if(narrow){const vs=sel>=0&&vsLine()?S.vs:-1;resList(FP,sel,vs);
     document.getElementById('rsK').innerHTML=(vs>=0?`<span><i style="background:var(--hi)"></i>${esc(TCODE[sel])}’s games</span><span><i style="background:var(--vs)"></i>${esc(TCODE[vs])}’s games</span>`:'')+'<span>Scores in the winning club’s colour; the winner in bold</span>';
-    const tg=FP.filter(f=>f.h===sel||f.a===sel||(vs>=0&&(f.h===vs||f.a===vs)));document.getElementById('rsS').textContent=(vs>=0?`${TCODE[sel]} and ${TCODE[vs]}: ${tg.length} games${HASPO?' of the preliminary phase':''}, ${tg.filter(f=>f.hs!=null).length} played, by game day.`:sel>=0?`${TEAMS[sel]}’s ${tg.length} games${HASPO?' of the preliminary phase':''}, ${tg.filter(f=>f.hs!=null).length} played, by game day.`:(HASPO?`The ${FP.length} games of the preliminary phase`:`All ${FP.length} games of the season`)+`, ${np} played, by game day.`)+(HASPO?' Play-off games are in the bracket below.':'')+(sel>=0?` Click another team to see its games, or clear the filters to see all games.`:' Click a team to see only its games.')+' The icons open the box score (FIBA LiveStats) and the game video.'}
+    const tg=FP.filter(f=>f.h===sel||f.a===sel||(vs>=0&&(f.h===vs||f.a===vs)));document.getElementById('rsS').textContent=(vs>=0?`${TCODE[sel]} and ${TCODE[vs]}: ${tg.length} games${HASPO?' of the preliminary phase':''}, ${tg.filter(f=>f.hs!=null).length} played, by game day.`:sel>=0?`${TEAMS[sel]}’s ${tg.length} games${HASPO?' of the preliminary phase':''}, ${tg.filter(f=>f.hs!=null).length} played, by game day.`:(HASPO?`The ${FP.length} games of the preliminary phase`:`All ${FP.length} games of the season`)+`, ${np} played, by game day.`)+(HASPO?' Play-off games are in the bracket below.':'')+(sel>=0?` Click another team to see its games, or clear the filters to see all games.`:' Click a team to see only its games, a score for the game details.')+' The icons open the box score (FIBA LiveStats) and the game video.'}
 }
 // ---- results on phones: a list of games grouped by game day; played (newest first) or still to play (soonest first) ----
 const RL={tab:'pl',n:3};
@@ -2279,7 +2283,7 @@ function plCmp(a,b){
   const ax=`<svg class="evy" width="${m.l}" height="${H}" aria-hidden="true">`+ticks.map(t=>`<text x="${m.l-6}" y="${y(t)}" dy=".32em" text-anchor="end" font-size="11" fill="var(--ink2)">${t}</text>`).join('')+'</svg>';
   const key=`<div class="key plck"><span><i style="background:${ca}"></i>${esc(a.n)} <b>${fmt(va??0)}</b></span><span><i style="background:${cb}"></i>${esc(b.n)} <b>${fmt(vb??0)}</b></span><span class="kdash">Dashed: ${RT?'season figure':'average per game played'}</span></div>`;
   el.innerHTML=`<h3 class="gmhd">${esc(lab)}, game by game</h3>${key}<div class="evw">${ax}<div class="evs">${s}</div></div><h3 class="gmhd">The season compared</h3>${tb}`;
-  const sc=el.querySelector('.evs');if(sc)sc.scrollLeft=sc.scrollWidth;
+  const sc=el.querySelector('.evs');if(sc){sc.tabIndex=0;sc.setAttribute('role','region');sc.setAttribute('aria-label','Chart, scrollable')}if(sc)sc.scrollLeft=sc.scrollWidth;
   el.querySelectorAll('.plcg').forEach(g=>{const d=g.dataset.d,ga=LA.get(d),gb=LB.get(d),ln=(p,G)=>G?`${esc(p.n)}: <b>${fmt(G[k]??0)}</b> ${G.h?'v':'at'} ${esc(TEAMS[G.o]??G.o)}`:`${esc(p.n)}: did not play`;
     onHover(g,e=>showTip(e,`<b>${fdate(pdate(d))}</b><br>${ln(a,ga)}<br>${ln(b,gb)}`),'plc'+d)});
 }
@@ -2303,7 +2307,7 @@ function plChart(p,Hf){
   const y=d3.scaleLinear().domain([lo?lo-(hi-lo)*.12:0,hi*1.08||1]).nice().range([H-m.b,m.t]),ticks=y.ticks(4);
   const x=d3.scaleBand().domain(G.map((_,i)=>i)).range(PLWIDE()?[x0c,x0c+Wn-m.r]:[0,W-m.r]).paddingInner(PLWIDE()?PLPI:.25).paddingOuter(.1),bw=x.bandwidth(),r=Math.min(4,bw/2),ddm=(W-m.r)/G.length<54?d3.timeFormat('%d %b'):d3.timeFormat('%d-%b-%y');
   const ax=`<svg class="evy" width="${m.l}" height="${H}" aria-hidden="true">`+ticks.map(t=>`<text x="${m.l-6}" y="${y(t)}" dy=".32em" text-anchor="end" font-size="11" fill="var(--ink2)">${t}</text>`).join('')+'</svg>';
-  let s=`<svg width="${W}" height="${H}" role="img" aria-label="${esc(p.n)} game by game">`+poBand(G,x,H,p.t)+ticks.map(t=>`<line x1="0" x2="${W-m.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)"/>`).join('');
+  let s=`<svg width="${W}" height="${H}" role="group" aria-label="${esc(p.n)} game by game">`+poBand(G,x,H,p.t)+ticks.map(t=>`<line x1="0" x2="${W-m.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)"/>`).join('');
   s+=G.map((g,i)=>{const x0=x(i);
     const lbl=`<text x="${x0+bw/2}" y="${H-m.b+16}" text-anchor="middle" font-size="11" fill="var(--ink2)"><tspan x="${x0+bw/2}">${ddm(pdate(g.d))}</tspan><tspan x="${x0+bw/2}" dy="14" fill="var(--ink)" font-weight="600">${esc(TCODE[g.o])}</tspan><tspan x="${x0+bw/2}" dy="14">${g.h?'Home':'Away'}</tspan></text>`+glinks(g.d,p.t,g.o,x0+bw/2,H-m.b+62);
     if(g.dnp||(RT&&g[k]==null))return`<text x="${x0+bw/2}" y="${y(0)-8}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink2)" stroke="var(--bg)" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${g.dnp?'DNP':'–'}</text>`+lbl;
@@ -2323,7 +2327,7 @@ function plChart(p,Hf){
   const r1=v=>v==null||!isFinite(v)?'–':fmt(RT?v:Math.round(v*10)/10),vv=v=>ph?`: <b>&nbsp;${r1(v)}</b>`:'';
   const key=`<div class="key evkey"><span><b class="lnk" style="border-top:2px dashed ${col}"></b>Her average${vv(av)}</span><span><b class="lnk" style="border-top:1.5px dashed var(--ink2)"></b>${LOGO(p.t)}Team average${vv(tav)}</span><span><b class="lnk" style="border-top:1.5px dotted var(--ink2)"></b>League average${vv(lav)}</span>${G.some(g=>g.dnp)?'<span><b>DNP</b>&nbsp;Did not play (on the game sheet)</span>':''}</div>`;
   el.innerHTML=`${key}<div class="evw">${ax}<div class="evs">${s}</div>${ph?'':avgCol([{v:av,col,lab:'Her'},{v:tav,col:'var(--ink2)',lab:'Team'},{v:lav,col:'var(--ink2)',lab:'League'}],H,y,v=>fmt(RT?v:Math.round(v*10)/10))}</div>`;
-  const sc=el.querySelector('.evs');sc.scrollLeft=sc.scrollWidth;evHint(el);
+  const sc=el.querySelector('.evs');if(sc){sc.tabIndex=0;sc.setAttribute('role','region');sc.setAttribute('aria-label','Chart, scrollable')}sc.scrollLeft=sc.scrollWidth;evHint(el);
   // phones: lower the chart until name, details, legend, chart and the swipe hint all fit on the screen without scrolling
   if(ph&&!Hf){const pz=document.getElementById('plz'),last=el.querySelector('.evhint')||el.querySelector('.evw'),ov=last.getBoundingClientRect().bottom-pz.getBoundingClientRect().top+pz.scrollTop-(innerHeight-24);if(ov>0)return plChart(p,Math.max(200,H-ov))}
   if(!ph)el.querySelectorAll('.plh').forEach(rc=>{const g=G[+rc.dataset.i];
