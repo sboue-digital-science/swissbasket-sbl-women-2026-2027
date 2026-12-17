@@ -475,6 +475,9 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
 .news button:focus-visible{outline:2px solid var(--hint);outline-offset:2px}
 .gsb{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;display:block;width:100%}.gsb:focus-visible{outline:2px solid var(--hint);outline-offset:2px;border-radius:3px}
 .stw:focus-visible{outline:2px solid var(--hint);outline-offset:2px}
+.gmib{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}.gmib:hover{color:var(--ink)}.gmib:focus-visible{outline:2px solid var(--hint);outline-offset:2px;border-radius:3px}
+.gmib[aria-expanded=true]{color:var(--ink)}.gmib .gmi{font-size:12px}
+.gmdef td{width:auto!important;text-align:left!important;white-space:normal!important;max-width:0;font-size:12.5px;color:var(--ink2);background:color-mix(in srgb,var(--hint) 10%,transparent);padding:6px 10px!important}
 </style>
 </head>
 <body>
@@ -2229,18 +2232,21 @@ function gmOpen(k){
       ['Turnover %',g=>pc(g.to,P),-1,'%','Turnovers per 100 possessions'],['Offensive rebound %',(g,o)=>pc(g.oreb,g.oreb+o.dreb),1,'%','Share of its missed shots the team rebounded'],
       ['Free-throw rate',g=>pc(g.ft[0],g.fg[1]),1,'%','Free throws made per 100 field-goal attempts'],
       ['Shooting'],['Field goals',g=>pc(g.fg[0],g.fg[1]),1,'%',null,g=>`${g.fg[0]}/${g.fg[1]}`],['3-pointers',g=>pc(g.p3[0],g.p3[1]),1,'%',null,g=>`${g.p3[0]}/${g.p3[1]}`],['Free throws',g=>pc(g.ft[0],g.ft[1]),1,'%',null,g=>`${g.ft[0]}/${g.ft[1]}`],
-      ['Points per possession',g=>g.pts/P,1,'pp'],
+      ['Efficiency'],['Points per possession',g=>g.pts/P,1,'pp','Points ÷ possessions (field-goal attempts − offensive rebounds + turnovers + 0.44 × free-throw attempts, averaged for the two teams)'],
+      ['Assist/turnover',g=>g.to?g.ast/g.to:0,1,'pp','Assists ÷ turnovers: baskets set up for each ball lost'],
       ['Other'],['Rebounds',g=>g.reb,1],['Assists',g=>g.ast,1],['Turnovers',g=>g.to,-1],['Steals',g=>g.stl,1],['Blocks',g=>g.blk,1],
       ['Points in the paint',g=>g.paint,1],['Second-chance points',g=>g.second,1],['Fast-break points',g=>g.fast,1],['Points from turnovers',g=>g.fromTo,1],['Bench points',g=>g.bench,1],['Time leading (min)',g=>g.lead,1,'m']];
-    const fm=(v,u)=>u==='%'?f1(v)+'%':u==='pp'?v.toFixed(2):u==='m'?f1(v):String(Math.round(v));
+    const fm=(v,u)=>u==='%'?f1(v)+'%':u==='pp'?v.toFixed(2):u==='m'?f1(v):String(Math.round(v));let di=0;
     st=`<table class="gmst"><caption class="vh">Team statistics</caption><thead><tr><th scope="col">${LOGO(H)}${esc(TCODE[H])}</th><th scope="col"></th><th scope="col">${esc(TCODE[A])}${LOGO(A)}</th></tr></thead><tbody>`+R.map(r=>{
       if(r.length===1)return`<tr class="gmh"><th colspan="3" scope="colgroup">${r[0]}</th></tr>`;
       const [l,fn,dir,u,def,ex]=r,a=fn(X,Y),b=fn(Y,X),bA=dir>0?a>b:a<b,bB=dir>0?b>a:b<a,cell=(v,g,best)=>`<td class="${best?'gw':''}">${ex?`<span class="gmx">${ex(g)}</span> `:''}${fm(v,u)}</td>`;
-      return`<tr>${cell(a,X,bA)}<th scope="row"${def?` title="${esc(def)}"`:''}>${l}${def?' <span class="gmi" aria-hidden="true">ⓘ</span>':''}</th>${cell(b,Y,bB)}</tr>`}).join('')+'</tbody></table>';}
+      // a statistic with a definition: its name is a button that opens the definition in the row below
+      const id='gmd'+(di++);return`<tr>${cell(a,X,bA)}<th scope="row">${def?`<button type="button" class="gmib" aria-expanded="false" aria-controls="${id}">${l} <span class="gmi" aria-hidden="true">ⓘ</span></button>`:l}</th>${cell(b,Y,bB)}</tr>`+(def?`<tr class="gmdef" id="${id}" hidden><td colspan="3">${esc(def)}</td></tr>`:'')}).join('')+'</tbody></table>';}
   // top players of each team: the three best efficiencies in this game; a name opens her popup
   const top=t=>D.filter(p=>p.t===t).map(p=>({p,g:p.log.find(g=>g.d===f.date)})).filter(x=>x.g).sort((a,b)=>b.g.eff-a.g.eff||b.g.pts-a.g.pts).slice(0,3);
   const tp=[H,A].map(t=>`<div class="gmtp"><h3>${LOGO(t)}${esc(TEAMS[t])}</h3><ol>${top(t).map(({p,g})=>`<li><button type="button" class="pbtn gmp" data-pi="${p.ix}">${esc(p.n)}</button><span>${g.pts} pts · ${g.reb} reb · ${g.ast} ast · <b>${g.eff} eff</b></span></li>`).join('')||'<li class="empty">No box score yet.</li>'}</ol></div>`).join('');
   document.getElementById('gmzC').innerHTML=(qt?`<h3 class="gmhd">Score by quarter</h3>${qt}`:'')+`<h3 class="gmhd">Top players <span class="gmn">(best efficiency in the game)</span></h3><div class="gmtps">${tp}</div>`+(st?`<h3 class="gmhd">Team statistics</h3>${st}`:'<p class="note">Team statistics will appear once the box score is in.</p>');
+  document.querySelectorAll('#gmzC .gmib').forEach(b=>b.onclick=()=>{const r=document.getElementById(b.getAttribute('aria-controls')),o=r.hidden;r.hidden=!o;b.setAttribute('aria-expanded',o)});
   document.querySelectorAll('#gmzC .gmp').forEach(b=>b.onclick=()=>{const pi=+b.dataset.pi;gmClose();PLZ=pi;plOpen()});
   o.hidden=false;document.body.style.overflow='hidden';o.scrollTop=0;document.getElementById('gmzX').focus({preventScroll:true});toURL();
 }
