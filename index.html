@@ -425,7 +425,7 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
 .gmq th,.gmq td{padding:6px 10px;text-align:center;border-bottom:1px solid var(--line)}.gmq tbody th{text-align:left;white-space:nowrap}.gmq .lg,.gmst .lg,.gmtp h3 .lg{width:18px;height:18px;vertical-align:-4px;margin:0 5px}
 .gmq td.gw{font-weight:700}.gmq td.gw2{font-weight:700;border-left:1px solid var(--line)}
 .gmst{width:100%;max-width:560px}.gmst td{width:30%;padding:5px 8px;text-align:center;border-bottom:1px solid var(--line)}.gmst tbody th{font-weight:400;color:var(--ink2);padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
-.gmst thead th{padding:4px 8px;font-size:13px}.gmst td.gw{font-weight:700;color:var(--ink)}.gmx{color:var(--ink2);font-size:12px}.gmi{font-size:11px;color:var(--ink2)}
+.gmst thead th{padding:4px 8px;font-size:13px}.gmst td.gw{font-weight:700;color:var(--ink)}.gmst td.gw .gmx{color:inherit;opacity:.85}.gmst tbody tr:not(.gmh) th{text-align:center}.gmx{color:var(--ink2);font-size:12px}.gmi{font-size:11px;color:var(--ink2)}
 .gmst .gmh th{text-align:left;font-weight:700;color:var(--ink);padding-top:12px;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
 .gmtps{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px}.gmtp h3{font-size:14px;margin:0 0 6px}.gmtp ol{margin:0;padding-left:20px}.gmtp li{margin:4px 0}.gmtp li span{display:block;font-size:12.5px;color:var(--ink2)}
 .gcl{cursor:pointer}.gcl:focus-visible{outline:2px solid var(--hint);outline-offset:-2px}
@@ -2258,7 +2258,7 @@ function gmOpen(k){
   // score by quarter (overtimes after the fourth)
   const q=f.q&&f.q.length===2?f.q:null,nq=q?Math.max(q[0].length,q[1].length):0,ql=i=>i<4?'Q'+(i+1):'OT'+(nq>5?i-3:'');
   const qt=q?`<table class="gmq"><caption class="vh">Score by quarter</caption><thead><tr><th scope="col"></th>${d3.range(nq).map(i=>`<th scope="col">${ql(i)}</th>`).join('')}<th scope="col">Total</th></tr></thead><tbody>${[[H,0,f.hs],[A,1,f.as]].map(([t,j,tot])=>`<tr><th scope="row">${LOGO(t)}${esc(TCODE[t])}</th>${d3.range(nq).map(i=>{const a=q[j][i],b=q[1-j][i];return`<td class="${a>b?'gw':''}">${a??'–'}</td>`}).join('')}<td class="gw2">${tot}</td></tr>`).join('')}</tbody></table>`:'';
-  // team statistics side by side, the better value in bold (lower is better for turnovers)
+  // team statistics side by side, the better value in bold on its team's colour (lower is better for turnovers); no colour for a tie
   let st='';
   if(X&&Y){const pc=(a,b)=>b?a/b*100:0,ps=g=>g.fg[1]-g.oreb+g.to+.44*g.ft[1],P=(ps(X)+ps(Y))/2;
     const R=[['Four factors'],['Effective FG%',g=>pc(g.fg[0]+.5*g.p3[0],g.fg[1]),1,'%','Field goals with 3-pointers counted 1.5 times: (FGM + 0.5 × 3PM) ÷ FGA'],
@@ -2272,9 +2272,9 @@ function gmOpen(k){
     const fm=(v,u)=>u==='%'?f1(v)+'%':u==='pp'?v.toFixed(2):u==='m'?f1(v):String(Math.round(v));let di=0;
     st=`<table class="gmst"><caption class="vh">Team statistics</caption><thead><tr><th scope="col">${LOGO(H)}${esc(TCODE[H])}</th><th scope="col"></th><th scope="col">${esc(TCODE[A])}${LOGO(A)}</th></tr></thead><tbody>`+R.map(r=>{
       if(r.length===1)return`<tr class="gmh"><th colspan="3" scope="colgroup">${r[0]}</th></tr>`;
-      const [l,fn,dir,u,def,ex]=r,a=fn(X,Y),b=fn(Y,X),bA=dir>0?a>b:a<b,bB=dir>0?b>a:b<a,cell=(v,g,best)=>`<td class="${best?'gw':''}">${ex?`<span class="gmx">${ex(g)}</span> `:''}${fm(v,u)}</td>`;
+      const [l,fn,dir,u,def,ex]=r,a=fn(X,Y),b=fn(Y,X),bA=dir>0?a>b:a<b,bB=dir>0?b>a:b<a,cell=(v,g,best,t)=>`<td class="${best?'gw':''}"${best&&TSEL[TCODE[t]]?` style="background:${WCB[t]||TSEL[TCODE[t]]};color:${INK[t]}"`:''}>${ex?`<span class="gmx">${ex(g)}</span> `:''}${fm(v,u)}</td>`;
       // a statistic with a definition: its name is a button that opens the definition in the row below
-      const id='gmd'+(di++);return`<tr>${cell(a,X,bA)}<th scope="row">${def?`<button type="button" class="gmib" aria-expanded="false" aria-controls="${id}">${l} <span class="gmi" aria-hidden="true">ⓘ</span></button>`:l}</th>${cell(b,Y,bB)}</tr>`+(def?`<tr class="gmdef" id="${id}" hidden><td colspan="3">${esc(def)}</td></tr>`:'')}).join('')+'</tbody></table>';}
+      const id='gmd'+(di++);return`<tr>${cell(a,X,bA,H)}<th scope="row">${def?`<button type="button" class="gmib" aria-expanded="false" aria-controls="${id}">${l} <span class="gmi" aria-hidden="true">ⓘ</span></button>`:l}</th>${cell(b,Y,bB,A)}</tr>`+(def?`<tr class="gmdef" id="${id}" hidden><td colspan="3">${esc(def)}</td></tr>`:'')}).join('')+'</tbody></table>';}
   // top players of each team: the three best efficiencies in this game; a name opens her popup
   // cup games: the box score's three best players (a name opens her popup when she is in the season's player list)
   const top=t=>C?((f.tp||[])[t===H?0:1]||[]).map(([n,pts,reb,ast,eff])=>({p:D.find(p=>p.t===t&&p.n===n)||{n},g:{pts,reb,ast,eff}}))
