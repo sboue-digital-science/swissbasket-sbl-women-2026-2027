@@ -435,6 +435,24 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
 @media(min-width:900px) and (hover:hover){#gmz{inset:5vh auto;left:50%;transform:translateX(-50%);width:min(90vw,760px);border-radius:14px;box-shadow:0 0 0 100vmax rgba(10,11,14,.55),0 20px 60px rgba(0,0,0,.35);padding:22px 28px;z-index:82}
   :root[data-theme=dark] #gmz{box-shadow:0 0 0 1px rgba(255,255,255,.25),0 0 0 100vmax rgba(255,255,255,.3)}}
 @media(min-width:900px) and (hover:hover) and (prefers-color-scheme:dark){:root:not([data-theme=light]) #gmz{box-shadow:0 0 0 1px rgba(255,255,255,.25),0 0 0 100vmax rgba(255,255,255,.3)}}
+/* next game day */
+.nxgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:12px}
+.nxm{border:1px solid var(--line);border-radius:12px;padding:12px 14px}.nxm.on{border-color:var(--hi);box-shadow:inset 3px 0 0 var(--hi)}
+.nxw{font-size:13px;color:var(--ink2);margin-bottom:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.nxw .rgls{display:inline-flex;gap:8px}
+.nxv{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:start}.nxvs{align-self:center;color:var(--ink2);font-size:13px}
+.nxs{min-width:0}.nxs:last-child{text-align:right}.nxs:last-child .nxt,.nxs:last-child .nxl{justify-content:flex-end}
+.nxt{display:flex;align-items:center;gap:6px;width:100%;font:inherit;font-weight:700;font-size:15px;background:none;border:0;padding:0;color:var(--ink);cursor:pointer;text-align:inherit}.nxt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nxt .lg{width:22px;height:22px;flex:none}
+.nxs:last-child .nxt{flex-direction:row-reverse}
+.nxl{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:13px;font-variant-numeric:tabular-nums}
+.nxf{display:inline-flex;gap:3px}.nxf i{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:4px;font-style:normal;font-size:10.5px;font-weight:700}
+.nxf i.w{background:var(--ink);color:var(--bg)}.nxf i.l{border:1px solid var(--ink2);color:var(--ink2)}
+.nxp{font-size:12.5px;color:var(--ink2);margin-top:4px}.nxp .pbtn{font-size:12.5px}
+.nxh{font-size:12.5px;color:var(--ink2);margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.nxg{font:inherit;background:none;border:0;padding:0;color:var(--ink);text-decoration:underline dotted;cursor:pointer}
+.nxt:focus-visible,.nxg:focus-visible{outline:2px solid var(--hint);outline-offset:2px}
+.nxl{white-space:nowrap}
+@media(max-width:600px){.nxv{grid-template-columns:1fr;gap:8px}.nxvs{display:none}.nxs:last-child{text-align:left;padding-top:8px;border-top:1px dashed var(--line)}
+  .nxs:last-child .nxt{flex-direction:row}.nxs:last-child .nxt,.nxs:last-child .nxl{justify-content:flex-start}}
 </style>
 </head>
 <body>
@@ -464,7 +482,7 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
     <label class="gpl"><span>Minimum games: <b id="fGpV">0</b></span><input type="range" id="fGp" min="0" max="10" step="1" value="0" aria-label="Minimum number of games played (0 includes players listed for a game who have not played yet)"></label>
 
     <button id="fClr" class="clr" type="button">Clear filters</button>
-</div><nav class="wrap snav" id="snav" aria-label="Sections"><a href="#raceCard">Standings</a><a href="#resCard">Results</a><a href="#poCard">Play-offs</a><a href="#teamCards">Teams</a><a href="#sitCard">Situations</a><a href="#qCard">Quarters</a><a href="#fmCard">Form</a><a href="#szCard">Shooting</a><a href="#profCard">Profile</a><a href="#trCard">Share of team</a><a href="#stCard">Players</a><a href="#mapCard">Map</a></nav></div>
+</div><nav class="wrap snav" id="snav" aria-label="Sections"><a href="#nxCard">Next games</a><a href="#raceCard">Standings</a><a href="#resCard">Results</a><a href="#poCard">Play-offs</a><a href="#teamCards">Teams</a><a href="#sitCard">Situations</a><a href="#qCard">Quarters</a><a href="#fmCard">Form</a><a href="#szCard">Shooting</a><a href="#profCard">Profile</a><a href="#trCard">Share of team</a><a href="#stCard">Players</a><a href="#mapCard">Map</a></nav></div>
 
 <!-- key figures row: hidden for now (remove "hidden" to bring it back) -->
 <section class="figband" hidden><div class="wrap figs" id="figs"></div></section>
@@ -474,6 +492,11 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
       <h2>Head-to-head record</h2>
       <p class="sub" id="h2S"></p>
       <table id="h2h" class="h2h"></table>
+  </div>
+  <div class="card" id="nxCard" hidden>
+    <h2 id="nxH">Next games</h2>
+    <p class="sub" id="nxS"></p>
+    <div class="nxgs" id="nxG"></div>
   </div>
   <div class="card" id="raceCard">
     <h2 id="rcH">Standings race</h2>
@@ -1505,7 +1528,7 @@ function update(){
     fs.classList.toggle('act',on&&S.vs>=0)}
   fCount();
   for(const [id,on] of [['fPart',S.part!=='all'],['fGp',S.gp>0],['fStg',S.stg],['fLc',S.lc],['fTeam',S.team>=0],['fPos',S.pos!=='A'],['fCit',S.cit],['fAge',S.age],['fCh',S.ch],['fYc',S.yc]])document.getElementById(id).classList.toggle('act',!!on);
-  headline();
+  nextGames();headline();
   toURL();
 }
 const mt=(p,skip)=>p.gp>=S.gp&&(skip.includes('pos')||posOk(p))&&(skip.includes('age')||ageOk(p))&&(skip.includes('stg')||stgOk(p.t))&&(skip.includes('lc')||!S.lc||TC[p.t]===S.lc)&&(skip.includes('cit')||!S.cit||p.c.includes(S.cit))&&(skip.includes('ch')||chOk(p))&&(skip.includes('yc')||ycOk(p))&&(skip.includes('q')||qOk(p))&&(skip.includes('team')||S.team<0||p.t===S.team);
@@ -2093,6 +2116,30 @@ function plOpen(){
       const hr=hd.getBoundingClientRect(),br=b.getBoundingClientRect();pp.style.width=Math.min(340,hr.width-8)+'px';pp.style.left='4px';pp.style.top=(br.bottom-hr.top+6)+'px'}}
   plWidth(p);o.hidden=false;document.body.style.overflow='hidden';plChart(p);document.getElementById('plzX').focus({preventScroll:true});
   toURL();
+}
+// ---- next game day: its games, each with both teams' rank, record, last five results, top scorer and their meetings so far ----
+function nextGames(){
+  const card=document.getElementById('nxCard');if(!card)return;
+  const up=FIX.filter(f=>f.hs==null&&f.date).sort((a,b)=>(a.date+(a.tm||'')).localeCompare(b.date+(b.tm||'')));
+  if(!up.length||plMode()){card.hidden=true;return}
+  const day=up[0].day,G=up.filter(f=>f.day===day),dd=d3.timeFormat('%a %-d %b'),LST=RF.length?RF[RF.length-1].st:[],RK=new Map(LST.map(t=>[t.i,t.rk+1]));
+  const played=t=>FIX.filter(f=>f.hs!=null&&(f.h===t||f.a===t)).sort((a,b)=>a.date.localeCompare(b.date)),won=(f,t)=>(f.h===t)===(f.hs>f.as);
+  const side=t=>{const P=played(t),w=P.filter(f=>won(f,t)).length,l5=P.slice(-5);
+    const tops=D.filter(p=>p.t===t&&p.gp>=Math.max(1,Math.ceil(P.length/2))).sort((a,b)=>b.pts/b.gp-a.pts/a.gp)[0];
+    return`<div class="nxs"><button type="button" class="nxt" data-t="${t}">${LOGO(t)}<span>${esc(TEAMS[t])}</span></button>
+      <div class="nxl">${RK.get(t)?`<b>${RK.get(t)}.</b> `:''}${w}–${P.length-w}<span class="nxf" aria-label="Last five games: ${l5.map(f=>won(f,t)?'won':'lost').join(', ')}">${l5.map(f=>`<i class="${won(f,t)?'w':'l'}" title="${esc(won(f,t)?'Won':'Lost')} ${f.h===t?f.hs+'–'+f.as+' v '+TEAMS[f.a]:f.as+'–'+f.hs+' at '+TEAMS[f.h]} (${fdate(pdate(f.date))})">${won(f,t)?'W':'L'}</i>`).join('')}</span></div>
+      ${tops?`<div class="nxp">Top scorer: <button type="button" class="pbtn nxpb" data-pi="${tops.ix}">${esc(tops.n)}</button> ${f1(tops.pts/tops.gp)} pts</div>`:''}</div>`};
+  const h2h=f=>{const M=FIX.filter(g=>g.hs!=null&&((g.h===f.h&&g.a===f.a)||(g.h===f.a&&g.a===f.h))).sort((a,b)=>a.date.localeCompare(b.date));
+    return M.length?'Meetings so far: '+M.map(g=>`<button type="button" class="nxg" data-k="${FIX.indexOf(g)}">${esc(TCODE[g.h])} ${g.hs}–${g.as} ${esc(TCODE[g.a])}</button> (${fdate(pdate(g.date))})`).join(', '):'First meeting this season.'};
+  const sel=S.team,mine=f=>sel>=0&&(f.h===sel||f.a===sel);
+  document.getElementById('nxH').textContent=`Next games: ${day}`;
+  document.getElementById('nxS').textContent=`${G.length} game${G.length>1?'s':''}, ${[...new Set(G.map(f=>dd(pdate(f.date))))].join(' and ')}. Rank, record and last five results of each team, its top scorer (points per game) and the teams’ meetings so far.`;
+  document.getElementById('nxG').innerHTML=G.sort((a,b)=>mine(b)-mine(a)).map(f=>`<div class="nxm${mine(f)?' on':''}"><div class="nxw">${dd(pdate(f.date))}${f.tm?' · '+f.tm:''} · at ${esc(TEAMS[f.h])}${GLKS(f)?' '+GLKS(f):''}</div>
+    <div class="nxv">${side(f.h)}<span class="nxvs" aria-hidden="true">v</span>${side(f.a)}</div><div class="nxh">${h2h(f)}</div></div>`).join('');
+  card.querySelectorAll('.nxt').forEach(b=>b.onclick=()=>pickTeam(+b.dataset.t));
+  card.querySelectorAll('.nxpb').forEach(b=>b.onclick=()=>{PLZ=+b.dataset.pi;plOpen()});
+  card.querySelectorAll('.nxg').forEach(b=>b.onclick=()=>gmOpen(+b.dataset.k));
+  card.hidden=false;
 }
 // ---- game details: a played game's summary (score by quarter, the four factors and other team statistics, top players, links) ----
 let GMZ=null;
