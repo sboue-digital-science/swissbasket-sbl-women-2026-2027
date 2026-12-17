@@ -410,6 +410,11 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
 @media (min-width:701px) and (max-width:1100px),(min-width:701px) and (max-height:520px){.fgh{line-height:34px;font-size:11px}}
 @media(max-width:700px){.fgh{grid-column:1/-1;line-height:1.2;padding-top:4px}#fghP{padding-top:10px;border-top:1px solid rgba(255,255,255,.12);margin-top:4px}}
 .bmin{color:var(--ink2)}
+.ftags{display:none}
+@media(max-width:700px){.fbar:not(.open) .ftags:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}}
+.ftag{display:inline-flex;align-items:center;gap:6px;max-width:100%;height:28px;padding:0 4px 0 10px;font:inherit;font-size:12.5px;color:var(--bandink);background:#10273a;border:1px solid #2EA6FF;border-radius:14px;cursor:pointer}
+.ftag span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw}.ftag b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.12);font-size:14px;line-height:1}
+.ftag:focus-visible{outline:2px solid var(--hint);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -422,7 +427,7 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
   <button class="shb thb" id="thB" type="button"></button></div></div>
   <p id="lede"><span id="upd">Last updated 26 Nov 2026</span> · <span class="hint-in"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V4.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5v-2a1.5 1.5 0 0 1 3 0V12"/><path d="M14 10.5a1.5 1.5 0 0 1 3 0V12"/><path d="M17 11.5a1.5 1.5 0 0 1 3 0V16a6 6 0 0 1-6 6h-2h.208a6 6 0 0 1-5.012-2.7L7 19c-.312-.479-1.407-2.388-3.286-5.728a1.5 1.5 0 0 1 .536-2.022a1.867 1.867 0 0 1 2.28.28L8 13"/></svg>Pick a team or player characteristics to browse the data.</span> · <button type="button" class="tourb" id="tourB">Take the tour</button><span id="instS" hidden> · </span><button type="button" class="tourb" id="instB" hidden>Install as an app</button></p>
 </div></header>
-<div class="fbar" id="fbar"><button id="fTog" class="ftog" type="button" aria-expanded="false" aria-controls="fgrid"><span id="fTogL">Filters</span><span class="chev" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></span></button><div class="wrap filters" id="fgrid">
+<div class="fbar" id="fbar"><button id="fTog" class="ftog" type="button" aria-expanded="false" aria-controls="fgrid"><span id="fTogL">Filters</span><span class="chev" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></span></button><div class="ftags" id="fTags" hidden aria-label="Active filters"></div><div class="wrap filters" id="fgrid">
     <span class="fgh" id="fghT">Teams</span>
     <label>Team<select id="fTeam"><option value="-1">All teams</option></select></label>
     <label id="fVsL" hidden>Compare with<select id="fVsF"></select></label>
@@ -1437,9 +1442,21 @@ const desc=n=>`${PNOUN[S.pos][n===1?0:1]}${S.gp?` with ${S.gp}+ games`:''} ${sco
 const scope=()=>(S.part!=='all'?(S.team>=0?'at '+TEAMS[S.team]+', ':'')+'in the '+PNAME[S.part]:S.team>=0?'at '+TEAMS[S.team]:S.stg?'at '+stn(S.stg)+(S.lc?' in '+(CN[S.lc]||S.lc):''):S.lc?'at teams in '+(CN[S.lc]||S.lc):'in the competition')+(S.cit?', with '+(CN[S.cit]||S.cit)+' citizenship':'')+(S.age?`, aged ${S.age}–${S.age+4}`:'')+(S.ch?(S.ch==='y'?', trained in Switzerland':', not trained in Switzerland'):'')+(S.yc?', '+ycTxt():'')+(S.q?`, matching “${document.getElementById('fQ').value.trim()}”`:'');
 let VTEAM=null;   // team at the last update: a change of main team resets the comparison (not on first load, so shared links keep it)
 // the Filters button ("Filters · 2 active") and Clear filters
+// phones and tablets, filters folded: the active filters as small tags; tapping one removes that filter
+function fTags(){const el=document.getElementById('fTags');if(!el)return;
+  const opt=id=>{const o=document.getElementById(id).selectedOptions[0];return o?(o._lab||o.textContent).replace(/ \(\d+\)$/,''):''};
+  const T=[];const add=(lab,id,v,ev='change')=>T.push({lab,id,v,ev});
+  if(S.team>=0)add(TEAMS[S.team],'fTeam','-1');if(S.team>=0&&S.vs>=0)add('vs '+TEAMS[S.vs],'fVsF',[...document.getElementById('fVsF').options][0]?.value??'-1');
+  if(S.part!=='all')add(opt('fPart'),'fPart','all');if(S.stg)add(opt('fStg'),'fStg','');if(S.lc)add(opt('fLc'),'fLc','');
+  if(S.q)add(`“${document.getElementById('fQ').value.trim()}”`,'fQ','','input');
+  if(S.pos!=='A')add(opt('fPos'),'fPos','A');if(S.cit)add(opt('fCit'),'fCit','');if(S.age)add(opt('fAge')+' years','fAge','0');if(S.ch)add(opt('fCh'),'fCh','');
+  if(S.yc)add(`${ycLab(S.yc)} seasons in the club`,'fYc','1','input');if(S.gp)add(`${S.gp}+ games`,'fGp','0','input');
+  el.hidden=!T.length;
+  el.innerHTML=T.map((t,i)=>`<button type="button" class="ftag" data-i="${i}" aria-label="Remove filter: ${esc(t.lab)}"><span>${esc(t.lab)}</span><b aria-hidden="true">×</b></button>`).join('');
+  el.querySelectorAll('.ftag').forEach(b=>b.onclick=()=>{const t=T[+b.dataset.i],c=document.getElementById(t.id);c.value=t.v;c.dispatchEvent(new Event(t.ev,{bubbles:true}))})}
 function fCount(){document.getElementById('fClr').disabled=!filtOn()&&!S.gp&&S.part==='all'&&!S.q;
   const na=[S.part!=='all',S.gp>0,S.stg,S.lc,S.team>=0,S.team>=0&&S.vs>=0,S.pos!=='A',S.cit,S.age,S.ch,S.yc,S.q].filter(Boolean).length;
-  document.getElementById('fTogL').textContent=na?`Filters · ${na} active`:'Filters'}
+  document.getElementById('fTogL').textContent=na?`Filters · ${na} active`:'Filters';fTags()}
 function update(){
   requestAnimationFrame(()=>{snavSync();howtoSync()});   // after this redraw: section links and "How to read this" toggles
   if(VTEAM!==null&&S.team!==VTEAM)S.vs=-1;VTEAM=S.team;
