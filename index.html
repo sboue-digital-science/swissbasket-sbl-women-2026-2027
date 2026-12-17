@@ -739,7 +739,7 @@ function init(){
   document.getElementById('fVsF').onchange=e=>{S.vs=+e.target.value;update()};
   // "Find a player": in the filters and above the players table, the two boxes kept in step
   let QT=null;const setQ=v=>{const was=plMode();S.q=fold(v);for(const id of ['fQ','stQ']){const b=document.getElementById(id);if(b.value!==v)b.value=v}document.getElementById('fQ').classList.toggle('act',!!S.q);
-    clearTimeout(QT);QT=setTimeout(update,was!==plMode()?250:150)};
+    clearTimeout(QT);QT=setTimeout(()=>{update();toURL()},was!==plMode()?250:150)};
   for(const id of ['fQ','stQ'])document.getElementById(id).oninput=e=>setQ(e.target.value);
   document.querySelectorAll('#stTabs button').forEach(b=>b.onclick=()=>{ST.mode=b.dataset.k;document.querySelectorAll('#stTabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));stats()});
   document.querySelectorAll('#ldTabs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===S.metric));
@@ -749,12 +749,14 @@ function init(){
   initRace();
   for(const [id,fn] of [['teamCards',()=>{if(!document.getElementById('teamCards').hidden)teams()}],['resCard',()=>results()],['shCard',(()=>{let w=0;return()=>{const nw=document.getElementById('shCard').clientWidth;if(nw!==w){w=nw;shares()}}})()],['race',()=>race(0)],['sc',()=>scatter()],['age',()=>ages()],['hgt',()=>ages()],['map',()=>map()]]){const el=document.getElementById(id);new ResizeObserver(fn).observe(el)}
   howtoInit();update();
+  if(URLPL!=null&&D[URLPL]){PLZ=URLPL;plOpen()}   // a link to a player opens her popup
   document.getElementById('tourB').onclick=tourStart;document.getElementById('instB').onclick=instOpen;instSync();tourInvite();
 }
 // ---- shareable links: the address carries the current view (team=…, stage=…, etc.) ----
 const slug=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const STGK={1:'qualifiers',2:'main',3:'playoffs'},POSK={G:'guards',F:'forwards',C:'centers',U:'unspecified'};
 const key=(o,v)=>Object.keys(o).find(k=>o[k]===v);
+let URLPL=null;   // a player popup to open from the link, once the page is drawn
 function fromURL(){
   const q=new URLSearchParams(location.search),g=k=>(q.get(k)||'').trim().toLowerCase(),opt=(id,v)=>[...document.getElementById(id).options].some(o=>o.value===String(v)&&!o.disabled);
   const pt={preliminary:'pre','play-offs':'po',playoffs:'po'}[g('part')];if(pt&&HASPO)S.part=pt;
@@ -775,6 +777,8 @@ function fromURL(){
   const sy=g('dots');if(SCY.some(c=>c[0]===sy))S.scy=sy;
   const td=g('defstat');if(TDM.some(m=>m[0]===td))S.td=td;
   if(g('shots')==='conceded')S.sz='o';{const sp=g('shooter');if(sp){const p=D.find(p=>slug(p.n)===sp);if(p)S.szp=p.ix}}
+  {const nm=(q.get('name')||'').trim();if(nm){S.q=fold(nm);for(const id of ['fQ','stQ'])document.getElementById(id).value=nm;document.getElementById('fQ').classList.add('act')}}
+  {const pl=g('player');if(pl){const c=D.filter(p=>slug(p.n)===pl),tt=g('player-team'),p=c.find(p=>slug(TEAMS[p.t])===tt)||c[0];if(p){URLPL=p.ix;const k=g('playerstat');if(PLM.some(m=>m[0]===k))PLK=k}}}
   if(g('scoringview')==='time')S.v1='time';if(g('teamstatview')==='time')S.v2='time';if(g('defview')==='time')S.v3='time';
   document.getElementById('fPart').value=S.part;document.getElementById('fGp').value=S.gp;document.getElementById('fGpV').textContent=S.gp;document.getElementById('fStg').value=S.stg||'';document.getElementById('fLc').value=S.lc;
   document.getElementById('fCit').value=S.cit;document.getElementById('fPos').value=S.pos;document.getElementById('fAge').value=S.age;document.getElementById('fCh').value=S.ch;document.getElementById('fYc').value=S.yc||1;document.getElementById('fYcV').textContent=ycLab(S.yc||1);
@@ -788,6 +792,9 @@ function toURL(){
   if(S.metric!=='eff')q.set('stat',S.metric);if(S.ts!=='pts')q.set('scoring',S.ts);if(S.te!=='epg')q.set('teamstat',S.te);
   if(S.td!=='opp')q.set('defstat',S.td);if(S.scy!=='eff')q.set('dots',S.scy);if(S.si!=='qw')q.set('situation',S.si);if(S.tr!=='min'&&S.team>=0)q.set('share',S.tr);if(S.sz==='o')q.set('shots','conceded');if(S.szp>=0&&D[S.szp])q.set('shooter',slug(D[S.szp].n));
   if(S.v1==='time')q.set('scoringview','time');if(S.v2==='time')q.set('teamstatview','time');if(S.v3==='time')q.set('defview','time');
+  if(S.q)q.set('name',document.getElementById('fQ').value.trim());
+  // the open player popup: her name (and team, as two players could share a name) and the statistic shown
+  if(PLZ!=null&&D[PLZ]){const p=D[PLZ];q.set('player',slug(p.n));if(D.filter(x=>slug(x.n)===slug(p.n)).length>1)q.set('player-team',slug(TEAMS[p.t]));if(PLK!=='pts')q.set('playerstat',PLK)}
   const u=location.pathname+(q.toString()?'?'+q.toString().replace(/%2C/g,','):'')+location.hash;
   if(u!==location.pathname+location.search+location.hash)try{history.replaceState(null,'',u)}catch(e){}
 }
@@ -2043,8 +2050,9 @@ function plOpen(){
       pp.textContent=D2.textContent;pp.hidden=false;b.setAttribute('aria-expanded','true');
       const hr=hd.getBoundingClientRect(),br=b.getBoundingClientRect();pp.style.width=Math.min(340,hr.width-8)+'px';pp.style.left='4px';pp.style.top=(br.bottom-hr.top+6)+'px'}}
   plWidth(p);o.hidden=false;document.body.style.overflow='hidden';plChart(p);document.getElementById('plzX').focus({preventScroll:true});
+  toURL();
 }
-function plClose(){document.getElementById('plz').hidden=true;document.body.style.overflow='';PLZ=null;hideTip()}
+function plClose(){document.getElementById('plz').hidden=true;document.body.style.overflow='';PLZ=null;hideTip();toURL()}
 // computers: the player popup is as wide as its chart needs with 40 px bars (66 px per game), between 760 px and 90% of the screen
 const PLWIDE=()=>matchMedia('(min-width:900px) and (hover:hover)').matches,PLSTEP=66,PLPI=26/66;
 function plWidth(p){const o=document.getElementById('plz');if(!PLWIDE()){o.style.removeProperty('--plw');return}
