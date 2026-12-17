@@ -415,6 +415,26 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
 .ftag{display:inline-flex;align-items:center;gap:6px;max-width:100%;height:28px;padding:0 4px 0 10px;font:inherit;font-size:12.5px;color:var(--bandink);background:#10273a;border:1px solid #2EA6FF;border-radius:14px;cursor:pointer}
 .ftag span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw}.ftag b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.12);font-size:14px;line-height:1}
 .ftag:focus-visible{outline:2px solid var(--hint);outline-offset:2px}
+/* game details */
+#gmz .evzh{align-items:flex-start}#gmzT{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:22px;line-height:1.2}
+.gmt{display:inline-flex;align-items:center;gap:6px}.gmt .lg{width:26px;height:26px}.gms{font-variant-numeric:tabular-nums;padding:2px 10px;border-radius:8px;background:var(--ink);color:var(--bg)}
+.gmsub{font-style:normal!important;color:var(--ink2);margin-top:6px}.gmlk{display:inline-flex;vertical-align:middle;margin-left:6px}.gmlk .rgls{display:inline-flex;gap:10px}
+#gmzX{font:inherit;font-size:14px;height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer;flex:none}#gmzX:hover{opacity:.85}#gmzX:focus-visible{outline:2px solid var(--hint);outline-offset:2px}
+.gmhd{font-size:15px;margin:18px 0 8px}.gmn{font-weight:400;color:var(--ink2);font-size:13px}
+.gmq,.gmst{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+.gmq th,.gmq td{padding:6px 10px;text-align:center;border-bottom:1px solid var(--line)}.gmq tbody th{text-align:left;white-space:nowrap}.gmq .lg,.gmst .lg,.gmtp h3 .lg{width:18px;height:18px;vertical-align:-4px;margin:0 5px}
+.gmq td.gw{font-weight:700}.gmq td.gw2{font-weight:700;border-left:1px solid var(--line)}
+.gmst{width:100%;max-width:560px}.gmst td{width:30%;padding:5px 8px;text-align:center;border-bottom:1px solid var(--line)}.gmst tbody th{font-weight:400;color:var(--ink2);padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.gmst thead th{padding:4px 8px;font-size:13px}.gmst td.gw{font-weight:700;color:var(--ink)}.gmx{color:var(--ink2);font-size:12px}.gmi{font-size:11px;color:var(--ink2)}
+.gmst .gmh th{text-align:left;font-weight:700;color:var(--ink);padding-top:12px;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.gmtps{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px}.gmtp h3{font-size:14px;margin:0 0 6px}.gmtp ol{margin:0;padding-left:20px}.gmtp li{margin:4px 0}.gmtp li span{display:block;font-size:12.5px;color:var(--ink2)}
+.gcl{cursor:pointer}.gcl:focus-visible{outline:2px solid var(--hint);outline-offset:-2px}
+.gbtn{font:inherit;border:0;cursor:pointer}.gbtn:focus-visible{outline:2px solid var(--hint);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:600px){.gmtps{grid-template-columns:1fr}#gmzT{font-size:18px}.gmst td{width:32%}.gmq th,.gmq td{padding:5px 6px}}
+@media(min-width:900px) and (hover:hover){#gmz{inset:5vh auto;left:50%;transform:translateX(-50%);width:min(90vw,760px);border-radius:14px;box-shadow:0 0 0 100vmax rgba(10,11,14,.55),0 20px 60px rgba(0,0,0,.35);padding:22px 28px;z-index:82}
+  :root[data-theme=dark] #gmz{box-shadow:0 0 0 1px rgba(255,255,255,.25),0 0 0 100vmax rgba(255,255,255,.3)}}
+@media(min-width:900px) and (hover:hover) and (prefers-color-scheme:dark){:root:not([data-theme=light]) #gmz{box-shadow:0 0 0 1px rgba(255,255,255,.25),0 0 0 100vmax rgba(255,255,255,.3)}}
 </style>
 </head>
 <body>
@@ -754,14 +774,14 @@ function init(){
   initRace();
   for(const [id,fn] of [['teamCards',()=>{if(!document.getElementById('teamCards').hidden)teams()}],['resCard',()=>results()],['shCard',(()=>{let w=0;return()=>{const nw=document.getElementById('shCard').clientWidth;if(nw!==w){w=nw;shares()}}})()],['race',()=>race(0)],['sc',()=>scatter()],['age',()=>ages()],['hgt',()=>ages()],['map',()=>map()]]){const el=document.getElementById(id);new ResizeObserver(fn).observe(el)}
   howtoInit();update();
-  if(URLPL!=null&&D[URLPL]){PLZ=URLPL;plOpen()}   // a link to a player opens her popup
+  if(URLPL!=null&&D[URLPL]){PLZ=URLPL;plOpen()}else if(URLGM!=null)gmOpen(URLGM);   // a link to a player opens her popup
   document.getElementById('tourB').onclick=tourStart;document.getElementById('instB').onclick=instOpen;instSync();tourInvite();
 }
 // ---- shareable links: the address carries the current view (team=…, stage=…, etc.) ----
 const slug=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const STGK={1:'qualifiers',2:'main',3:'playoffs'},POSK={G:'guards',F:'forwards',C:'centers',U:'unspecified'};
 const key=(o,v)=>Object.keys(o).find(k=>o[k]===v);
-let URLPL=null;   // a player popup to open from the link, once the page is drawn
+let URLPL=null,URLGM=null;   // a player popup to open from the link, once the page is drawn
 function fromURL(){
   const q=new URLSearchParams(location.search),g=k=>(q.get(k)||'').trim().toLowerCase(),opt=(id,v)=>[...document.getElementById(id).options].some(o=>o.value===String(v)&&!o.disabled);
   const pt={preliminary:'pre','play-offs':'po',playoffs:'po'}[g('part')];if(pt&&HASPO)S.part=pt;
@@ -784,6 +804,7 @@ function fromURL(){
   if(g('shots')==='conceded')S.sz='o';{const sp=g('shooter');if(sp){const p=D.find(p=>slug(p.n)===sp);if(p)S.szp=p.ix}}
   {const nm=(q.get('name')||'').trim();if(nm){S.q=fold(nm);for(const id of ['fQ','stQ'])document.getElementById(id).value=nm;document.getElementById('fQ').classList.add('act')}}
   {const pl=g('player');if(pl){const c=D.filter(p=>slug(p.n)===pl),tt=g('player-team'),p=c.find(p=>slug(TEAMS[p.t])===tt)||c[0];if(p){URLPL=p.ix;const k=g('playerstat');if(PLM.some(m=>m[0]===k))PLK=k}}}
+  {const gm=g('game');if(gm){const k=FIX.findIndex(f=>f.hs!=null&&`${f.date}-${TCODE[f.h]}-${TCODE[f.a]}`.toLowerCase()===gm);if(k>=0)URLGM=k}}
   if(g('scoringview')==='time')S.v1='time';if(g('teamstatview')==='time')S.v2='time';if(g('defview')==='time')S.v3='time';
   document.getElementById('fPart').value=S.part;document.getElementById('fGp').value=S.gp;document.getElementById('fGpV').textContent=S.gp;document.getElementById('fStg').value=S.stg||'';document.getElementById('fLc').value=S.lc;
   document.getElementById('fCit').value=S.cit;document.getElementById('fPos').value=S.pos;document.getElementById('fAge').value=S.age;document.getElementById('fCh').value=S.ch;document.getElementById('fYc').value=S.yc||1;document.getElementById('fYcV').textContent=ycLab(S.yc||1);
@@ -798,6 +819,7 @@ function toURL(){
   if(S.td!=='opp')q.set('defstat',S.td);if(S.scy!=='eff')q.set('dots',S.scy);if(S.si!=='qw')q.set('situation',S.si);if(S.tr!=='min'&&S.team>=0)q.set('share',S.tr);if(S.sz==='o')q.set('shots','conceded');if(S.szp>=0&&D[S.szp])q.set('shooter',slug(D[S.szp].n));
   if(S.v1==='time')q.set('scoringview','time');if(S.v2==='time')q.set('teamstatview','time');if(S.v3==='time')q.set('defview','time');
   if(S.q)q.set('name',document.getElementById('fQ').value.trim());
+  if(GMZ!=null&&FIX[GMZ]){const f=FIX[GMZ];q.set('game',`${f.date}-${TCODE[f.h]}-${TCODE[f.a]}`.toLowerCase())}
   // the open player popup: her name (and team, as two players could share a name) and the statistic shown
   if(PLZ!=null&&D[PLZ]){const p=D[PLZ];q.set('player',slug(p.n));if(D.filter(x=>slug(x.n)===slug(p.n)).length>1)q.set('player-team',slug(TEAMS[p.t]));if(PLK!=='pts')q.set('playerstat',PLK)}
   const u=location.pathname+(q.toString()?'?'+q.toString().replace(/%2C/g,','):'')+location.hash;
@@ -1204,7 +1226,9 @@ function results(){
   // none on phones / touch screens, where they got in the way of scrolling the grid
   if(!(narrow||matchMedia('(hover: none)').matches))T.querySelectorAll('[data-k]:not(.dim)').forEach(td=>{const f=FIX[+td.dataset.k];onHover(td,e=>showTip(e,f.hs==null?
     `<b>${esc(TEAMS[f.h])}</b> v <b>${esc(TEAMS[f.a])}</b><br>${f.date?'Scheduled '+fdate(pdate(f.date)):'Date to be set'} · ${esc(f.day)}`:
-    `<b>${esc(TEAMS[f.h])} ${f.hs}–${f.as} ${esc(TEAMS[f.a])}</b><br>${fdate(pdate(f.date))} · ${esc(f.day)}<br>${esc(TEAMS[f.hs>f.as?f.h:f.a])} won ${f.hs>f.as?'at home':'away'}`),'rs'+td.dataset.k)});
+    `<b>${esc(TEAMS[f.h])} ${f.hs}–${f.as} ${esc(TEAMS[f.a])}</b><br>${fdate(pdate(f.date))} · ${esc(f.day)}<br>${esc(TEAMS[f.hs>f.as?f.h:f.a])} won ${f.hs>f.as?'at home':'away'}<br><i>Click for the game details</i>`),'rs'+td.dataset.k)});
+  T.querySelectorAll('[data-k]').forEach(td=>{const k=+td.dataset.k;if(FIX[k].hs==null)return;td.classList.add('gcl');td.tabIndex=0;td.setAttribute('role','button');td.setAttribute('aria-label',`Game details: ${TEAMS[FIX[k].h]} ${FIX[k].hs}–${FIX[k].as} ${TEAMS[FIX[k].a]}`);
+    td.onclick=e=>{if(!e.target.closest('a'))gmOpen(k)};td.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();gmOpen(k)}}});   // a played game: its details
   T.querySelectorAll('tbody th').forEach((th,h)=>{th.style.cursor='pointer';th.onclick=()=>pickTeam(ix[h])});
   T.querySelectorAll('thead th[title]').forEach((th,a)=>{th.style.cursor='pointer';th.onclick=()=>pickTeam(ix[a])});
   // text on the team colour: white or near-black, whichever reads better
@@ -1238,7 +1262,7 @@ function resList(FP,sel,vs=-1){
   const team=(t,side,w)=>`<button type="button" class="rtm ${side}${w?' w':''}" data-t="${t}" title="${esc(TEAMS[t])}">${side==='a'?esc(TCODE[t])+LOGO(t):LOGO(t)+esc(TCODE[t])}</button>`;
   const row=f=>{if(f.hs==null)return`<div class="rsr${mk(f)}">${team(f.h,'h')}<span class="rsc up">${f.date?dd(pdate(f.date))+(f.tm?`<b class="rtime">${f.tm}</b>`:''):'Date to be set'}</span>${team(f.a,'a')}${GLKS(f)||'<span></span>'}</div>`;
     const wi=f.hs>f.as?f.h:f.a,wc=TSEL[TCODE[wi]]||'var(--hi)';
-    return`<div class="rsr${mk(f)}">${team(f.h,'h',wi===f.h)}<span class="rsc" style="background:${wc};color:${INK[wi]||'#fff'}">${f.hs}–${f.as}</span>${team(f.a,'a',wi===f.a)}${GLKS(f)||'<span></span>'}</div>`};
+    return`<div class="rsr${mk(f)}">${team(f.h,'h',wi===f.h)}<button type="button" class="rsc gbtn" data-k="${FIX.indexOf(f)}" style="background:${wc};color:${INK[wi]||'#fff'}" aria-label="Game details: ${esc(TEAMS[f.h])} ${f.hs}–${f.as} ${esc(TEAMS[f.a])}">${f.hs}–${f.as}</button>${team(f.a,'a',wi===f.a)}${GLKS(f)||'<span></span>'}</div>`};
   const head=x=>{const ds=[...new Set(x.fs.filter(f=>f.date).map(f=>f.date))].sort();return`<h3>${esc(x.day)}${ds.length?' · '+ds.map(d=>dd(pdate(d))).join(', ')+' '+fy(pdate(ds[ds.length-1])):''}</h3>`};
   L.innerHTML=`<div class="tabs" role="group" aria-label="Played or still to play"><button type="button" data-k="pl" aria-pressed="${pl}">Played</button><button type="button" data-k="up" aria-pressed="${!pl}">To play</button></div>`+
     (show.length?show.map(x=>head(x)+x.fs.map(row).join('')).join(''):`<p class="empty">${pl?'No games played yet.':'No games left to play.'}</p>`)+
@@ -1247,6 +1271,7 @@ function resList(FP,sel,vs=-1){
   const ni=d3.max(show.flatMap(x=>x.fs),f=>!!f.ls+!!f.yt)||0;L.style.setProperty('--lkw',ni?`${ni*30+(ni-1)*12+10}px`:'0px');
   L.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{RL.tab=b.dataset.k;RL.n=3;resList(FP,sel,vs)});
   L.querySelectorAll('.rtm').forEach(b=>b.onclick=()=>pickTeam(+b.dataset.t));
+  L.querySelectorAll('.gbtn').forEach(b=>b.onclick=()=>gmOpen(+b.dataset.k));
   const m=L.querySelector('.rsmore');if(m)m.onclick=()=>{RL.n+=3;resList(FP,sel,vs)};
 }
 // ---- share of minutes and points of the selected citizenship / age range (all players, whatever their games) ----
@@ -2069,6 +2094,41 @@ function plOpen(){
   plWidth(p);o.hidden=false;document.body.style.overflow='hidden';plChart(p);document.getElementById('plzX').focus({preventScroll:true});
   toURL();
 }
+// ---- game details: a played game's summary (score by quarter, the four factors and other team statistics, top players, links) ----
+let GMZ=null;
+function gmOpen(k){
+  const f=FIX[k];if(!f||f.hs==null)return;GMZ=k;
+  const o=document.getElementById('gmz'),H=f.h,A=f.a,X=TG.find(g=>g.d===f.date&&g.t===H&&g.o===A),Y=TG.find(g=>g.d===f.date&&g.t===A&&g.o===H);
+  document.getElementById('gmzT').innerHTML=`<span class="gmt">${LOGO(H)}${esc(TEAMS[H])}</span> <span class="gms">${f.hs}–${f.as}</span> <span class="gmt">${esc(TEAMS[A])}${LOGO(A)}</span>`;
+  document.getElementById('gmzS').innerHTML=[esc(f.day),fdate(pdate(f.date))+(f.tm?' · '+f.tm:''),`${esc(TEAMS[f.hs>f.as?H:A])} won ${f.hs>f.as?'at home':'away'}`].join(' · ')+(GLKS(f)?` <span class="gmlk">${GLKS(f)}</span>`:'');
+  // score by quarter (overtimes after the fourth)
+  const q=f.q&&f.q.length===2?f.q:null,nq=q?Math.max(q[0].length,q[1].length):0,ql=i=>i<4?'Q'+(i+1):'OT'+(nq>5?i-3:'');
+  const qt=q?`<table class="gmq"><caption class="vh">Score by quarter</caption><thead><tr><th scope="col"></th>${d3.range(nq).map(i=>`<th scope="col">${ql(i)}</th>`).join('')}<th scope="col">Total</th></tr></thead><tbody>${[[H,0,f.hs],[A,1,f.as]].map(([t,j,tot])=>`<tr><th scope="row">${LOGO(t)}${esc(TCODE[t])}</th>${d3.range(nq).map(i=>{const a=q[j][i],b=q[1-j][i];return`<td class="${a>b?'gw':''}">${a??'–'}</td>`}).join('')}<td class="gw2">${tot}</td></tr>`).join('')}</tbody></table>`:'';
+  // team statistics side by side, the better value in bold (lower is better for turnovers)
+  let st='';
+  if(X&&Y){const pc=(a,b)=>b?a/b*100:0,ps=g=>g.fg[1]-g.oreb+g.to+.44*g.ft[1],P=(ps(X)+ps(Y))/2;
+    const R=[['Four factors'],['Effective FG%',g=>pc(g.fg[0]+.5*g.p3[0],g.fg[1]),1,'%','Field goals with 3-pointers counted 1.5 times: (FGM + 0.5 × 3PM) ÷ FGA'],
+      ['Turnover %',g=>pc(g.to,P),-1,'%','Turnovers per 100 possessions'],['Offensive rebound %',(g,o)=>pc(g.oreb,g.oreb+o.dreb),1,'%','Share of its missed shots the team rebounded'],
+      ['Free-throw rate',g=>pc(g.ft[0],g.fg[1]),1,'%','Free throws made per 100 field-goal attempts'],
+      ['Shooting'],['Field goals',g=>pc(g.fg[0],g.fg[1]),1,'%',null,g=>`${g.fg[0]}/${g.fg[1]}`],['3-pointers',g=>pc(g.p3[0],g.p3[1]),1,'%',null,g=>`${g.p3[0]}/${g.p3[1]}`],['Free throws',g=>pc(g.ft[0],g.ft[1]),1,'%',null,g=>`${g.ft[0]}/${g.ft[1]}`],
+      ['Points per possession',g=>g.pts/P,1,'pp'],
+      ['Other'],['Rebounds',g=>g.reb,1],['Assists',g=>g.ast,1],['Turnovers',g=>g.to,-1],['Steals',g=>g.stl,1],['Blocks',g=>g.blk,1],
+      ['Points in the paint',g=>g.paint,1],['Second-chance points',g=>g.second,1],['Fast-break points',g=>g.fast,1],['Points from turnovers',g=>g.fromTo,1],['Bench points',g=>g.bench,1],['Time leading (min)',g=>g.lead,1,'m']];
+    const fm=(v,u)=>u==='%'?f1(v)+'%':u==='pp'?v.toFixed(2):u==='m'?f1(v):String(Math.round(v));
+    st=`<table class="gmst"><caption class="vh">Team statistics</caption><thead><tr><th scope="col">${LOGO(H)}${esc(TCODE[H])}</th><th scope="col"></th><th scope="col">${esc(TCODE[A])}${LOGO(A)}</th></tr></thead><tbody>`+R.map(r=>{
+      if(r.length===1)return`<tr class="gmh"><th colspan="3" scope="colgroup">${r[0]}</th></tr>`;
+      const [l,fn,dir,u,def,ex]=r,a=fn(X,Y),b=fn(Y,X),bA=dir>0?a>b:a<b,bB=dir>0?b>a:b<a,cell=(v,g,best)=>`<td class="${best?'gw':''}">${ex?`<span class="gmx">${ex(g)}</span> `:''}${fm(v,u)}</td>`;
+      return`<tr>${cell(a,X,bA)}<th scope="row"${def?` title="${esc(def)}"`:''}>${l}${def?' <span class="gmi" aria-hidden="true">ⓘ</span>':''}</th>${cell(b,Y,bB)}</tr>`}).join('')+'</tbody></table>';}
+  // top players of each team: the three best efficiencies in this game; a name opens her popup
+  const top=t=>D.filter(p=>p.t===t).map(p=>({p,g:p.log.find(g=>g.d===f.date)})).filter(x=>x.g).sort((a,b)=>b.g.eff-a.g.eff||b.g.pts-a.g.pts).slice(0,3);
+  const tp=[H,A].map(t=>`<div class="gmtp"><h3>${LOGO(t)}${esc(TEAMS[t])}</h3><ol>${top(t).map(({p,g})=>`<li><button type="button" class="pbtn gmp" data-pi="${p.ix}">${esc(p.n)}</button><span>${g.pts} pts · ${g.reb} reb · ${g.ast} ast · <b>${g.eff} eff</b></span></li>`).join('')||'<li class="empty">No box score yet.</li>'}</ol></div>`).join('');
+  document.getElementById('gmzC').innerHTML=(qt?`<h3 class="gmhd">Score by quarter</h3>${qt}`:'')+`<h3 class="gmhd">Top players <span class="gmn">(best efficiency in the game)</span></h3><div class="gmtps">${tp}</div>`+(st?`<h3 class="gmhd">Team statistics</h3>${st}`:'<p class="note">Team statistics will appear once the box score is in.</p>');
+  document.querySelectorAll('#gmzC .gmp').forEach(b=>b.onclick=()=>{const pi=+b.dataset.pi;gmClose();PLZ=pi;plOpen()});
+  o.hidden=false;document.body.style.overflow='hidden';o.scrollTop=0;document.getElementById('gmzX').focus({preventScroll:true});toURL();
+}
+function gmClose(){document.getElementById('gmz').hidden=true;if(PLZ==null)document.body.style.overflow='';GMZ=null;hideTip();toURL()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&GMZ!=null)gmClose()});
+addEventListener('click',e=>{const o=document.getElementById('gmz');if(GMZ==null||o.hidden||o.contains(e.target)||e.target.closest('.tip,.tour'))return;e.preventDefault();e.stopPropagation();gmClose()},true);
 function plClose(){document.getElementById('plz').hidden=true;document.body.style.overflow='';PLZ=null;hideTip();toURL()}
 // computers: the player popup is as wide as its chart needs with 40 px bars (66 px per game), between 760 px and 90% of the screen
 const PLWIDE=()=>matchMedia('(min-width:900px) and (hover:hover)').matches,PLSTEP=66,PLPI=26/66;
@@ -2322,6 +2382,7 @@ function teams(){
 }
 </script>
 <div class="evz" id="evz" hidden role="dialog" aria-modal="true" aria-labelledby="evzT"><div class="evzh"><div><h2 id="evzT"></h2><p class="sub" id="evzS"></p></div><button type="button" id="evzX" onclick="evzClose()" title="Close (Esc)" aria-keyshortcuts="Escape">✕ Close</button></div><div class="tev" id="evzC"></div></div>
+<div class="evz" id="gmz" hidden role="dialog" aria-modal="true" aria-labelledby="gmzT"><div class="evzh"><div><h2 id="gmzT"></h2><p class="sub gmsub" id="gmzS"></p></div><button type="button" id="gmzX" onclick="gmClose()" title="Close (Esc)" aria-keyshortcuts="Escape">✕ Close</button></div><div id="gmzC"></div></div>
 <div class="evz" id="plz" hidden role="dialog" aria-modal="true" aria-labelledby="plzT"><div class="evzh"><div class="plhd"><span class="plav" id="plzA" aria-hidden="true"></span><h2 id="plzT"></h2><p class="plinfo" id="plzI"></p><p class="sub" id="plzS"></p></div><button type="button" id="plzX" onclick="plClose()" title="Close (Esc)" aria-keyshortcuts="Escape">✕ Close</button></div><div class="tabs" id="plzTabs"></div><div class="tev" id="plzC"></div></div>
 </body>
 </html>
