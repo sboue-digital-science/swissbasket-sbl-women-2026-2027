@@ -2184,6 +2184,8 @@ function plOpen(){
   toURL();
 }
 // ---- next game day: its games, each with both teams' rank, record, last five results, top scorer and their meetings so far ----
+// a card's tint: the home team's colour (chart colour, so lighter in dark mode) at a fixed lightness, keeping its hue and saturation
+const NXT=t=>{const c=d3.hsl(d3.rgb(...rgbOf(TCOL(TCODE[t])))),dk=themeNow()==='dark';c.l=dk?.15:.94;if(!(c.s>0))c.s=0;if(dk)c.s=Math.min(c.s,.4);return c.formatHex()};
 function nextGames(){
   const card=document.getElementById('nxCard');if(!card)return;
   const tsort=(a,b)=>(a.date+(a.tm||'')).localeCompare(b.date+(b.tm||''));
@@ -2208,7 +2210,7 @@ function nextGames(){
   const ds=[...new Set(G.map(f=>dd(pdate(f.date))))];
   document.getElementById('nxH').textContent=TM?`Next games: ${TEAMS[sel]}`:`Next games: ${day}${G.some(f=>f.comp)?' and cup':''}`;
   document.getElementById('nxS').textContent=`${G.length} game${G.length>1?'s':''}, ${TM?`${G.length>1?'from':'on'} ${ds[0]}${G.length>1?' to '+ds[ds.length-1]:''}`:ds.length>1?ds.slice(0,-1).join(', ')+' and '+ds[ds.length-1]:ds[0]}. Rank, record and last five results of each team, its top scorer (points per game) and the teams’ meetings so far.`;
-  document.getElementById('nxG').innerHTML=(TM?G:G.sort((a,b)=>mine(b)-mine(a)||tsort(a,b))).map(f=>`<div class="nxm${mine(f)&&!TM?' on':''}"${TSEL[TCODE[f.h]]?` style="background:color-mix(in srgb,${TCOL(TCODE[f.h])} 10%,transparent)"`:''}><div class="nxw">${f.comp?CUPB(f)+(f.rd?' '+esc(f.rd):'')+' · ':TM?esc(f.day)+' · ':''}${dd(pdate(f.date))}${f.tm?' · '+f.tm:''} · at ${esc(TEAMS[f.h])}${GLKS(f)?' '+GLKS(f):''}</div>
+  document.getElementById('nxG').innerHTML=(TM?G:G.sort((a,b)=>mine(b)-mine(a)||tsort(a,b))).map(f=>`<div class="nxm${mine(f)&&!TM?' on':''}"${TSEL[TCODE[f.h]]?` style="background:${NXT(f.h)}"`:''}><div class="nxw">${f.comp?CUPB(f)+(f.rd?' '+esc(f.rd):'')+' · ':TM?esc(f.day)+' · ':''}${dd(pdate(f.date))}${f.tm?' · '+f.tm:''} · at ${esc(TEAMS[f.h])}${GLKS(f)?' '+GLKS(f):''}</div>
     <div class="nxv">${side(f.h)}<span class="nxvs" aria-hidden="true">v</span>${side(f.a)}</div><div class="nxh">${h2h(f)}</div></div>`).join('');
   card.querySelectorAll('.nxt').forEach(b=>b.onclick=()=>pickTeam(+b.dataset.t));
   card.querySelectorAll('.nxpb').forEach(b=>b.onclick=()=>{PLZ=+b.dataset.pi;plOpen()});
@@ -2281,10 +2283,10 @@ function gmOpen(k){
       const [l,fn,dir,u,def,ex]=r,a=fn(X,Y),b=fn(Y,X),bA=dir>0?a>b:a<b,bB=dir>0?b>a:b<a,cell=(v,g,best,t)=>{const c=`${ex?`<span class="gmx">${ex(g)}</span> `:''}${fm(v,u)}`;return`<td class="${best?'gw':''}">${best&&TSEL[TCODE[t]]?`<span class="gmpl" style="--pc:${TCOL(TCODE[t])}">${c}</span>`:c}</td>`};
       // a statistic with a definition: its name is a button that opens the definition in the row below
       const id='gmd'+(di++);return`<tr>${cell(a,X,bA,H)}<th scope="row">${def?`<button type="button" class="gmib" aria-expanded="false" aria-controls="${id}">${l}&nbsp;<span class="gmi" aria-hidden="true">ⓘ</span></button>`:l}</th>${cell(b,Y,bB,A)}</tr>`+(def?`<tr class="gmdef" id="${id}" hidden><td colspan="3">${esc(def)}</td></tr>`:'')}).join('')+'</tbody></table>';}
-  // top players of each team: the three best efficiencies in this game; a name opens her popup
-  // cup games: the box score's three best players (a name opens her popup when she is in the season's player list)
+  // top players of each team: the five best efficiencies in this game; a name opens her popup
+  // cup games: the box score's five best players (a name opens her popup when she is in the season's player list)
   const top=t=>C?((f.tp||[])[t===H?0:1]||[]).map(([n,pts,reb,ast,eff])=>({p:D.find(p=>p.t===t&&p.n===n)||{n},g:{pts,reb,ast,eff}}))
-    :D.filter(p=>p.t===t).map(p=>({p,g:p.log.find(g=>g.d===f.date)})).filter(x=>x.g).sort((a,b)=>b.g.eff-a.g.eff||b.g.pts-a.g.pts).slice(0,3);
+    :D.filter(p=>p.t===t).map(p=>({p,g:p.log.find(g=>g.d===f.date)})).filter(x=>x.g).sort((a,b)=>b.g.eff-a.g.eff||b.g.pts-a.g.pts).slice(0,5);
   const tp=[H,A].map(t=>`<div class="gmtp"><h3>${LOGO(t)}${esc(TEAMS[t])}</h3><ol>${top(t).map(({p,g})=>`<li>${p.ix!=null?`<button type="button" class="pbtn gmp" data-pi="${p.ix}">${esc(p.n)}</button>`:`<b>${esc(p.n)}</b>`}<span>${g.pts} pts · ${g.reb} reb · ${g.ast} ast · <b>${g.eff} eff</b></span></li>`).join('')||'<li class="empty">No box score yet.</li>'}</ol></div>`).join('');
   document.getElementById('gmzC').innerHTML=(qt?`<h3 class="gmhd">Score by quarter</h3>${qt}`:'')+`<h3 class="gmhd">Top players <span class="gmn">(best efficiency in the game)</span></h3><div class="gmtps">${tp}</div>`+(st?`<h3 class="gmhd">Team statistics</h3>${st}`:'<p class="note">Team statistics will appear once the box score is in.</p>')+(C?'<p class="note">Cup game: not counted in the season statistics.</p>':'');
   document.querySelectorAll('#gmzC .gmib').forEach(b=>b.onclick=()=>{const r=document.getElementById(b.getAttribute('aria-controls')),o=r.hidden;r.hidden=!o;b.setAttribute('aria-expanded',o)});

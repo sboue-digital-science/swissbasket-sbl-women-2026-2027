@@ -316,7 +316,7 @@ function readCsv(f) {
     dnp: (() => { const pi = new Map(players.map((p, i) => [p.team + '|' + p.player, i]));
       return logs.filter(r => !(r.min > 0) && pi.has(r.team + '|' + r.player)).map(r => [pi.get(r.team + '|' + r.player), r.date, ti.get(norm(r.opponent)), r.home === 'H' ? 1 : 0, r.result[0] === 'W' ? 1 : 0]); })(),
     // cup games between two of the teams: comp, round, date, start time, teams, score, links, quarter scores,
-    // x: both teams' statistics (same fields as tg), tp: each team's three best players by efficiency [name, pts, reb, ast, eff]
+    // x: both teams' statistics (same fields as tg), tp: each team's five best players by efficiency [name, pts, reb, ast, eff]
     cup,
     fixtures: sched.map(g => ({ date: g.date.slice(0, 10), ...(g.date.length > 10 ? { tm: g.date.slice(11, 16) } : {}), day: g.day, h: ti.get(norm(g.home)), a: ti.get(norm(g.away)), hs: g.hs, as: g.as, ls: g.ls || null, yt: g.yt || null, ...(/play-?off/i.test(g.phase) ? { po: 1 } : {}), ...(g.status === 'played' && QSC.get(String(g.ls)) ? { q: QSC.get(String(g.ls)) } : {}) })).filter(g => g.h != null && g.a != null) }));   // tm: start time (HH:MM, when basketplan gives one), ls: LiveStats game id, yt: YouTube video code, q: quarter scores [home Q1–Q4, away Q1–Q4] from the box score (overtime not included)
   // players who played but have no Swiss Basketball profile yet: the workflow then fetches the profiles and rebuilds
@@ -374,7 +374,7 @@ async function cupGames(TEAMS) {
   if (unknown.size) console.log(`  cup teams not in the league (ignored): ${[...unknown].join(', ')}`);
   return out;
 }
-// statistics of a saved cup box score: both teams (home first) as in tg, quarter scores and each team's three best players
+// statistics of a saved cup box score: both teams (home first) as in tg, quarter scores and each team's five best players
 function cupBox(b, g) {
   if (b.tm[0].score === g.as && b.tm[1].score === g.hs && g.hs !== g.as) b.tm.reverse();
   const n = (t, k) => +t['tot_s' + k] || 0;
@@ -385,7 +385,7 @@ function cupBox(b, g) {
   const top = (t, team) => t.pl.map(p => { const s = { sec: secs(p.sMinutes) }; for (const k of STAT) s[k] = +p[PF[k]] || 0;
       const n0 = ([p.firstName, p.familyName].filter(Boolean).join(' ') || p.name || '').replace(/\s+/g, ' ').trim();
       return [NAME_FIX[team + '|' + n0] || n0, s.pts, s.reb, s.ast, eff(s), s.sec]; })
-    .filter(r => r[5] > 0).sort((x, y) => y[4] - x[4] || y[1] - x[1]).slice(0, 3).map(r => r.slice(0, 5));
+    .filter(r => r[5] > 0).sort((x, y) => y[4] - x[4] || y[1] - x[1]).slice(0, 5).map(r => r.slice(0, 5));
   const q = b.tm[0].q?.length >= 4 && b.tm[1].q?.length >= 4 ? { q: [b.tm[0].q, b.tm[1].q] } : {};
   return { x: [line(b.tm[0], b.tm[1]), line(b.tm[1], b.tm[0])], tp: [top(b.tm[0], g.home), top(b.tm[1], g.away)], ...q };
 }
