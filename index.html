@@ -454,7 +454,7 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
 @media(max-width:600px){.nxv{grid-template-columns:1fr;gap:8px}.nxvs{display:none}.nxs:last-child{text-align:left;padding-top:8px;border-top:1px dashed var(--line)}
   .nxs:last-child .nxt{flex-direction:row}.nxs:last-child .nxt,.nxs:last-child .nxl{justify-content:flex-start}}
 /* two players compared */
-.plvl{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:13px;color:var(--ink2);margin:-4px 0 12px}.plvl select{font:inherit;font-size:13.5px;height:32px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);max-width:260px}
+.plvl{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:13px;color:var(--ink2);margin:-4px 0 12px}.plvc{position:relative;flex:0 1 260px;min-width:0}.plvc input{font:inherit;font-size:13.5px;height:32px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}#plzVL{position:absolute;left:0;top:calc(100% + 4px);z-index:30;width:max(100%,260px);max-height:300px;overflow:auto;margin:0;padding:4px 0;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);white-space:normal}#plzVL .plvg{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);padding:8px 10px 3px}#plzVL [role=option]{padding:6px 10px;font-size:13.5px;color:var(--ink);cursor:pointer}#plzVL [role=option].on,#plzVL [role=option]:hover{background:var(--line)}#plzVL [aria-selected=true]{font-weight:700}#plzVL .plvn{padding:8px 10px;font-size:13px;color:var(--ink2)}
 .plct{max-width:620px}.plct tr.on th,.plct tr.on td{background:color-mix(in srgb,var(--hint) 12%,transparent)}.plct thead th{font-weight:700;font-size:13px;color:var(--ink)}
 .plsw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
 .plck{margin:0 0 6px}.plck .kdash{color:var(--ink2)}
@@ -2155,9 +2155,31 @@ function plOpen(){
       if(!pp){pp=document.createElement('div');pp.className='rpop plpop';pp.setAttribute('role','note');hd.appendChild(pp)}
       pp.textContent=D2.textContent;pp.hidden=false;b.setAttribute('aria-expanded','true');
       const hr=hd.getBoundingClientRect(),br=b.getBoundingClientRect();pp.style.width=Math.min(340,hr.width-8)+'px';pp.style.left='4px';pp.style.top=(br.bottom-hr.top+6)+'px'}}
-  {const v=document.getElementById('plzV'),byT=d3.groups(D.filter(q=>q.ix!==p.ix&&q.gp).sort((x,y)=>x.n.localeCompare(y.n)),q=>q.t).sort((x,y)=>(x[0]===p.t?-1:y[0]===p.t?1:TEAMS[x[0]].localeCompare(TEAMS[y[0]])));
-    v.innerHTML='<option value="">No one</option>'+byT.map(([t,ps])=>`<optgroup label="${esc(TEAMS[t])}">${ps.map(q=>`<option value="${q.ix}">${esc(q.n)}</option>`).join('')}</optgroup>`).join('');if(PLV===p.ix)PLV=null;v.value=PLV??'';
-    v.onchange=()=>{PLV=v.value===''?null:+v.value;plWidth(p);plChart(p);toURL()}}
+  // "Compare with": type part of a name or a team to narrow the list (accents and case ignored); arrows + Enter, or tap
+  {const v=document.getElementById('plzV'),L=document.getElementById('plzVL'),
+     all=D.filter(q=>q.ix!==p.ix&&q.gp).sort((x,y)=>x.n.localeCompare(y.n)),
+     lab=q=>`${q.n} (${TCODE[q.t]})`;
+    if(PLV===p.ix)PLV=null;v.value=PLV!=null&&D[PLV]?lab(D[PLV]):'';
+    let act=-1,opts=[];
+    const show=on=>{L.hidden=!on;v.setAttribute('aria-expanded',on);if(!on){act=-1;v.removeAttribute('aria-activedescendant')}},
+      mark=i=>{opts.forEach((o,k)=>o.classList.toggle('on',k===i));act=i;if(i>=0){v.setAttribute('aria-activedescendant',opts[i].id);opts[i].scrollIntoView({block:'nearest'})}else v.removeAttribute('aria-activedescendant')},
+      draw=()=>{const t=fold(v.value),cur=PLV!=null&&D[PLV]&&v.value===lab(D[PLV]),
+          hit=all.filter(q=>cur||!t||fold(q.n).includes(t)||fold(TEAMS[q.t]).includes(t)||fold(TCODE[q.t])===t),
+          byT=d3.groups(hit,q=>q.t).sort((x,y)=>(x[0]===p.t?-1:y[0]===p.t?1:TEAMS[x[0]].localeCompare(TEAMS[y[0]])));
+        L.innerHTML=(t&&!cur?'':`<li role="option" id="plvo-n" data-v="" aria-selected="${PLV==null}">No one</li>`)+
+          byT.map(([tm,ps])=>`<li role="presentation" class="plvg">${esc(TEAMS[tm])}</li>`+ps.map(q=>`<li role="option" id="plvo${q.ix}" data-v="${q.ix}" aria-selected="${PLV===q.ix}">${esc(q.n)}</li>`).join('')).join('')+
+          (hit.length?'':'<li role="presentation" class="plvn">No player matches</li>');
+        opts=[...L.querySelectorAll('[role=option]')];act=-1;
+        opts.forEach((o,k)=>{o.onmousedown=e=>e.preventDefault();o.onclick=()=>pick(o.dataset.v);o.onmousemove=()=>{if(act!==k)mark(k)}});
+        if(t&&!cur&&opts.length)mark(0)},
+      pick=val=>{PLV=val===''?null:+val;v.value=PLV==null?'':lab(D[PLV]);show(false);plWidth(p);plChart(p);toURL()};
+    v.onfocus=v.onclick=()=>{if(L.hidden){draw();show(true)}};
+    v.oninput=()=>{draw();show(true);if(v.value===''&&PLV!=null){PLV=null;plWidth(p);plChart(p);toURL()}};
+    v.onblur=()=>{show(false);v.value=PLV!=null&&D[PLV]?lab(D[PLV]):''};
+    v.onkeydown=e=>{
+      if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(L.hidden){draw();show(true)}if(opts.length)mark(e.key==='ArrowDown'?Math.min(opts.length-1,act+1):Math.max(0,act-1))}
+      else if(e.key==='Enter'){if(!L.hidden&&act>=0){e.preventDefault();pick(opts[act].dataset.v)}}
+      else if(e.key==='Escape'&&!L.hidden){e.preventDefault();e.stopPropagation();show(false)}}}
   plWidth(p);o.hidden=false;document.body.style.overflow='hidden';plChart(p);document.getElementById('plzX').focus({preventScroll:true});
   toURL();
 }
@@ -2550,6 +2572,6 @@ function teams(){
 </script>
 <div class="evz" id="evz" hidden role="dialog" aria-modal="true" aria-labelledby="evzT"><div class="evzh"><div><h2 id="evzT"></h2><p class="sub" id="evzS"></p></div><button type="button" id="evzX" onclick="evzClose()" title="Close (Esc)" aria-keyshortcuts="Escape">✕ Close</button></div><div class="tev" id="evzC"></div></div>
 <div class="evz" id="gmz" hidden role="dialog" aria-modal="true" aria-labelledby="gmzT"><div class="evzh"><div><h2 id="gmzT"></h2><p class="sub gmsub" id="gmzS"></p></div><button type="button" id="gmzX" onclick="gmClose()" title="Close (Esc)" aria-keyshortcuts="Escape">✕ Close</button></div><div id="gmzC"></div></div>
-<div class="evz" id="plz" hidden role="dialog" aria-modal="true" aria-labelledby="plzT"><div class="evzh"><div class="plhd"><span class="plav" id="plzA" aria-hidden="true"></span><h2 id="plzT"></h2><p class="plinfo" id="plzI"></p><p class="sub" id="plzS"></p></div><button type="button" id="plzX" onclick="plClose()" title="Close (Esc)" aria-keyshortcuts="Escape">✕ Close</button></div><div class="tabs" id="plzTabs"></div><label class="plvl">Compare with <select id="plzV" aria-label="Compare with another player"></select></label><div class="tev" id="plzC"></div></div>
+<div class="evz" id="plz" hidden role="dialog" aria-modal="true" aria-labelledby="plzT"><div class="evzh"><div class="plhd"><span class="plav" id="plzA" aria-hidden="true"></span><h2 id="plzT"></h2><p class="plinfo" id="plzI"></p><p class="sub" id="plzS"></p></div><button type="button" id="plzX" onclick="plClose()" title="Close (Esc)" aria-keyshortcuts="Escape">✕ Close</button></div><div class="tabs" id="plzTabs"></div><div class="plvl"><label for="plzV">Compare with</label><div class="plvc"><input type="search" id="plzV" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="plzVL" autocomplete="off" spellcheck="false" placeholder="Type a name or a team"><ul id="plzVL" role="listbox" aria-label="Players to compare with" hidden></ul></div></div><div class="tev" id="plzC"></div></div>
 </body>
 </html>
