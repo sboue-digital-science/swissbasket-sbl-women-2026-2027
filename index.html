@@ -1379,13 +1379,14 @@ function shares(){
 }
 const fold=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 const qOk=p=>!S.q||fold(p.n).includes(S.q);
-// ---- radars (team scoring / team efficiency): only stats where more is better ----
+// ---- radars (team scoring / team efficiency): stats where more is better, except reversed axes (5th element 1, e.g. defensive rating) ----
 // each axis runs from the league's lowest team (centre) to its highest (edge)
 const RAD={rad1:[['Points',d=>d.pts,'','pts'],['Fast break',d=>d.fast,'','fast'],['Assists',d=>d.ast,'','ast'],['FG %',d=>d.fg[1]?100*d.fg[0]/d.fg[1]:0,'%','fg'],['2-pt %',d=>d.p2[1]?100*d.p2[0]/d.p2[1]:0,'%','p2'],['3-pt %',d=>d.p3[1]?100*d.p3[0]/d.p3[1]:0,'%','p3'],['FT %',d=>d.ft[1]?100*d.ft[0]/d.ft[1]:0,'%','ft']],
   rad2:[['Efficiency',d=>d.epg,'','epg'],['Points per possession',d=>d.ppp,'pp','ppp'],['Net rating',d=>d.net,'','net'],['Off. reb',d=>d.oreb,'','oreb'],['Off. reb %',d=>d.orbp,'%','orbp'],['Rebounds',d=>d.reb,'','reb'],['Bench pts',d=>d.bench,'','bench'],['Time leading (min)',d=>d.lead,'','lead']],
-  rad3:[['Def. reb',d=>d.dreb,'','dreb'],['Def. reb %',d=>d.drbp,'%','drbp'],['Blocks',d=>d.blk,'','blk'],['Steals',d=>d.stl,'','stl'],['Forced TO %',d=>d.ftov,'%','ftov']]};
+  rad3:[['Def. rating',d=>d.drtg,'','drtg',1],['Def. reb',d=>d.dreb,'','dreb'],['Def. reb %',d=>d.drbp,'%','drbp'],['Blocks',d=>d.blk,'','blk'],['Steals',d=>d.stl,'','stl'],['Forced TO %',d=>d.ftov,'%','ftov']]};
 // definition of a radar axis: the same text as under the statistic's tab (scoring card: TSS; the others: TED, else TES)
-const RDEF=(id,k)=>(id==='rad1'?TSS[k]:TED[k]||TES[k])||'';
+// an axis with a 5th element of 1 is reversed (lower is better, so the fewest sit on the outer edge)
+const RDEF=(id,k)=>((id==='rad1'?TSS[k]:TED[k]||TES[k])||'')+((RAD[id]||[]).find(a=>a[3]===k)?.[4]?' Lower is better: on the radar, the outer edge means the fewest.':'');
 // the definition popup of a radar axis, under its "i" and inside the chart's box; tapping elsewhere closes it
 function radPop(svg,g,name,def){const box=svg.parentNode;box.style.position='relative';let p=box.querySelector('.rpop');
   if(p&&!p.hidden&&p._g===g){p.hidden=true;return}
@@ -1398,7 +1399,7 @@ function radar(id,n,hlFn,Rf,it=0){
   // phones: the chart reaches to 5 px from the card's sides (CSS), and its radius is fitted so the labels and values just fill that width
   const ph=EVPH(),ax=RAD[id],T=TM.filter(t=>t.gp),W=ph?(svg.parentNode.clientWidth||320)+38:Math.min(440,svg.parentNode.clientWidth||440),H=Math.round(W*.92),cx=W/2,cy=H/2+18,R=Rf||Math.min(W/2-(S.team>=0&&S.vs>=0?100:70),H/2-58),k=ax.length;
   const cols=ax.map(a=>T.map(a[1])),mn=cols.map(c=>Math.min(...c)),mx=cols.map(c=>Math.max(...c)),av=cols.map((c,j)=>ax[j][0]==='Net rating'?d3.sum(T,(d,i)=>c[i]*d.gp)/(d3.sum(T,d=>d.gp)||1):c.reduce((x,y)=>x+y,0)/c.length);   // net rating: weighted by games played
-  const sc=(v,j)=>.12+.88*(v-mn[j])/((mx[j]-mn[j])||1),pt=(f,j)=>{const a=-Math.PI/2+j*2*Math.PI/k;return[cx+Math.cos(a)*R*f,cy+Math.sin(a)*R*f]};
+  const sc=(v,j)=>.12+.88*(ax[j][4]?mx[j]-v:v-mn[j])/((mx[j]-mn[j])||1),pt=(f,j)=>{const a=-Math.PI/2+j*2*Math.PI/k;return[cx+Math.cos(a)*R*f,cy+Math.sin(a)*R*f]};
   const poly=vals=>vals.map((v,j)=>pt(sc(v,j),j).map(x=>x.toFixed(1)).join(',')).join(' ');
   const sel=S.team,fmt=(v,u)=>u==='pp'?v.toFixed(2):f1(v)+u;   // pp: a ratio, two decimals
   let s=[.25,.5,.75,1].map(f=>`<polygon points="${ax.map((_,j)=>pt(f,j).join(',')).join(' ')}" fill="none" stroke="var(--grid)"/>`).join('');
@@ -1407,7 +1408,7 @@ function radar(id,n,hlFn,Rf,it=0){
   s+=ax.map(([l,f,u],j)=>{const [x,y]=pt(1,j),[lx,ly]=pt(1.19,j),an=Math.abs(lx-cx)<6?'middle':lx>cx?'start':'end',v=selT?f(selT):av[j],top=ly<cy-R*.5;
     // values sit in rounded pills drawn last (see below), filled with the league-average ink or the selected / comparison team's colour
     const vsT2=selT&&S.vs>=0?T.find(x=>x.i===S.vs):null,w=vsT2?f(vsT2):null;
-    PILLS.push({x:lx,y:ly+(top?-18:0)+22,an,p:vsT2?[[fmt(v,u),'var(--hi)',v>=w],[fmt(w,u),'var(--vs)',w>v]]:[[fmt(v,u),selT?'var(--hi)':'var(--ink)',true]]});
+    const rv=ax[j][4];PILLS.push({x:lx,y:ly+(top?-18:0)+22,an,p:vsT2?[[fmt(v,u),'var(--hi)',rv?v<=w:v>=w],[fmt(w,u),'var(--vs)',rv?w<v:w>v]]:[[fmt(v,u),selT?'var(--hi)':'var(--ink)',true]]});
     return`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--grid)"/><text class="rlab" data-q="${j}" x="${lx}" y="${ly+(top?-18:0)}" text-anchor="${an}" font-size="12" fill="var(--ink2)"><tspan x="${lx}" dy=".1em">${l}</tspan></text>`}).join('');
   // no team selected: every team as a hairline in its club colour (grey if a filter leaves it out), league average on top and thicker
   // team selected: the others turn grey, then the average, then the selected team's shape in front
