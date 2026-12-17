@@ -1077,9 +1077,9 @@ function tourPlace(){
   const pw=Math.min(340,W-24);p.style.width=pw+'px';const ph=p.offsetHeight;
   // below the highlighted part if it fits, else above, else over the bottom of the screen
   // wide screens: beside a tall highlighted part when there is room; otherwise below it if it fits, else above, else over the bottom of the screen
-  // (the card narrows down to 220 px when that lets it sit beside)
+  // (the card narrows down to 200 px when that lets it sit beside)
   const sR=W-r.right-pad-16-12,sL=r.left-pad-16-12,side=Math.max(sR,sL);
-  if(W>=900&&r.height>H*.35&&side>=220){const w2=Math.min(pw,side),right=sR>=sL;p.style.width=w2+'px';const ph2=p.offsetHeight;p.style.left=(right?r.right+pad+16:r.left-pad-16-w2)+'px';p.style.top=Math.max(12,Math.min(H-ph2-12,r.top))+'px';return}
+  if(W>=900&&r.height>H*.35&&side>=200){const w2=Math.min(pw,side),right=sR>=sL;p.style.width=w2+'px';const ph2=p.offsetHeight;p.style.left=(right?r.right+pad+16:r.left-pad-16-w2)+'px';p.style.top=Math.max(12,Math.min(H-ph2-12,r.top))+'px';return}
   let top=r.bottom+pad+10;if(top+ph>H-12)top=r.top-pad-10-ph>12?r.top-pad-10-ph:H-ph-12;
   const left=Math.max(12,Math.min(W-pw-12,r.left+r.width/2-pw/2));
   p.style.top=Math.max(12,top)+'px';p.style.left=left+'px';
