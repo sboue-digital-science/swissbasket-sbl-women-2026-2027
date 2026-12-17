@@ -1937,6 +1937,8 @@ const SZN={paint:'Paint',m2L:'Mid-range left',m2C:'Mid-range centre',m2R:'Mid-ra
 // zone colours: FG% on a sequential blue scale; grey = too few shots
 const SZC={few:'var(--lo)'};
 const SZLO=.25,SZHI=.55,SZT=v=>Math.max(0,Math.min(1,(v-SZLO)/(SZHI-SZLO))),SZSCALE=t=>d3.interpolateBlues(.04+.96*t),SZGRAD=[0,.25,.5,.75,1].map(SZSCALE).join(',');   // FG% is continuous: one sequential scale, very light blue (25% or less) to dark blue (55% or more)
+// shots conceded: the opponents' FG% from white (25% or less) to red (55% or more): red is where the team concedes most
+const SZSCALEO=t=>d3.interpolateReds(.04+.96*t),SZGRADO=[0,.25,.5,.75,1].map(SZSCALEO).join(',');
 // 2-pt / 3-pt split under each court's title: the three t3 zones are the 3-pointers, the rest 2-pointers
 const SZSPLIT=Z=>{const k=[0,0],t=[0,0];(SHZ.z||[]).forEach((z,i)=>{const c=Z&&Z[i];if(!c)return;const a=z.startsWith('t3')?t:k;a[0]+=c[0];a[1]+=c[1]});
   const f=([m,n],l)=>`${l} ${m}/${n} (${n?f1(m/n*100):'–'}%)`;return`<span class="szsp">${f(k,'2-pt')} · ${f(t,'3-pt')}</span>`};
@@ -1946,8 +1948,8 @@ function zcourt(Z,ref,mode,W){
   const id='sz'+(SZID++),k=W/15,Xm=10.4,H=Math.round(Xm*k),bx=7.5,by=1.575,P=(Y,X)=>`${(Y*k).toFixed(1)},${(X*k).toFixed(1)}`;
   const zi=z=>SHZ.z.indexOf(z),pc=(c)=>c[1]?c[0]/c[1]:0,lgAll=ref.reduce((a,c,i)=>a+c[0]*(SHZ.z[i].endsWith('3')||/^[cwt]3/.test(SHZ.z[i])?3:2),0)/(d3.sum(ref,c=>c[1])||1);
   const is3=z=>/3/.test(z);
-  // colour = the zone's FG% (shots conceded: the opponents' FG%), very light blue (25% or less) to dark blue (55% or more)
-  const col=z=>{const c=Z[zi(z)];if(!c||c[1]<5)return SZC.few;return SZSCALE(SZT(pc(c)))};
+  // colour = the zone's FG%, very light blue (25% or less) to dark blue (55% or more); shots conceded: the opponents' FG%, white to red
+  const col=z=>{const c=Z[zi(z)];if(!c||c[1]<5)return SZC.few;return(mode==='o'?SZSCALEO:SZSCALE)(SZT(pc(c)))};
   const wedge=(side,a1,a2)=>{const pt=a=>{const r=30,t=a*Math.PI/180;return P(bx+(side==='L'?-1:1)*r*Math.sin(t),by+r*Math.cos(t))};const st=[];for(let a=a1;a<=a2;a+=5)st.push(pt(a));st.push(pt(a2));return`M${P(bx,by)}L${st.join('L')}Z`};
   const both=(a)=>`M${P(bx,by)}L${[-a,-a/2,0,a/2,a].map(t=>{const r=30,tt=t*Math.PI/180;return P(bx+r*Math.sin(tt),by+r*Math.cos(tt))}).join('L')}Z`;
   const a3=Math.asin(6.6/6.75)*180/Math.PI,arcY=y=>Math.sqrt(6.75**2-(y-bx)**2)+by;   // 3-point arc
@@ -1994,7 +1996,7 @@ function zones(){
   const who=(pf?`only players matching the filters (${flabel()}): `:'')+(sel<0?'every shot in the league':S.sz==='o'?`shots taken by ${TEAMS[sel]}’s opponents`+(vsLine()?` (and ${TEAMS[S.vs]}’s)`:''):S.szp>=0?`${D[S.szp].n}’s shots`:`${TEAMS[sel]}’s shots`+(vsLine()?` and ${TEAMS[S.vs]}’s`:''));
   document.getElementById('szS').textContent=`Field goals by zone, from the official shot charts: ${who}. Each zone shows made/attempted and FG%. `+(S.sz==='o'&&sel>=0?'Colour: the opponents’ FG% in the zone, from very light blue (25% or less) to dark blue (55% or more): the lighter the zone, the better the defence there.':'Colour: FG% in the zone, from very light blue (25% or less) to dark blue (55% or more).')+(sel<0?' Choose a team in the filters to see its own chart.':'')+' Zones with fewer than 5 attempts are grey.';
   const sw=(c,t)=>`<span><i style="background:${c}"></i>${t}</span>`;
-  const rev=S.sz==='o'&&sel>=0,grad=`<span class="szg"><b>${rev?'Opponents’ FG%':'FG%'}</b> ≤25%<i style="background:linear-gradient(90deg,${SZGRAD})"></i>≥55%</span>`;
+  const rev=S.sz==='o'&&sel>=0,grad=`<span class="szg"><b>${rev?'Opponents’ FG%':'FG%'}</b> ≤25%<i style="background:linear-gradient(90deg,${rev?SZGRADO:SZGRAD})"></i>≥55%</span>`;
   document.getElementById('szK').innerHTML=grad+sw('var(--lo)','Fewer than 5 shots');
   // hover: zone name, made/attempted, FG%, league FG%
   el.querySelectorAll('figure').forEach((fg,f)=>{const ti=f===0?sel:S.vs;const Z=ZZ(sel<0?-1:ti);if(!Z)return;
