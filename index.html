@@ -1381,7 +1381,7 @@ const qOk=p=>!S.q||fold(p.n).includes(S.q);
 // ---- radars (team scoring / team efficiency): only stats where more is better ----
 // each axis runs from the league's lowest team (centre) to its highest (edge)
 const RAD={rad1:[['Points',d=>d.pts,'','pts'],['Fast break',d=>d.fast,'','fast'],['Assists',d=>d.ast,'','ast'],['FG %',d=>d.fg[1]?100*d.fg[0]/d.fg[1]:0,'%','fg'],['2-pt %',d=>d.p2[1]?100*d.p2[0]/d.p2[1]:0,'%','p2'],['3-pt %',d=>d.p3[1]?100*d.p3[0]/d.p3[1]:0,'%','p3'],['FT %',d=>d.ft[1]?100*d.ft[0]/d.ft[1]:0,'%','ft']],
-  rad2:[['Efficiency',d=>d.epg,'','epg'],['Net rating',d=>d.net,'','net'],['Off. reb',d=>d.oreb,'','oreb'],['Off. reb %',d=>d.orbp,'%','orbp'],['Rebounds',d=>d.reb,'','reb'],['Bench pts',d=>d.bench,'','bench'],['Time leading (min)',d=>d.lead,'','lead']],
+  rad2:[['Efficiency',d=>d.epg,'','epg'],['Points per possession',d=>d.ppp,'pp','ppp'],['Net rating',d=>d.net,'','net'],['Off. reb',d=>d.oreb,'','oreb'],['Off. reb %',d=>d.orbp,'%','orbp'],['Rebounds',d=>d.reb,'','reb'],['Bench pts',d=>d.bench,'','bench'],['Time leading (min)',d=>d.lead,'','lead']],
   rad3:[['Def. reb',d=>d.dreb,'','dreb'],['Def. reb %',d=>d.drbp,'%','drbp'],['Blocks',d=>d.blk,'','blk'],['Steals',d=>d.stl,'','stl'],['Forced TO %',d=>d.ftov,'%','ftov']]};
 // definition of a radar axis: the same text as under the statistic's tab (scoring card: TSS; the others: TED, else TES)
 const RDEF=(id,k)=>(id==='rad1'?TSS[k]:TED[k]||TES[k])||'';
@@ -1399,7 +1399,7 @@ function radar(id,n,hlFn,Rf,it=0){
   const cols=ax.map(a=>T.map(a[1])),mn=cols.map(c=>Math.min(...c)),mx=cols.map(c=>Math.max(...c)),av=cols.map((c,j)=>ax[j][0]==='Net rating'?d3.sum(T,(d,i)=>c[i]*d.gp)/(d3.sum(T,d=>d.gp)||1):c.reduce((x,y)=>x+y,0)/c.length);   // net rating: weighted by games played
   const sc=(v,j)=>.12+.88*(v-mn[j])/((mx[j]-mn[j])||1),pt=(f,j)=>{const a=-Math.PI/2+j*2*Math.PI/k;return[cx+Math.cos(a)*R*f,cy+Math.sin(a)*R*f]};
   const poly=vals=>vals.map((v,j)=>pt(sc(v,j),j).map(x=>x.toFixed(1)).join(',')).join(' ');
-  const sel=S.team,fmt=(v,u)=>f1(v)+u;
+  const sel=S.team,fmt=(v,u)=>u==='pp'?v.toFixed(2):f1(v)+u;   // pp: a ratio, two decimals
   let s=[.25,.5,.75,1].map(f=>`<polygon points="${ax.map((_,j)=>pt(f,j).join(',')).join(' ')}" fill="none" stroke="var(--grid)"/>`).join('');
   // axis labels with a value underneath: the league average, or the selected team's figure
   const selT=sel>=0?T.find(x=>x.i===sel):null,PILLS=[];
