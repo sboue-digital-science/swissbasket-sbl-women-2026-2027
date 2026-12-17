@@ -1011,7 +1011,7 @@ const TSTEPS=[
   // phones only: the tables show a short set of columns
   {t:'Show all columns',on:()=>EVPH(),x:()=>'On a phone, tables show the main columns only. “Show all columns” brings back every statistic; swipe the table sideways to see them.',
    el:()=>document.querySelector('#stCard .morec:not([hidden])')},
-  {t:'Season highs',x:()=>`The best single games of the season (points, rebounds, assists, efficiency) and the teams’ records. ${TAPC()} a name for the player, a date for the game.`,
+  {t:'Season highs',x:()=>`The best single games of the season (points, rebounds, assists, efficiency, FG%) and the teams’ records. ${TAPC()} a name for the player, a date for the game.`,
    el:()=>EVPH()?document.querySelector('#hiC .hib'):document.querySelector('#hiC .hig4')},   // phones: the first list
   {t:'Where the teams play',x:()=>`${TAPC()} a dot or a town’s name to select its team.`,el:()=>document.getElementById('map')},
   // phones and tablets in the browser: how to install the dashboard as an app (skipped once installed)
