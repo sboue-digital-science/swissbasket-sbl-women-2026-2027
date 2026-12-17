@@ -425,7 +425,7 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
 .gmq th,.gmq td{padding:6px 10px;text-align:center;border-bottom:1px solid var(--line)}.gmq tbody th{text-align:left;white-space:nowrap}.gmq .lg,.gmst .lg,.gmtp h3 .lg{width:18px;height:18px;vertical-align:-4px;margin:0 5px}
 .gmq td.gw{font-weight:700}.gmq td.gw2{font-weight:700;border-left:1px solid var(--line)}
 .gmst{width:100%;max-width:560px}.gmst td{width:30%;padding:5px 8px;text-align:center;border-bottom:1px solid var(--line)}.gmst tbody th{font-weight:400;color:var(--ink2);padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
-.gmst thead th{padding:4px 8px;font-size:13px}.gmst td.gw{font-weight:700;color:var(--ink)}.gmst .gmpl{display:inline-block;padding:3px 12px;border-radius:999px;line-height:1.35}@media (max-width:600px){.gmst .gmpl{padding:3px 7px}}.gmst .gmpl .gmx{color:inherit;opacity:.85}.gmst tbody tr:not(.gmh) th{text-align:center}.gmx{color:var(--ink2);font-size:12px}.gmi{font-size:11px;color:var(--ink2)}
+.gmst thead th{padding:4px 8px;font-size:13px}.gmst td.gw{font-weight:700;color:var(--ink)}.gmst .gmpl{display:inline-block;padding:3px 12px;border-radius:999px;line-height:1.35;color:var(--ink);text-align:center;box-sizing:border-box;background:color-mix(in srgb,var(--pc) 40%,transparent)}@media (prefers-color-scheme:dark){html:not([data-theme=light]) .gmst .gmpl{background:color-mix(in srgb,color-mix(in srgb,var(--pc),#fff 30%) 40%,transparent)}}html[data-theme=dark] .gmst .gmpl{background:color-mix(in srgb,color-mix(in srgb,var(--pc),#fff 30%) 40%,transparent)}@media (max-width:600px){.gmst .gmpl{padding:3px 6px}.gmst td,.gmst tbody th{padding:5px 3px}.gmst tbody th{white-space:normal}}.gmst .gmpl .gmx{color:var(--ink)}.gmst tbody tr:not(.gmh) th{text-align:center}.gmx{color:var(--ink2);font-size:12px}.gmi{font-size:11px;color:var(--ink2)}
 .gmst .gmh th{text-align:left;font-weight:700;color:var(--ink);padding-top:12px;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
 .gmtps{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px}.gmtp h3{font-size:14px;margin:0 0 6px}.gmtp ol{margin:0;padding-left:20px}.gmtp li{margin:4px 0}.gmtp li span{display:block;font-size:12.5px;color:var(--ink2)}
 .gcl{cursor:pointer}.gcl:focus-visible{outline:2px solid var(--hint);outline-offset:-2px}
@@ -2272,9 +2272,9 @@ function gmOpen(k){
     const fm=(v,u)=>u==='%'?f1(v)+'%':u==='pp'?v.toFixed(2):u==='m'?f1(v):String(Math.round(v));let di=0;
     st=`<table class="gmst"><caption class="vh">Team statistics</caption><thead><tr><th scope="col">${LOGO(H)}${esc(TCODE[H])}</th><th scope="col"></th><th scope="col">${esc(TCODE[A])}${LOGO(A)}</th></tr></thead><tbody>`+R.map(r=>{
       if(r.length===1)return`<tr class="gmh"><th colspan="3" scope="colgroup">${r[0]}</th></tr>`;
-      const [l,fn,dir,u,def,ex]=r,a=fn(X,Y),b=fn(Y,X),bA=dir>0?a>b:a<b,bB=dir>0?b>a:b<a,cell=(v,g,best,t)=>{const c=`${ex?`<span class="gmx">${ex(g)}</span> `:''}${fm(v,u)}`;return`<td class="${best?'gw':''}">${best&&TSEL[TCODE[t]]?`<span class="gmpl" style="background:${WCB[t]||TSEL[TCODE[t]]};color:${INK[t]}">${c}</span>`:c}</td>`};
+      const [l,fn,dir,u,def,ex]=r,a=fn(X,Y),b=fn(Y,X),bA=dir>0?a>b:a<b,bB=dir>0?b>a:b<a,cell=(v,g,best,t)=>{const c=`${ex?`<span class="gmx">${ex(g)}</span> `:''}${fm(v,u)}`;return`<td class="${best?'gw':''}">${best&&TSEL[TCODE[t]]?`<span class="gmpl" style="--pc:${TSEL[TCODE[t]]}">${c}</span>`:c}</td>`};
       // a statistic with a definition: its name is a button that opens the definition in the row below
-      const id='gmd'+(di++);return`<tr>${cell(a,X,bA,H)}<th scope="row">${def?`<button type="button" class="gmib" aria-expanded="false" aria-controls="${id}">${l} <span class="gmi" aria-hidden="true">ⓘ</span></button>`:l}</th>${cell(b,Y,bB,A)}</tr>`+(def?`<tr class="gmdef" id="${id}" hidden><td colspan="3">${esc(def)}</td></tr>`:'')}).join('')+'</tbody></table>';}
+      const id='gmd'+(di++);return`<tr>${cell(a,X,bA,H)}<th scope="row">${def?`<button type="button" class="gmib" aria-expanded="false" aria-controls="${id}">${l}&nbsp;<span class="gmi" aria-hidden="true">ⓘ</span></button>`:l}</th>${cell(b,Y,bB,A)}</tr>`+(def?`<tr class="gmdef" id="${id}" hidden><td colspan="3">${esc(def)}</td></tr>`:'')}).join('')+'</tbody></table>';}
   // top players of each team: the three best efficiencies in this game; a name opens her popup
   // cup games: the box score's three best players (a name opens her popup when she is in the season's player list)
   const top=t=>C?((f.tp||[])[t===H?0:1]||[]).map(([n,pts,reb,ast,eff])=>({p:D.find(p=>p.t===t&&p.n===n)||{n},g:{pts,reb,ast,eff}}))
@@ -2283,7 +2283,9 @@ function gmOpen(k){
   document.getElementById('gmzC').innerHTML=(qt?`<h3 class="gmhd">Score by quarter</h3>${qt}`:'')+`<h3 class="gmhd">Top players <span class="gmn">(best efficiency in the game)</span></h3><div class="gmtps">${tp}</div>`+(st?`<h3 class="gmhd">Team statistics</h3>${st}`:'<p class="note">Team statistics will appear once the box score is in.</p>')+(C?'<p class="note">Cup game: not counted in the season statistics.</p>':'');
   document.querySelectorAll('#gmzC .gmib').forEach(b=>b.onclick=()=>{const r=document.getElementById(b.getAttribute('aria-controls')),o=r.hidden;r.hidden=!o;b.setAttribute('aria-expanded',o)});
   document.querySelectorAll('#gmzC .gmp').forEach(b=>b.onclick=()=>{const pi=+b.dataset.pi;gmClose();PLZ=pi;plOpen()});
-  o.hidden=false;document.body.style.overflow='hidden';o.scrollTop=0;document.getElementById('gmzX').focus({preventScroll:true});toURL();
+  o.hidden=false;
+  {const pl=[...document.querySelectorAll('#gmzC .gmpl')],w=Math.max(0,...pl.map(x=>x.getBoundingClientRect().width));pl.forEach(x=>x.style.width=Math.ceil(w)+'px')}   // all pills as wide as the widest (measured once shown)
+  document.body.style.overflow='hidden';o.scrollTop=0;document.getElementById('gmzX').focus({preventScroll:true});toURL();
 }
 function gmClose(){document.getElementById('gmz').hidden=true;if(PLZ==null)document.body.style.overflow='';GMZ=null;hideTip();toURL()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&GMZ!=null)gmClose()});
