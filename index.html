@@ -194,6 +194,8 @@ header .tourb{color:#d9a95b}
 .bkg{list-style:none;margin:6px 0 0;padding:6px 0 0;border-top:1px solid var(--grid);display:grid;gap:3px;font-size:12.5px;color:var(--ink2)}
 .bkg li{display:grid;grid-template-columns:auto auto 1fr auto;gap:8px;align-items:center}.bkg .gs{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}.bkg .rgls{margin:0}
 .bke{color:var(--ink2);font-size:13px;border-style:dashed}
+.bkx{padding:4px 10px;text-align:center;color:var(--ink2);font-size:18px;line-height:1;letter-spacing:2px;border-style:dashed;background:none}   /* a game folded away: not on the selected team's way */
+.bksel .bkt.w{background:none}   /* a team selected: winners in bold only; the selected team's rows keep their tint (inline style) */
 .bkc{text-align:center}.bkct{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 10px;border:2px solid var(--ink);border-radius:12px;font-weight:700;font-size:15px}.bkct .lg{width:40px;height:40px;margin:0}
 .cxo{display:none!important}.bkt.ot{color:var(--ink2)}.bkt.ot .nm{font-style:italic}.bkt.ot:hover{background:none}.bkm .bkd{font-size:12px;color:var(--ink2);margin:0 0 4px}.bkg .nxg{font:inherit;font-weight:600;color:var(--ink);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;font-variant-numeric:tabular-nums;justify-self:start}.bkg .nxg:hover{text-decoration-style:solid}.bkg li.cg{grid-template-columns:auto 1fr auto}.bkct.hi{border-color:var(--hi)}.bkct.vs{border-color:var(--vs)}
 .bk .cd{display:none}
@@ -505,7 +507,7 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
     <span class="fgh" id="fghT">Teams</span>
     <label>Team<select id="fTeam"><option value="-1">All teams</option></select></label>
     <label id="fVsL" hidden>Compare with<select id="fVsF"></select></label>
-    <label id="fCompL">Competition<select id="fComp"><option value="all">All competitions</option><option value="league">SB League Women</option><option value="sbl">SBL Cup</option><option value="pbsc">PBSC</option></select></label>
+    <label id="fCompL">Competition<select id="fComp"><option value="all">All</option><option value="league">SB League Women</option><option value="sbl">SBL Cup</option><option value="pbsc">PBSC</option></select></label>
     <label id="fPartL">Season part<select id="fPart"><option value="all">All</option><option value="pre">Preliminary phase</option><option value="po">Play-offs</option></select></label>
     <label hidden>Competition stage<select id="fStg"><option value="">All stages</option><option value="1">Qualifiers only</option><option value="2">Main stage</option><option value="3">Play-offs</option></select></label>
     <label hidden>League country<select id="fLc"><option value="">All countries</option></select></label>
@@ -1254,7 +1256,7 @@ function race(anim){
   const H=m.t+TEAMS.length*rh+24;svg.attr('height',H).attr('viewBox',`0 0 ${W} ${H}`);
   const x=d3.scaleLinear().domain([0,1]).range([0,Math.max(40,W-m.l-nw-m.r)]),x0=m.l+nw;
   const dur=anim&&!matchMedia('(prefers-reduced-motion: reduce)').matches?(RT?260:650):0,sel=S.team;   // shorter moves while playing
-  const vs=S.vs,col=t=>sel<0||t.i===sel?'var(--hi)':t.i===vs?'var(--vs)':'var(--lo)';
+  const vs=S.vs,col=t=>sel<0||t.i===sel?(sel<0?TCOL(TCODE[t.i]):'var(--hi)'):t.i===vs?'var(--vs)':'var(--lo)';   // each team in its club colour; with a team selected, the others grey
   // grid: one line per win
   const gt=ph?[]:narrow?[0,.5,1]:[0,.25,.5,.75,1];
   svg.selectAll('g.gx').data([0]).join('g').attr('class','gx').html(gt.map(t=>`<line x1="${x0+x(t)}" x2="${x0+x(t)}" y1="${m.t}" y2="${H-22}" stroke="var(--grid)"/><text x="${x0+x(t)}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--ink2)">${Math.round(t*100)}%</text>`).join('')+(ph?`<text x="${x0}" y="${H-6}" font-size="12.5" fill="var(--ink2)">% win →</text>`:W<560?'':`<text x="${W}" y="${H-6}" text-anchor="end" font-size="12" fill="var(--ink2)">Win % →</text>`));
@@ -1295,7 +1297,7 @@ function race(anim){
   const today=F.today.map(g=>`${TEAMS[g.h]} ${g.hs}–${g.as} ${TEAMS[g.a]}`);
   document.getElementById('rcD').innerHTML=`After ${fdate(pdate(F.dt))}<small>${esc(F.days.join(', '))} · ${F.n} of ${FIX.filter(f=>!f.po).length||'all'} games played</small>`;
   document.getElementById('rcD').title=today.join('\n');
-  document.getElementById('rcS').textContent=`The table after each game date, ranked by win percentage (wins ÷ games played); teams level on it are separated by the FIBA tie-breakers: head-to-head record, then head-to-head points difference, head-to-head points scored, overall points difference and overall points scored. Next to each bar: games played (GP) – wins/losses (win %) – points per game (PPG) – opponents’ points per game (OPPG). Press Play to watch the season unfold, or drag the slider to any date.`+(sel>=0?` ${TEAMS[sel]}${S.vs>=0?' and '+TEAMS[S.vs]:''} highlighted in ${S.vs>=0?'their':'its'} club colour${S.vs>=0?'s':''}.`:' Click a team to select it.');
+  document.getElementById('rcS').textContent=`The table after each game date, ranked by win percentage (wins ÷ games played); teams level on it are separated by the FIBA tie-breakers: head-to-head record, then head-to-head points difference, head-to-head points scored, overall points difference and overall points scored. Next to each bar: games played (GP) – wins/losses (win %) – points per game (PPG) – opponents’ points per game (OPPG). Press Play to watch the season unfold, or drag the slider to any date.`+(sel>=0?` ${TEAMS[sel]}${S.vs>=0?' and '+TEAMS[S.vs]:''} highlighted in ${S.vs>=0?'their':'its'} club colour${S.vs>=0?'s':''}, the other teams in grey.`:' Each bar is in its club’s colour; click a team to select it.');
 }
 // ---- player stats table: one row per player, averages or season totals, sortable ----
 let ST={mode:'avg',k:'eff',dir:-1};
@@ -1570,14 +1572,21 @@ function cups(){
     for(let i=cols.length-2;i>=0;i--){const nx=cols[i+1].flatMap(f=>[tk(f,0),tk(f,1)]),pos=f=>{const w=win(f);if(w==null)return 99;const k=nx.indexOf(tk(f,w));return k<0?99:k};
       const ord=cols[i].map((f,k)=>[f,k]);ord.sort((a,b)=>pos(a[0])-pos(b[0])||a[1]-b[1]);cols[i]=ord.map(x=>x[0])}
     cols.forEach((x,i)=>{while(x.length<R[i].n)x.push(null)});
+    // a team (or two) selected: only the games on its way are shown, the others folded to "…"; only its rows in colour.
+    // A slot still to be played stays when a selected team can still reach it. Teams not in this cup: the full bracket, without colours.
+    const SELT=[S.team,S.vs].filter(t=>t>=0),has=f=>!!f&&SELT.some(t=>f.h===t||f.a===t),SM=SELT.length>0,IN=SM&&G.some(has);
+    const rel=cols.map(c=>c.map(()=>false));
+    if(IN)cols.forEach((c,i)=>c.forEach((f,k)=>{if(f){rel[i][k]=has(f);return}if(!i)return;
+      rel[i][k]=[0,1].some(j=>{const g=cols[i-1][2*k+j];if(!rel[i-1][2*k+j])return false;if(!g||win(g)==null)return true;const wt=win(g)?g.a:g.h;return SELT.includes(wt)})}));
     const dm=d3.timeFormat('%-d %b'),dd=d3.timeFormat('%a %-d %b'),cls=t=>t===S.team?' hi':t===S.vs?' vs':'';
-    const row=(f,j)=>{const t=j?f.a:f.h,w=f.hs!=null&&win(f)===j;return t>=0?`<div class="bkt${w?' w':''}${cls(t)}" data-t="${t}"${w&&TSEL[TCODE[t]]?` style="background:${NXT(t)}"`:''}>${LOGO(t)}<span class="nm" title="${esc(TEAMS[t])}"><span class="fn">${esc(TEAMS[t])}</span></span><b>${f.hs!=null?(j?f.as:f.hs):''}</b></div>`
+    const row=(f,j)=>{const t=j?f.a:f.h,w=f.hs!=null&&win(f)===j,tint=SM?SELT.includes(t):w;return t>=0?`<div class="bkt${w?' w':''}${cls(t)}" data-t="${t}"${tint&&TSEL[TCODE[t]]?` style="background:${NXT(t)}"`:''}>${LOGO(t)}<span class="nm" title="${esc(TEAMS[t])}"><span class="fn">${esc(TEAMS[t])}</span></span><b>${f.hs!=null?(j?f.as:f.hs):''}</b></div>`
       :`<div class="bkt ot${w?' w':''}"><span class="nm" title="${esc(SN(f,j))}"><span class="fn">${esc(SN(f,j))}</span></span><b>${f.hs!=null?(j?f.as:f.hs):''}</b></div>`};
     const span=r=>{if(!r.from)return'';const a=pdate(r.from),b=pdate(r.to||r.from);return +a===+b?dm(a):a.getMonth()===b.getMonth()?`${a.getDate()}–${dm(b)}`:`${dm(a)}–${dm(b)}`};   // 5–6 Feb, 30 Jan–1 Feb
     // a round paired by the bracket (the final, or 'tree' in the draw): its teams are the winners of the two games before
     const tree=i=>i>0&&(R[i].n===1||DR[R[i].rd]==='tree'),letter=(i,k)=>{const L=DR[R[i].rd]?.labels;return L?L[k]:null},
       nm=(i,k)=>R[i].n>1?R[i].rd.replace(/s$/,'').replace(/^Round of (\d+)$/,'Round of $1 game')+' '+(letter(i,k)||k+1):'Final';
     const box=(f,i,k)=>{const lab=nm(i,k);
+      if(IN&&!rel[i][k])return`<div class="bkm bkx" role="img" aria-label="${esc(lab)}: another game" title="${esc(lab)}">…</div>`;   // a game without the selected team(s)
       // the final: always the two semi-final winners, shown as soon as both are known (with its date when announced)
       if(!f&&tree(i)&&[0,1].every(j=>{const g=cols[i-1][2*k+j];return g&&win(g)!=null})){const a=cols[i-1][2*k],b=cols[i-1][2*k+1],pf={h:win(a)?a.a:a.h,a:win(b)?b.a:b.h,hn:win(a)?a.an:a.hn,an:win(b)?b.an:b.hn};
         return`<div class="bkm"><div class="bkl">${lab}</div>${row(pf,0)}${row(pf,1)}<ol class="bkg"><li class="cg"><span class="gd">${R[i].from?(R[i].to&&R[i].to!==R[i].from?span(R[i]):dd(pdate(R[i].from)))+(R[i].venue?' · '+esc(R[i].venue):''):'Date to be announced'}</span></li></ol></div>`}
@@ -1594,11 +1603,11 @@ function cups(){
       return`<div class="bkcol${i&&drawn(i)?' bkin':''}${last?'':' bkout'}"><div class="bkh">${esc(R[i].rd)}</div><div class="bkrd">`+
         (i===n-1?items.join(''):d3.range(0,items.length,2).map(j=>`<div class="bkpair">${items.slice(j,j+2).join('')}</div>`).join(''))+`</div></div>`};
     const el=document.getElementById(lid);
-    el.innerHTML=`<div class="bk" style="--bkn:${n+(champ?1:0)}">${R.map((_,i)=>col(i)).join('')}${champ}</div>`;
+    el.innerHTML=`<div class="bk${SM?' bksel':''}" style="--bkn:${n+(champ?1:0)}">${R.map((_,i)=>col(i)).join('')}${champ}</div>`;
     el.querySelectorAll('.bkt[data-t]').forEach(r=>{r.style.cursor='pointer';r.onclick=()=>pickTeam(+r.dataset.t)});
     el.querySelectorAll('.nxg').forEach(b=>b.onclick=()=>gmOpen(GK(b.dataset.k)));
     const nt=new Set(G.flatMap(f=>[tk(f,0),tk(f,1)])).size,ours=new Set(G.flatMap(f=>[f.h,f.a]).filter(t=>t>=0)).size;
-    document.getElementById(sid).textContent=`${key==='pbsc'?`Main phase: ${nt} teams, ${ours} of them from the SB League Women (clubs from other leagues in grey). `:''}${R.map(r=>r.rd).join(', then ')}. ${TAPC()} a score for the game details, a team of the league to select it.`;
+    document.getElementById(sid).textContent=`${key==='pbsc'?`Main phase: ${nt} teams, ${ours} of them from the SB League Women (clubs from other leagues in grey). `:''}${R.map(r=>r.rd).join(', then ')}. ${IN?`Only the games on ${SELT.length>1?'the way of '+TEAMS[SELT[0]]+' and '+TEAMS[SELT[1]]:TEAMS[SELT[0]]+'’s way'}; the others are folded (…). `:SM?`${SELT.map(t=>TEAMS[t]).join(' and ')} ${SELT.length>1?'are':'is'} not in this cup. `:''}${TAPC()} a score for the game details, a team of the league to select it.`;
   }
 }
 // ---- head-to-head record: shown only in comparison view (team and "Compare with" both chosen in the filters) ----
