@@ -1834,22 +1834,26 @@ function scatter(){
     showTip(e,grp.slice(0,6).map(o=>one(o.p)).join('<hr style="border:0;border-top:1px solid rgba(255,255,255,.25);margin:6px 0">')+(grp.length>6?`<br>+ ${grp.length-6} more`:''))});
 }
 const flags=p=>p.c.map(c=>{const n=esc(CN[c]||c);return FL[c]?`<img class="flag" src="${FL[c]}" alt="${n}" title="${n}">`:`<span class="flagx" title="${n}">${esc(c)}</span>`}).join('');
+let LDN=10,LDK='';   // individual statistics: how many players are shown, and for which view
 function leaders(){
   const k=S.metric,fg=k==='fg',lab=M.find(m=>m[0]===k)[1];
   const rt=RATIO.has(k),v=p=>fg?(p.fga?p.fgm/p.fga:0):rt?p[k]:pg(p,k),fmt=x=>fg?f1(x*100)+'%':k==='pm'?sgn(f1(x)):rt?f2(x):f1(x);
   const ok=p=>rt?p.q[k]:!fg||(p.gp&&p.fga/p.gp>=2),vsOn=vsLine();   // ratios: only players above the minimum
   // when comparing, the top 10 of each team in one list, the comparison team's bars in its colour
   // league: top 10; a team selected: all its players (and all the comparison team's), ranked together
-  const ps=P.filter(p=>(inScope(p)||(vsOn&&p.t===S.vs))&&ok(p)).sort((a,b)=>v(b)-v(a)).slice(0,S.team<0?10:Infinity);
+  // 10 players at first; "View more": everyone once a team is selected, 10 more otherwise (back to 10 with another statistic or filter)
+  const lk=[k,S.team,S.vs,S.pos,S.cit,S.age,S.ch,S.yc,S.gp,S.stg,S.lc,S.q].join('|');if(lk!==LDK){LDK=lk;LDN=10}
+  const all=P.filter(p=>(inScope(p)||(vsOn&&p.t===S.vs))&&ok(p)).sort((a,b)=>v(b)-v(a)),ps=all.slice(0,LDN),more=all.length>ps.length;
   document.getElementById('ldT').textContent='Individual statistics: '+(fg?'Field goal %':k==='eff'?'Player efficiency per game':rt?lab:lab+' per game');
   const dd=desc(2),Dd=dd.charAt(0).toUpperCase()+dd.slice(1);   // "Top 10 players …" for the league, "Players …" once a team is selected
-  document.getElementById('ldS').textContent=(S.team<0?`Top 10 ${dd}`:vsOn?`${Dd}, with ${TEAMS[S.vs]}’s (in its colour)`:Dd)+'. Click a name to see her evolution over time, game by game.';
+  document.getElementById('ldS').textContent=(more||S.team<0&&ps.length<all.length?`Top ${ps.length} ${dd}`:Dd)+(vsOn?`, with ${TEAMS[S.vs]}’s (in its colour)`:'')+'. Click a name to see her evolution over time, game by game.';
   const ldD=document.getElementById('ldD');ldD.textContent=rt?RDEFS[k]:fg?'Only players with at least 2 field goal attempts per game on average.':k==='pm'?'Plus-minus: the team’s points difference while the player is on court (from the official box scores), per game played.':'';ldD.hidden=!ldD.textContent;
   // scale from the lowest to the highest value, including 0: negative values (plus-minus, efficiency) get bars going left of a zero line
   const lo=fg||rt?0:Math.min(0,d3.min(ps,v)??0),hi=fg?1:Math.max(0,d3.max(ps,v)??0),rg=(hi-lo)||1,z0=-lo/rg*100;   // FG%: bars on a 0–100% scale
   const bst=x=>`margin-left:${(Math.min(x,0)-lo)/rg*100}%;width:${Math.max(.5,Math.abs(x)/rg*100)}%`,zl=lo<0?`<i class="zl" style="left:${z0}%"></i>`:'';
   document.getElementById('leaders').classList.toggle('fgm',fg);
-  document.getElementById('leaders').innerHTML=ps.length?ps.map(p=>`<div class="row"><div class="who"><button type="button" class="pbtn" data-pi="${p.ix}" title="Game by game">${pname(p)}${PICO}</button>${flags(p)} <small>— ${p.gp} game${p.gp===1?'':'s'}</small></div><div class="val">${fg?`<span class="fp">${fmt(v(p))}</span><small class="fa">(${p.fgm}/${p.fga})</small>`:fmt(v(p))}</div><div class="bw">${LOGO(p.t)}<span class="lcd" title="${esc(TEAMS[p.t])}">${esc(TCODE[p.t])}</span><div class="bt"><div class="bar ${S.team<0?'all':''}" style="${bst(v(p))}${vsOn&&p.t===S.vs?';background:var(--vs)':''}"></div>${zl}</div></div></div>`).join('')+(ps.some(p=>p.gone)?'<p class="note">† No longer on the team’s current FIBA roster; games played this season still count.</p>':''):'<div class="empty">No players match these filters.</div>';
+  document.getElementById('leaders').innerHTML=ps.length?ps.map(p=>`<div class="row"><div class="who"><button type="button" class="pbtn" data-pi="${p.ix}" title="Game by game">${pname(p)}${PICO}</button>${flags(p)} <small>— ${p.gp} game${p.gp===1?'':'s'}</small></div><div class="val">${fg?`<span class="fp">${fmt(v(p))}</span><small class="fa">(${p.fgm}/${p.fga})</small>`:fmt(v(p))}</div><div class="bw">${LOGO(p.t)}<span class="lcd" title="${esc(TEAMS[p.t])}">${esc(TCODE[p.t])}</span><div class="bt"><div class="bar ${S.team<0?'all':''}" style="${bst(v(p))}${vsOn&&p.t===S.vs?';background:var(--vs)':''}"></div>${zl}</div></div></div>`).join('')+(ps.some(p=>p.gone)?'<p class="note">† No longer on the team’s current FIBA roster; games played this season still count.</p>':'')+(more?`<button type="button" class="rsmore" id="ldMore">View more (${S.team>=0?'all '+all.length:Math.min(10,all.length-ps.length)+' more'})</button>`:''):'<div class="empty">No players match these filters.</div>';
+  {const b=document.getElementById('ldMore');if(b)b.onclick=()=>{LDN=S.team>=0?Infinity:LDN+10;leaders()}}
 }
 // one column chart: all players (min-games) in grey, players matching the filters in the accent colour
 function hist(id,bins,key,lab,every,range){
