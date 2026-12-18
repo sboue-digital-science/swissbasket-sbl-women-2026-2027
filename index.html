@@ -1518,10 +1518,13 @@ function cups(){
       const ord=cols[i].map((f,k)=>[f,k]);ord.sort((a,b)=>pos(a[0])-pos(b[0])||a[1]-b[1]);cols[i]=ord.map(x=>x[0])}
     cols.forEach((x,i)=>{while(x.length<R[i].n)x.push(null)});
     const dm=d3.timeFormat('%-d %b'),dd=d3.timeFormat('%a %-d %b'),cls=t=>t===S.team?' hi':t===S.vs?' vs':'';
-    const row=(f,j)=>{const t=j?f.a:f.h,w=win(f)===j;return t>=0?`<div class="bkt${w?' w':''}${cls(t)}" data-t="${t}">${LOGO(t)}<span class="nm" title="${esc(TEAMS[t])}"><span class="fn">${esc(TEAMS[t])}</span></span><b>${f.hs!=null?(j?f.as:f.hs):''}</b></div>`
+    const row=(f,j)=>{const t=j?f.a:f.h,w=f.hs!=null&&win(f)===j;return t>=0?`<div class="bkt${w?' w':''}${cls(t)}" data-t="${t}">${LOGO(t)}<span class="nm" title="${esc(TEAMS[t])}"><span class="fn">${esc(TEAMS[t])}</span></span><b>${f.hs!=null?(j?f.as:f.hs):''}</b></div>`
       :`<div class="bkt ot${w?' w':''}"><span class="nm" title="${esc(SN(f,j))}"><span class="fn">${esc(SN(f,j))}</span></span><b>${f.hs!=null?(j?f.as:f.hs):''}</b></div>`};
     const span=r=>{if(!r.from)return'';const a=pdate(r.from),b=pdate(r.to||r.from);return +a===+b?dm(a):a.getMonth()===b.getMonth()?`${a.getDate()}–${dm(b)}`:`${dm(a)}–${dm(b)}`};   // 5–6 Feb, 30 Jan–1 Feb
     const box=(f,i,k)=>{const lab=R[i].n>1?R[i].rd.replace(/s$/,'').replace(/^Round of (\d+)$/,'Round of $1 game')+' '+(k+1):'Final';
+      // the final: always the two semi-final winners, shown as soon as both are known (with its date when announced)
+      if(!f&&R[i].n===1&&i>0&&cols[i-1].length===2&&cols[i-1].every(g=>g&&win(g)!=null)){const [a,b]=cols[i-1],pf={h:win(a)?a.a:a.h,a:win(b)?b.a:b.h,hn:win(a)?a.an:a.hn,an:win(b)?b.an:b.hn};
+        return`<div class="bkm"><div class="bkl">${lab}</div>${row(pf,0)}${row(pf,1)}<ol class="bkg"><li class="cg"><span class="gd">${R[i].from?dd(pdate(R[i].from)):'Date to be announced'}</span><span>To be played</span></li></ol></div>`}
       if(!f)return`<div class="bkm bke"><div class="bkl">${lab}</div>${R[i].from?'To be drawn · '+span(R[i]):'To be decided'}</div>`;
       const gk='c'+CUP.indexOf(f),sc=f.hs!=null?`<button type="button" class="nxg" data-k="${gk}">${esc(SC(f,0))} ${f.hs}–${f.as} ${esc(SC(f,1))}</button>`:'<span>To be played</span>';
       return`<div class="bkm"><div class="bkl">${lab}</div>${row(f,0)}${row(f,1)}<ol class="bkg"><li class="cg"><span class="gd">${f.date?dd(pdate(f.date))+(f.tm&&f.hs==null?' · '+f.tm:''):''}</span>${sc}${GLKS(f)}</li></ol></div>`};

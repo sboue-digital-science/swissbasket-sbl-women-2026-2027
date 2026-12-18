@@ -335,7 +335,8 @@ function readCsv(f) {
 // drawn yet can be shown as empty slots.
 async function cupGames(TEAMS) {
   const CUPS = [
-    { key: 'sbl', comp: 'SBL Cup', url: 'https://basketplan.ch/showLeagueSchedule.do?federationId=12&seasonId=31&cateCode=L14&sex=F&leagueHoldingId=11675&runde=&matchDays=', keep: t => /\bcup\b/i.test(t) && !/friendl/i.test(t) },
+    { key: 'sbl', comp: 'SBL Cup', url: 'https://basketplan.ch/showLeagueSchedule.do?federationId=12&seasonId=31&cateCode=L14&sex=F&leagueHoldingId=11675&runde=&matchDays=', keep: t => /\bcup\b/i.test(t) && !/friendl/i.test(t),
+      dates: { Final: '2027-01-24' } },   // rounds announced before basketplan lists them (date only)
     { key: 'pbsc', comp: 'Swiss Cup', url: 'https://basketplan.ch/showLeagueSchedule.do?federationId=11&seasonId=31&cateCode=C&sex=F&leagueHoldingId=11650&runde=&matchDays=', keep: t => /swiss cup/i.test(t) && !/prelim|friendl/i.test(t) },
   ];
   // a cup team is one of ours when all the words of its name are in exactly one of our team names
@@ -366,6 +367,7 @@ async function cupGames(TEAMS) {
         if (c.keep(txt(t))) await read(url.replace(/leagueHoldingId=\d+/, 'leagueHoldingId=' + id));
     };
     try { await read(c.url); } catch (e) { console.log(`  ! ${c.comp}: ${e.message}`); continue; }
+    for (const [rd, d] of Object.entries(c.dates || {})) if (!rounds.has(rd)) rounds.set(rd, { rd, from: d, to: d });
     const gs = [], keys = new Set();
     for (const g of games) {
       const key = g.no || `${g.date}|${g.home}|${g.away}`; if (keys.has(key)) continue; keys.add(key);
