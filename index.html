@@ -409,7 +409,7 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
 #fQS [role=option]{display:flex;align-items:center;gap:10px;padding:8px 10px;font-size:14px;line-height:1.3;color:var(--bandink);cursor:pointer}
 #fQS [role=option].on,#fQS [role=option]:hover{background:#2c2d33}
 #fQS mark{background:none;color:inherit;font-weight:700}
-#fQS .fqt{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--bandink2);white-space:nowrap}
+#fQS .fqt{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--bandink2);white-space:nowrap}#fQS .lg{background:#fff;width:18px;height:18px}   /* the list sits on the dark band in light mode too: dark logos (HEL, ELF…) on white */
 #fQS .fqn{padding:8px 10px;font-size:13px;color:var(--bandink2)}
 @media (min-width:701px) and (max-width:1100px),(min-width:701px) and (max-height:520px){.filters input[type=search]{height:34px;font-size:13.5px;padding:0 8px}.filters input[type=search].act{padding:0 7px}}
 /* filters in two groups: Teams (team, comparison, season part) and Players (name, characteristics, minimum games) */
@@ -533,6 +533,7 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
     <h2 id="nxH">Next games</h2>
     <p class="sub" id="nxS"></p>
     <div class="nxgs" id="nxG"></div>
+    <div id="nxMo"></div>
   </div>
   <div class="card" id="raceCard">
     <h2 id="rcH">Standings race</h2>
@@ -563,7 +564,7 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
     <div id="cupSL"></div>
   </div>
   <div class="card cupc" id="cupPCard" hidden>
-    <h2>PBSC</h2>
+    <h2>Patrick Baumann Swiss Cup</h2>
     <p class="sub" id="cupPS"></p>
     <div id="cupPL"></div>
   </div>
@@ -846,7 +847,11 @@ function init(){
   document.getElementById('szP').onchange=e=>{S.szp=+e.target.value;zones();toURL()};
   fromURL();fillTeams();
   initShare();
-  document.getElementById('fVsF').onchange=e=>{S.vs=+e.target.value;update()};
+  // a team to compare with chosen: back to the top of the page, on the head-to-head record (phones: the filters fold away first)
+  const toH2H=()=>{const fb=document.getElementById('fbar');if(fb.classList.contains('open')){fb.classList.remove('open');document.getElementById('fTog').setAttribute('aria-expanded',false)}
+    requestAnimationFrame(()=>{const c=document.getElementById('cmpCard');if(!c||c.hidden)return;const y=c.getBoundingClientRect().top+scrollY-fb.offsetHeight-12;
+      scrollTo({top:Math.max(0,y),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})})};
+  document.getElementById('fVsF').onchange=e=>{S.vs=+e.target.value;update();if(S.vs>=0)toH2H()};
   // "Find a player": in the filters and above the players table, the two boxes kept in step
   let QT=null;const setQ=v=>{const was=plMode();S.q=fold(v);for(const id of ['fQ','stQ']){const b=document.getElementById(id);if(b.value!==v)b.value=v}document.getElementById('fQ').classList.toggle('act',!!S.q);
     clearTimeout(QT);QT=setTimeout(()=>{update();toURL()},was!==plMode()?250:150)};
@@ -1235,7 +1240,7 @@ function initRace(){
   r.max=Math.max(0,RF.length-1);r.value=RK;
   r.oninput=()=>{stopRace();RK=+r.value;race(1)};
   b.onclick=()=>{if(RT)return stopRace();if(RK>=RF.length-1)RK=0,race(0);b.textContent='❚❚ Pause';
-    RT=setInterval(()=>{RK++;r.value=RK;race(1);if(RK>=RF.length-1)stopRace()},1300)};
+    RT=setInterval(()=>{RK++;r.value=RK;race(1);if(RK>=RF.length-1)stopRace()},300)};   // about 4× faster than the first version (1300 ms a step)
 }
 function stopRace(){clearInterval(RT);RT=null;document.getElementById('rcPlay').textContent='▶ Play'}
 function race(anim){
@@ -1247,7 +1252,7 @@ function race(anim){
   const F=RF[RK],W=box.clientWidth,narrow=W<980,ph=W<600,two=false,rh=ph?52:narrow?74:36,m={t:4,r:ph?112:narrow?12:300,l:narrow?24:30},nw=narrow?0:256,bh=narrow?12:Math.min(18,rh*.5),by=ph?30:narrow?32:(rh-bh)/2,ty=ph?15:narrow?17:rh/2,vy=ph?by+bh/2:narrow?by+bh+14:by+bh/2;
   const H=m.t+TEAMS.length*rh+24;svg.attr('height',H).attr('viewBox',`0 0 ${W} ${H}`);
   const x=d3.scaleLinear().domain([0,1]).range([0,Math.max(40,W-m.l-nw-m.r)]),x0=m.l+nw;
-  const dur=anim&&!matchMedia('(prefers-reduced-motion: reduce)').matches?650:0,sel=S.team;
+  const dur=anim&&!matchMedia('(prefers-reduced-motion: reduce)').matches?(RT?260:650):0,sel=S.team;   // shorter moves while playing
   const vs=S.vs,col=t=>sel<0||t.i===sel?'var(--hi)':t.i===vs?'var(--vs)':'var(--lo)';
   // grid: one line per win
   const gt=ph?[]:narrow?[0,.5,1]:[0,.25,.5,.75,1];
@@ -2311,17 +2316,21 @@ function plOpen(){
 // ---- next game day: its games, each with both teams' rank, record, last five results, top scorer and their meetings so far ----
 // a card's tint: the home team's colour (chart colour, so lighter in dark mode) at a fixed lightness, keeping its hue and saturation
 const NXT=t=>{const c=d3.hsl(d3.rgb(...rgbOf(TCOL(TCODE[t])))),dk=themeNow()==='dark';c.l=dk?.15:.94;if(!(c.s>0))c.s=0;if(dk)c.s=Math.min(c.s,.4);return c.formatHex()};
+let NXA=null;   // the team whose full list of coming games is open ("See all")
+const DNUM=f=>parseInt(String(f.day||'').replace(/\D/g,''))||0;
 function nextGames(){
   const card=document.getElementById('nxCard');if(!card)return;
   const tsort=(a,b)=>(a.date+(a.tm||'')).localeCompare(b.date+(b.tm||''));
   // the competition filter: the league's games, a cup's games between two teams of the league, or both
   const cm=S.comp,LG=cm==='all'||cm==='league',CK=f=>f.h>=0&&f.a>=0&&(cm==='all'||cm===f.ck);
-  const up=LG?FIX.filter(f=>f.hs==null&&f.date).sort(tsort):[],today=d3.timeFormat('%Y-%m-%d')(new Date()),cupUp=cm==='league'?[]:CUP.filter(f=>f.hs==null&&f.date&&f.date>=today&&CK(f)).sort(tsort);   // cup games from today on (a game played but not yet refreshed drops off the next day)
+  const up=LG?FIX.filter(f=>f.hs==null&&f.date).sort(tsort):[],today=d3.timeFormat('%Y-%m-%d')(new Date()),cupUp=cm==='league'?[]:CUP.filter(f=>f.hs==null&&f.date&&f.date>=today&&CK(f)).sort(tsort),
+    tbc=[...(LG?FIX.filter(f=>f.hs==null&&!f.date).sort((a,b)=>DNUM(a)-DNUM(b)):[]),...(cm==='league'?[]:CUP.filter(f=>f.hs==null&&!f.date&&CK(f)))];   // tbc: games without a date yet   // cup games from today on (a game played but not yet refreshed drops off the next day)
   if(plMode()||(S.team>=0&&S.vs>=0&&S.vs!==S.team)||(!up.length&&!cupUp.length&&LG)){card.hidden=true;return}   // hidden in the team comparison too
   const sel=S.team,mine=f=>sel>=0&&(f.h===sel||f.a===sel),TM=sel>=0;   // a team chosen: its next games (at most 4) instead of the next round
   // cup games between two of the teams: with a team chosen, among its next games; otherwise those up to the end of the next game day
   const day=up[0]?.day,G0=up.filter(f=>f.day===day),last=G0.map(f=>f.date).sort().pop(),
-    G=TM?[...up,...cupUp].filter(mine).sort(tsort).slice(0,4):up.length?[...cupUp.filter(f=>f.date<=last),...G0]:cupUp.slice(0,4),dd=d3.timeFormat('%a %-d %b'),LST=RF.length?RF[RF.length-1].st:[],RK=new Map(LST.map(t=>[t.i,t.rk+1]));
+    ALL=TM?[...[...up,...cupUp].filter(mine).sort(tsort),...tbc.filter(mine)]:[],
+    G=TM?(NXA===sel?ALL:ALL.slice(0,4)):up.length?[...cupUp.filter(f=>f.date<=last),...G0]:cupUp.slice(0,4),dd=d3.timeFormat('%a %-d %b'),LST=RF.length?RF[RF.length-1].st:[],RK=new Map(LST.map(t=>[t.i,t.rk+1]));
   const played=t=>FIX.filter(f=>f.hs!=null&&(f.h===t||f.a===t)).sort((a,b)=>a.date.localeCompare(b.date)),won=(f,t)=>(f.h===t)===(f.hs>f.as);
   const side=t=>{const P=played(t),w=P.filter(f=>won(f,t)).length,l5=P.slice(-5);
     const tops=D.filter(p=>p.t===t&&p.gp>=Math.max(1,Math.ceil(P.length/2))).sort((a,b)=>b.pts/b.gp-a.pts/a.gp)[0];
@@ -2329,23 +2338,27 @@ function nextGames(){
       <div class="nxl">${w}–${P.length-w}<span class="nxf" aria-label="Last five games: ${l5.map(f=>won(f,t)?'won':'lost').join(', ')}">${l5.map(f=>`<i class="${won(f,t)?'w':'l'}" title="${esc(won(f,t)?'Won':'Lost')} ${f.h===t?f.hs+'–'+f.as+' v '+TEAMS[f.a]:f.as+'–'+f.hs+' at '+TEAMS[f.h]} (${fdate(pdate(f.date))})">${won(f,t)?'W':'L'}</i>`).join('')}</span></div>
       ${tops?`<div class="nxp">Top scorer: <button type="button" class="pbtn nxpb" data-pi="${tops.ix}">${esc(tops.n)}</button> ${f1(tops.pts/tops.gp)} pts</div>`:''}</div>`};
   const h2h=f=>{const pair=g=>g.hs!=null&&((g.h===f.h&&g.a===f.a)||(g.h===f.a&&g.a===f.h)),
-      M=[...FIX.filter(pair).map(g=>[g,FIX.indexOf(g)]),...(cm==='league'?[]:CUP).filter(g=>pair(g)&&CK(g)).map(g=>[g,'c'+CUP.indexOf(g)])]   // league meetings always (useful before a cup game too).sort((a,b)=>a[0].date.localeCompare(b[0].date));
+      M=[...FIX.filter(pair).map(g=>[g,FIX.indexOf(g)]),...(cm==='league'?[]:CUP).filter(g=>pair(g)&&CK(g)).map(g=>[g,'c'+CUP.indexOf(g)])].sort((a,b)=>a[0].date.localeCompare(b[0].date));   // league meetings always (useful before a cup game too)
     // cup meetings carry their cup's name; every score opens the game details
     return M.length?'Meetings so far: '+M.map(([g,k])=>{const bw=(t,w)=>w?`<b>${esc(TCODE[t])}</b>`:esc(TCODE[t]),t=`${bw(g.h,g.hs>g.as)} ${g.hs}–${g.as} ${bw(g.a,g.as>g.hs)}`;   // the winner's name in bold
       return`<button type="button" class="nxg" data-k="${k}">${t}</button> (${fdate(pdate(g.date))}${g.comp?' · '+esc(g.comp):''})`}).join(', '):'First meeting this season.'};
   // a game's day; an announced game with a window: "Fri 5 or Sat 6 Feb" (two days) or "5–7 Mar (day to be confirmed)"
-  function fdx(f,short){if(!f.d2)return dd(pdate(f.date));const a=pdate(f.date),b=pdate(f.d2);
+  function fdx(f,short){if(!f.date)return'Date TBC';if(!f.d2)return dd(pdate(f.date));const a=pdate(f.date),b=pdate(f.d2);
     return (b-a)<=864e5*1.5?`${d3.timeFormat('%a %-d')(a)} or ${dd(b)}`:`${a.getDate()}–${d3.timeFormat('%-d %b')(b)}${short?'':' (day to be confirmed)'}`}
+  document.getElementById('nxMo').innerHTML='';
   if(!G.length){const cn=LG?'':CUPS.find(c=>c.key===cm)?.comp||'cup';document.getElementById('nxH').textContent=TM?`Next games: ${TEAMS[sel]}`:'Next games';
     document.getElementById('nxS').textContent=TM?`No more ${cn?cn+' ':''}games scheduled for this team yet.`:`No ${cn} game between two teams of the league scheduled yet.`;document.getElementById('nxG').innerHTML='';card.hidden=false;return}
-  const ds=[...new Set(G.map(f=>fdx(f,1)))];
+  const Gd=G.filter(f=>f.date),nT=G.length-Gd.length,ds=[...new Set(Gd.map(f=>fdx(f,1)))];
   document.getElementById('nxH').textContent=TM?`Next games: ${TEAMS[sel]}`:'Next games';
-  document.getElementById('nxS').textContent=`${G.length} game${G.length>1?'s':''}, ${TM?`${G.length>1?'from':'on'} ${ds[0]}${G.length>1?' to '+ds[ds.length-1]:''}`:ds.length>1?ds.slice(0,-1).join(', ')+' and '+ds[ds.length-1]:ds[0]}. Rank, record and last five results of each team, its top scorer (points per game) and the teams’ meetings so far.`;
+  document.getElementById('nxS').textContent=`${G.length} game${G.length>1?'s':''}, ${TM?(Gd.length?`${Gd.length>1?'from':'on'} ${ds[0]}${Gd.length>1?' to '+ds[ds.length-1]:''}`:'')+(nT?`${Gd.length?', and ':''}${nT} with the date to be confirmed`:''):ds.length>1?ds.slice(0,-1).join(', ')+' and '+ds[ds.length-1]:ds[0]}. Rank, record and last five results of each team, its top scorer (points per game) and the teams’ meetings so far.`;
   document.getElementById('nxG').innerHTML=(TM?G:G.sort((a,b)=>mine(b)-mine(a)||tsort(a,b))).map(f=>`<div class="nxm${mine(f)&&!TM?' on':''}"${TSEL[TCODE[f.h]]&&!f.venue?` style="background:${NXT(f.h)}"`:''}><div class="nxw">${f.comp?CUPB(f)+(f.rd?' '+esc(f.lab?f.rd.replace(/s$/,'')+' '+f.lab:f.rd):'')+' · ':f.day?`<span class="cupb">${esc(f.day)}</span> `:''}${fdx(f)}${f.tm?' · '+f.tm:''} · ${f.venue?'in '+esc(f.venue):'at '+esc(TEAMS[f.h])}${GLKS(f)?' '+GLKS(f):''}</div>
     <div class="nxv">${side(f.h)}<span class="nxvs" aria-hidden="true">vs</span>${side(f.a)}</div><div class="nxh">${h2h(f)}</div></div>`).join('');
   card.querySelectorAll('.nxt').forEach(b=>b.onclick=()=>pickTeam(+b.dataset.t));
   card.querySelectorAll('.nxpb').forEach(b=>b.onclick=()=>{PLZ=+b.dataset.pi;plOpen()});
   card.querySelectorAll('.nxg').forEach(b=>b.onclick=()=>gmOpen(GK(b.dataset.k)));
+  // a team's next 4 games; "See all" opens every game still to play, those without a date at the end
+  if(TM&&ALL.length>4){const mo=document.getElementById('nxMo'),op=NXA===sel;mo.innerHTML=`<button type="button" class="rsmore" aria-expanded="${op}">${op?'Show fewer':`See all ${ALL.length} games`}</button>`;
+    mo.firstChild.onclick=()=>{NXA=op?null:sel;nextGames();if(op)card.scrollIntoView({block:'nearest'})}}
   card.hidden=false;EQP(document.getElementById('nxG'));
 }
 // ---- season highs: the best single games of players (the players who pass the filters) and teams' records ----
