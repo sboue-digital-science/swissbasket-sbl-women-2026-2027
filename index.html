@@ -195,7 +195,8 @@ header .tourb{color:#d9a95b}
 .bkg li{display:grid;grid-template-columns:auto auto 1fr auto;gap:8px;align-items:center}.bkg .gs{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}.bkg .rgls{margin:0}
 .bke{color:var(--ink2);font-size:13px;border-style:dashed}
 .bkx{padding:4px 10px;text-align:center;color:var(--ink2);font-size:18px;line-height:1;letter-spacing:2px;border-style:dashed;background:none}   /* a game folded away: not on the selected team's way */
-.bksel .bkt.w{background:none}   /* a team selected: winners in bold only; the selected team's rows keep their tint (inline style) */
+.bksel .bkt.w{background:none}
+@media(max-width:900px){.bkx2{display:none}.bkpair:not(:has(.bkm:not(.bkx2))){display:none}}   /* one column (phones): a run of folded games shows as a single … */   /* a team selected: winners in bold only; the selected team's rows keep their tint (inline style) */
 .bkc{text-align:center}.bkct{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 10px;border:2px solid var(--ink);border-radius:12px;font-weight:700;font-size:15px}.bkct .lg{width:40px;height:40px;margin:0}
 .cxo{display:none!important}.bkt.ot{color:var(--ink2)}.bkt.ot .nm{font-style:italic}.bkt.ot:hover{background:none}.bkm .bkd{font-size:12px;color:var(--ink2);margin:0 0 4px}.bkg .nxg{font:inherit;font-weight:600;color:var(--ink);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;font-variant-numeric:tabular-nums;justify-self:start}.bkg .nxg:hover{text-decoration-style:solid}.bkg li.cg{grid-template-columns:auto 1fr auto}.bkct.hi{border-color:var(--hi)}.bkct.vs{border-color:var(--vs)}
 .bk .cd{display:none}
@@ -1590,7 +1591,7 @@ function cups(){
     const tree=i=>i>0&&(R[i].n===1||DR[R[i].rd]==='tree'),letter=(i,k)=>{const L=DR[R[i].rd]?.labels;return L?L[k]:null},
       nm=(i,k)=>R[i].n>1?R[i].rd.replace(/s$/,'').replace(/^Round of (\d+)$/,'Round of $1 game')+' '+(letter(i,k)||k+1):'Final';
     const box=(f,i,k)=>{const lab=nm(i,k);
-      if(IN&&!rel[i][k])return`<div class="bkm bkx" role="img" aria-label="${esc(lab)}: another game" title="${esc(lab)}">…</div>`;   // a game without the selected team(s)
+      if(IN&&!rel[i][k])return`<div class="bkm bkx${k>0&&!rel[i][k-1]?' bkx2':''}" role="img" aria-label="${esc(lab)}: another game" title="${esc(lab)}">…</div>`;   // a game without the selected team(s)
       // the final: always the two semi-final winners, shown as soon as both are known (with its date when announced)
       if(!f&&tree(i)&&[0,1].every(j=>{const g=cols[i-1][2*k+j];return g&&win(g)!=null})){const a=cols[i-1][2*k],b=cols[i-1][2*k+1],pf={h:win(a)?a.a:a.h,a:win(b)?b.a:b.h,hn:win(a)?a.an:a.hn,an:win(b)?b.an:b.hn};
         return`<div class="bkm"><div class="bkl">${lab}</div>${row(pf,0)}${row(pf,1)}<ol class="bkg"><li class="cg"><span class="gd">${R[i].from?(R[i].to&&R[i].to!==R[i].from?span(R[i]):dd(pdate(R[i].from)))+(R[i].venue?' · '+esc(R[i].venue):''):'Date to be announced'}</span></li></ol></div>`}
