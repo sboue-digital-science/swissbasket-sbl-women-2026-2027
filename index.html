@@ -1535,8 +1535,9 @@ function cups(){
       return`<div class="bkm"><div class="bkl">${lab}</div>${row(f,0)}${row(f,1)}<ol class="bkg"><li class="cg"><span class="gd">${f.date?dd(pdate(f.date))+(f.tm&&f.hs==null?' · '+f.tm:''):''}${f.venue?' · '+esc(f.venue):''}</span>${sc}${GLKS(f)}</li></ol></div>`};
     const fin=cols[cols.length-1][0],fw=fin&&win(fin)!=null?fin:null,ft=fw?(win(fw)?fw.a:fw.h):-1;
     const champ=fw?`<div class="bkcol"><div class="bkh">&nbsp;</div><div class="bkrd"><div class="bkc"><div class="bkl">Cup winners</div><div class="bkct${ft>=0?cls(ft):''}">${SL(fw,win(fw))}<span>${esc(SN(fw,win(fw)))}</span></div></div></div></div>`:'';
-    const n=R.length,col=i=>{const items=cols[i].map((f,k)=>box(f,i,k)),last=i===n-1&&!champ;
-      return`<div class="bkcol${i?' bkin':''}${last?'':' bkout'}"><div class="bkh">${esc(R[i].rd)}</div><div class="bkrd">`+
+    // connector lines only where the pairing is known: into a round that has at least one game (a draw not made yet: no lines)
+    const n=R.length,drawn=i=>i<n&&cols[i].some(Boolean),col=i=>{const items=cols[i].map((f,k)=>box(f,i,k)),last=i===n-1?!champ:!drawn(i+1);
+      return`<div class="bkcol${i&&drawn(i)?' bkin':''}${last?'':' bkout'}"><div class="bkh">${esc(R[i].rd)}</div><div class="bkrd">`+
         (i===n-1?items.join(''):d3.range(0,items.length,2).map(j=>`<div class="bkpair">${items.slice(j,j+2).join('')}</div>`).join(''))+`</div></div>`};
     const el=document.getElementById(lid);
     el.innerHTML=`<div class="bk" style="--bkn:${n+(champ?1:0)}">${R.map((_,i)=>col(i)).join('')}${champ}</div>`;
