@@ -178,7 +178,7 @@ header .tourb{color:#d9a95b}
 .teams{max-height:460px;overflow-y:auto;padding-right:4px}
 /* team cards: radar first, then the tabs and bar list (full row on desktop, stacked on phones) */
 .h2h{border-collapse:collapse;font-size:14.5px;width:auto;max-width:100%;justify-self:start;align-self:start}.h2h td{padding:8px 10px;border-top:1px solid var(--grid);white-space:nowrap;vertical-align:middle}.h2h tr:first-child td{border-top:0}.h2h td:first-child{padding-left:0}
-.h2h .hd,.h2h .hm,.h2h .phz{color:var(--ink2)}.h2h .phz{font-size:12.5px}.h2h .h2c{display:none}.h2h .hm{font-size:12.5px}.h2h .tA{text-align:right}.h2h .sc{font-weight:700;text-align:center;font-variant-numeric:tabular-nums}.h2h .on{font-weight:700}.h2h .wl{font-size:12.5px;font-weight:600}
+.h2h .hd,.h2h .hm,.h2h .phz{color:var(--ink2)}.h2h .phz{font-size:12.5px}.h2h .h2c{display:none}.h2h .hm{font-size:12.5px}.h2h .tA{text-align:right}.h2h .h2g{font:inherit;font-weight:700;color:var(--ink);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;font-variant-numeric:tabular-nums}.h2h .h2g:hover{text-decoration-style:solid}.h2h .sc{font-weight:700;text-align:center;font-variant-numeric:tabular-nums}.h2h .on{font-weight:700}.h2h .wl{font-size:12.5px;font-weight:600}
 .h2h .rgls{margin:0;justify-content:flex-start}/* play-off bracket: one column per round (+ champions), matches spread evenly, lines joining each pair to the next match */
 .bk{display:grid;grid-template-columns:repeat(var(--bkn),minmax(0,1fr));gap:0 40px;align-items:stretch}
 .bkcol{display:flex;flex-direction:column}.bkh{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin-bottom:8px}
@@ -436,7 +436,7 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
   :root[data-theme=dark] #gmz{box-shadow:0 0 0 1px rgba(255,255,255,.25),0 0 0 100vmax rgba(255,255,255,.3)}}
 @media(min-width:900px) and (hover:hover) and (prefers-color-scheme:dark){:root:not([data-theme=light]) #gmz{box-shadow:0 0 0 1px rgba(255,255,255,.25),0 0 0 100vmax rgba(255,255,255,.3)}}
 /* next game day */
-.nxgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:12px}
+.nxgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:12px}
 .nxm{border:1px solid var(--line);border-radius:12px;padding:12px 14px}.nxm.on{border-color:var(--hi);box-shadow:inset 3px 0 0 var(--hi)}
 .nxw{font-size:13px;color:var(--ink2);margin-bottom:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.nxw .rgls{display:inline-flex;gap:8px}
 .nxv{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:start}.nxvs{align-self:center;color:var(--ink2);font-size:13px}
@@ -475,7 +475,7 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
 .news button:focus-visible{outline:2px solid var(--hint);outline-offset:2px}
 .gsb{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;display:block;width:100%}.gsb:focus-visible{outline:2px solid var(--hint);outline-offset:2px;border-radius:3px}
 .stw:focus-visible{outline:2px solid var(--hint);outline-offset:2px}
-.cupb{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:2px 8px;border-radius:999px;line-height:1.4;vertical-align:1px;background:var(--hint);color:light-dark(#fff,#111214)}.gmib{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}.gmib:hover{color:var(--ink)}.gmib:focus-visible{outline:2px solid var(--hint);outline-offset:2px;border-radius:3px}
+.cupb{display:inline-block;text-align:center;box-sizing:border-box;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:2px 8px;border-radius:999px;line-height:1.4;vertical-align:1px;background:var(--hint);color:light-dark(#fff,#111214)}.gmib{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}.gmib:hover{color:var(--ink)}.gmib:focus-visible{outline:2px solid var(--hint);outline-offset:2px;border-radius:3px}
 .gmib[aria-expanded=true]{color:var(--ink)}.gmib .gmi{font-size:12px}
 .gmdef td{width:auto!important;text-align:left!important;white-space:normal!important;max-width:0;font-size:12.5px;color:var(--ink2);background:color-mix(in srgb,var(--hint) 10%,transparent);padding:6px 10px!important}
 </style>
@@ -1574,7 +1574,9 @@ function compare(){
   document.getElementById('h2S').textContent=`${TEAMS[a]} against ${TEAMS[b]} ${S.part==='all'?'this season':'in the '+PNAME[S.part]}: `+(pl.length?`${w} won, ${pl.length-w} lost`:'not played yet')+(nc?` (cup games included)`:'')+(gs.length>pl.length?`, ${gs.length-pl.length} still to play`:'')+'. Home team first; icons open the box score and the video in a new tab.';
   const tm=(t,c)=>{const n=`<span class="fn">${esc(TEAMS[t])}</span><span class="cd">${esc(TCODE[t])}</span>`;return`<td class="${c}${t===a?' on':''}" title="${esc(TEAMS[t])}">${c==='tA'?n+LOGO(t):LOGO(t)+n}</td>`};
   document.getElementById('h2h').innerHTML=gs.length?gs.map(f=>{const played=f.hs!=null,won=played&&(f.h===a?f.hs>f.as:f.as>f.hs);
-    return`<tr>${HASPO?`<td class="phz"><span class="fn">${f.po?'Playoffs':'Preliminary'}</span><span class="cd">${f.po?'PO':'Prel.'}</span></td>`:''}<td class="hd">${f.d2?`${pdate(f.date).getDate()} or ${fdate(pdate(f.d2))}`:dm(f.date)}${f.comp?` <span class="h2c">${CUPB(f)}</span>`:f.day&&!f.po?` <span class="h2c"><span class="cupb">${esc(f.day)}</span></span>`:''}</td><td class="hm">${f.venue?'Neutral':f.h===a?'Home':'Away'}${f.po?' · '+esc(f.day.replace(/^semi.?finals?$/i,'Semi-final')):''}${f.comp?` · ${CUPB(f)} ${esc(({'Semi-finals':'1/2','Quarter-finals':'1/4','Round of 16':'1/8','Round of 32':'1/16'}[f.rd]||f.rd)+(f.lab?' '+f.lab:''))}`:f.day&&!f.po?` · <span class="cupb">${esc(f.day)}</span>`:''}</td>${tm(f.h,'tA')}<td class="sc">${played?f.hs+'–'+f.as:'vs'}</td>${tm(f.a,'tB')}<td class="wl">${played?(won?'Won':'Lost'):'To play'}</td><td>${GLKS(f)}</td></tr>`}).join(''):'<tr><td class="empty">No game scheduled between these teams.</td></tr>';
+    return`<tr>${HASPO?`<td class="phz"><span class="fn">${f.po?'Playoffs':'Preliminary'}</span><span class="cd">${f.po?'PO':'Prel.'}</span></td>`:''}<td class="hd">${f.d2?`${pdate(f.date).getDate()} or ${fdate(pdate(f.d2))}`:dm(f.date)}${f.comp?` <span class="h2c">${CUPB(f)}</span>`:f.day&&!f.po?` <span class="h2c"><span class="cupb">${esc(f.day)}</span></span>`:''}</td><td class="hm">${f.venue?'Neutral':f.h===a?'Home':'Away'}${f.po?' · '+esc(f.day.replace(/^semi.?finals?$/i,'Semi-final')):''}${f.comp?` · ${CUPB(f)} ${esc({'Semi-finals':'1/2','Quarter-finals':'1/4','Round of 16':'1/8','Round of 32':'1/16'}[f.rd]||f.rd)}`:f.day&&!f.po?` · <span class="cupb">${esc(f.day)}</span>`:''}</td>${tm(f.h,'tA')}<td class="sc">${played?`<button type="button" class="nxg h2g" data-k="${f.comp?'c'+CUP.indexOf(f):FIX.indexOf(f)}" aria-label="Game details: ${esc(SN(f,0))} ${f.hs}–${f.as} ${esc(SN(f,1))}">${f.hs}–${f.as}</button>`:'vs'}</td>${tm(f.a,'tB')}<td class="wl">${played?(won?'Won':'Lost'):'To play'}</td><td>${GLKS(f)}</td></tr>`}).join(''):'<tr><td class="empty">No game scheduled between these teams.</td></tr>';
+  // a score opens the game details, as in Next games; the day and cup pills all as wide as the widest
+  const T=document.getElementById('h2h');T.querySelectorAll('.h2g').forEach(b=>b.onclick=()=>gmOpen(GK(b.dataset.k)));EQP(T);
 }
 // ---- team colours (from the clubs' logos and websites; Nyon and Ravens as chosen) ----
 // team values: bench minutes as a %, rotation as a whole number, the rest with one decimal
@@ -2310,7 +2312,7 @@ function nextGames(){
   card.querySelectorAll('.nxt').forEach(b=>b.onclick=()=>pickTeam(+b.dataset.t));
   card.querySelectorAll('.nxpb').forEach(b=>b.onclick=()=>{PLZ=+b.dataset.pi;plOpen()});
   card.querySelectorAll('.nxg').forEach(b=>b.onclick=()=>gmOpen(GK(b.dataset.k)));
-  card.hidden=false;
+  card.hidden=false;EQP(document.getElementById('nxG'));
 }
 // ---- season highs: the best single games of players (the players who pass the filters) and teams' records ----
 function highs(){
@@ -2351,6 +2353,8 @@ let GMZ=null;
 // a cup game's sides: a team of the league (index ≥ 0) or another club (−1, its name in hn / an); a short code for other clubs
 const OC=n=>{const w=(n||'').split(/\s+/).filter(x=>!/^(bc|bbc|cb|basket|club|de|du|la|le|les|vs|pwd|by|sa|ag|team)$/i.test(x));return((w[0]||n||'?').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z]/g,'').slice(0,3)||'?').toUpperCase()},
   SN=(f,j)=>{const t=j?f.a:f.h;return t>=0?TEAMS[t]:(j?f.an:f.hn)||'?'},SC=(f,j)=>{const t=j?f.a:f.h;return t>=0?TCODE[t]:OC(j?f.an:f.hn)},SL=(f,j)=>{const t=j?f.a:f.h;return t>=0?LOGO(t):''};
+// the game-day and cup pills of a list, all as wide as the widest (visible ones only)
+const EQP=el=>{const p=[...el.querySelectorAll('.cupb')];p.forEach(x=>x.style.minWidth='');const w=Math.max(0,...p.map(x=>x.offsetWidth));if(w)p.forEach(x=>x.style.minWidth=w+'px')};
 const GF=k=>typeof k==='string'&&k[0]==='c'?CUP[+k.slice(1)]:FIX[k],GK=v=>/^c\d+$/.test(String(v))?String(v):+v,
   CUPB=f=>`<span class="cupb">${esc(f.comp)}</span>`,CUPL=f=>[f.comp,f.rd].filter(Boolean).join(' · ');
 // a semi-transparent pill's text: black or white, whichever contrasts more with the pill over its background
