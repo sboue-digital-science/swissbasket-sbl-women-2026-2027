@@ -729,6 +729,10 @@ Promise.all([fetch('dash.json',{cache:'no-cache'}).then(r=>r.json()),fetch('euro
   for(const c of CUPS){const F=c.rounds.find(r=>r.rd==='Final'),sf=c.games.filter(g=>g.rd==='Semi-finals');
     if(F&&F.from&&!c.games.some(g=>g.rd==='Final')&&sf.length===2&&sf.every(g=>g.hs!=null&&g.hs!==g.as)){const w=g=>g.hs>g.as?[g.h,g.hn]:[g.a,g.an],[h,hn]=w(sf[0]),[a,an]=w(sf[1]);
       c.games.push({rd:'Final',date:F.from,h,a,...(h<0?{hn}:{}),...(a<0?{an}:{}),hs:null,as:null,ls:null,yt:null,venue:F.venue||null,ann:1})}}
+  // an announced draw (refresh's "draw"): its games not on basketplan yet, with the round's dates (day to be confirmed)
+  for(const c of CUPS)for(const [rd,dr] of Object.entries(c.draw||{})){if(!dr.games)continue;const r=c.rounds.find(x=>x.rd===rd)||{},ix=n=>TEAMS.indexOf(n);
+    dr.games.forEach(([hn,an],k)=>{const h=ix(hn),a=ix(an);if(c.games.some(g=>g.rd===rd&&[g.h,g.a].includes(h)&&[g.h,g.a].includes(a)))return;
+      c.games.push({rd,date:r.from||null,d2:r.to&&r.to!==r.from?r.to:null,h,a,...(h<0?{hn}:{}),...(a<0?{an}:{}),hs:null,as:null,ls:null,yt:null,ann:1,...(dr.labels?{lab:dr.labels[k]}:{})})})}
   CUP=CUPS.length?CUPS.flatMap(c=>c.games.map(g=>({...g,comp:c.comp,ck:c.key}))):(d.cup||[]);TCODE=d.tcode||d.teams.map(t=>t.slice(0,3).toUpperCase());NGAMES=d.total||0;GEO=g;if(!HASPO)S.part='all';init();if(S.part!=='all')setPart(S.part)});
 // ---- season part (all / preliminary phase / play-offs): player and team statistics come from dash.json, dash-pre.json or dash-po.json ----
 const PFILE={all:'dash.json',pre:'dash-pre.json',po:'dash-po.json'},PCACHE={},PNAME={all:'',pre:'preliminary phase',po:'play-offs'};
@@ -1519,6 +1523,9 @@ function cups(){
     while(R[R.length-1].n>1){const n=R[R.length-1].n/2;R.push({rd:NM[n]||'Next round',from:null,to:null,n})}
     const tk=(f,j)=>{const t=j?f.a:f.h;return t>=0?'i'+t:'n'+(j?f.an:f.hn)},win=f=>f.hs==null||f.hs===f.as?null:f.hs>f.as?0:1;
     const cols=R.map(r=>G.filter(f=>f.rd===r.rd).sort((x,y)=>(x.date+(x.tm||'')).localeCompare(y.date+(y.tm||''))));
+    // a round with an announced draw: its games in the draw's order (so the next round's pairs sit together)
+    const DR=c.draw||{},dk=(f,rd)=>{const g=DR[rd]?.games;if(!g)return -1;const s=new Set([SN(f,0),SN(f,1)]);return g.findIndex(([a,b])=>s.has(a)&&s.has(b))};
+    R.forEach((r,i)=>{if(DR[r.rd]?.games)cols[i].sort((a,b)=>dk(a,r.rd)-dk(b,r.rd))});
     for(let i=cols.length-2;i>=0;i--){const nx=cols[i+1].flatMap(f=>[tk(f,0),tk(f,1)]),pos=f=>{const w=win(f);if(w==null)return 99;const k=nx.indexOf(tk(f,w));return k<0?99:k};
       const ord=cols[i].map((f,k)=>[f,k]);ord.sort((a,b)=>pos(a[0])-pos(b[0])||a[1]-b[1]);cols[i]=ord.map(x=>x[0])}
     cols.forEach((x,i)=>{while(x.length<R[i].n)x.push(null)});
@@ -1526,17 +1533,22 @@ function cups(){
     const row=(f,j)=>{const t=j?f.a:f.h,w=f.hs!=null&&win(f)===j;return t>=0?`<div class="bkt${w?' w':''}${cls(t)}" data-t="${t}">${LOGO(t)}<span class="nm" title="${esc(TEAMS[t])}"><span class="fn">${esc(TEAMS[t])}</span></span><b>${f.hs!=null?(j?f.as:f.hs):''}</b></div>`
       :`<div class="bkt ot${w?' w':''}"><span class="nm" title="${esc(SN(f,j))}"><span class="fn">${esc(SN(f,j))}</span></span><b>${f.hs!=null?(j?f.as:f.hs):''}</b></div>`};
     const span=r=>{if(!r.from)return'';const a=pdate(r.from),b=pdate(r.to||r.from);return +a===+b?dm(a):a.getMonth()===b.getMonth()?`${a.getDate()}–${dm(b)}`:`${dm(a)}–${dm(b)}`};   // 5–6 Feb, 30 Jan–1 Feb
-    const box=(f,i,k)=>{const lab=R[i].n>1?R[i].rd.replace(/s$/,'').replace(/^Round of (\d+)$/,'Round of $1 game')+' '+(k+1):'Final';
+    // a round paired by the bracket (the final, or 'tree' in the draw): its teams are the winners of the two games before
+    const tree=i=>i>0&&(R[i].n===1||DR[R[i].rd]==='tree'),letter=(i,k)=>{const L=DR[R[i].rd]?.labels;return L?L[k]:null},
+      nm=(i,k)=>R[i].n>1?R[i].rd.replace(/s$/,'').replace(/^Round of (\d+)$/,'Round of $1 game')+' '+(letter(i,k)||k+1):'Final';
+    const box=(f,i,k)=>{const lab=nm(i,k);
       // the final: always the two semi-final winners, shown as soon as both are known (with its date when announced)
-      if(!f&&R[i].n===1&&i>0&&cols[i-1].length===2&&cols[i-1].every(g=>g&&win(g)!=null)){const [a,b]=cols[i-1],pf={h:win(a)?a.a:a.h,a:win(b)?b.a:b.h,hn:win(a)?a.an:a.hn,an:win(b)?b.an:b.hn};
+      if(!f&&tree(i)&&[0,1].every(j=>{const g=cols[i-1][2*k+j];return g&&win(g)!=null})){const a=cols[i-1][2*k],b=cols[i-1][2*k+1],pf={h:win(a)?a.a:a.h,a:win(b)?b.a:b.h,hn:win(a)?a.an:a.hn,an:win(b)?b.an:b.hn};
         return`<div class="bkm"><div class="bkl">${lab}</div>${row(pf,0)}${row(pf,1)}<ol class="bkg"><li class="cg"><span class="gd">${R[i].from?dd(pdate(R[i].from)):'Date to be announced'}</span><span>To be played</span></li></ol></div>`}
+      if(!f&&tree(i)){const w=j=>{const L=letter(i-1,2*k+j);return L?`Winner ${R[i-1].rd.replace(/s$/,'').toLowerCase()} ${L}`:`Winner of ${nm(i-1,2*k+j).toLowerCase()}`};
+        return`<div class="bkm bke"><div class="bkl">${lab}</div>${w(0)} v ${w(1)}${R[i].from?' · '+span(R[i]):''}</div>`}
       if(!f)return`<div class="bkm bke"><div class="bkl">${lab}</div>${R[i].from?'To be drawn · '+span(R[i]):'To be decided'}</div>`;
       const gk='c'+CUP.indexOf(f),sc=f.hs!=null?`<button type="button" class="nxg" data-k="${gk}">${esc(SC(f,0))} ${f.hs}–${f.as} ${esc(SC(f,1))}</button>`:'<span>To be played</span>';
-      return`<div class="bkm"><div class="bkl">${lab}</div>${row(f,0)}${row(f,1)}<ol class="bkg"><li class="cg"><span class="gd">${f.date?dd(pdate(f.date))+(f.tm&&f.hs==null?' · '+f.tm:''):''}${f.venue?' · '+esc(f.venue):''}</span>${sc}${GLKS(f)}</li></ol></div>`};
+      return`<div class="bkm"><div class="bkl">${lab}</div>${row(f,0)}${row(f,1)}<ol class="bkg"><li class="cg"><span class="gd">${f.d2?span({from:f.date,to:f.d2}):f.date?dd(pdate(f.date))+(f.tm&&f.hs==null?' · '+f.tm:''):''}${f.venue?' · '+esc(f.venue):''}</span>${sc}${GLKS(f)}</li></ol></div>`};
     const fin=cols[cols.length-1][0],fw=fin&&win(fin)!=null?fin:null,ft=fw?(win(fw)?fw.a:fw.h):-1;
     const champ=fw?`<div class="bkcol"><div class="bkh">&nbsp;</div><div class="bkrd"><div class="bkc"><div class="bkl">Cup winners</div><div class="bkct${ft>=0?cls(ft):''}">${SL(fw,win(fw))}<span>${esc(SN(fw,win(fw)))}</span></div></div></div></div>`:'';
     // connector lines only where the pairing is known: into a round that has at least one game (a draw not made yet: no lines)
-    const n=R.length,drawn=i=>i<n&&cols[i].some(Boolean),col=i=>{const items=cols[i].map((f,k)=>box(f,i,k)),last=i===n-1?!champ:!drawn(i+1);
+    const n=R.length,drawn=i=>i<n&&(cols[i].some(Boolean)||tree(i)),col=i=>{const items=cols[i].map((f,k)=>box(f,i,k)),last=i===n-1?!champ:!drawn(i+1);
       return`<div class="bkcol${i&&drawn(i)?' bkin':''}${last?'':' bkout'}"><div class="bkh">${esc(R[i].rd)}</div><div class="bkrd">`+
         (i===n-1?items.join(''):d3.range(0,items.length,2).map(j=>`<div class="bkpair">${items.slice(j,j+2).join('')}</div>`).join(''))+`</div></div>`};
     const el=document.getElementById(lid);
@@ -2283,7 +2295,7 @@ function nextGames(){
   const ds=[...new Set(G.map(f=>dd(pdate(f.date))))];
   document.getElementById('nxH').textContent=TM?`Next games: ${TEAMS[sel]}`:'Next games';
   document.getElementById('nxS').textContent=`${G.length} game${G.length>1?'s':''}, ${TM?`${G.length>1?'from':'on'} ${ds[0]}${G.length>1?' to '+ds[ds.length-1]:''}`:ds.length>1?ds.slice(0,-1).join(', ')+' and '+ds[ds.length-1]:ds[0]}. Rank, record and last five results of each team, its top scorer (points per game) and the teams’ meetings so far.`;
-  document.getElementById('nxG').innerHTML=(TM?G:G.sort((a,b)=>mine(b)-mine(a)||tsort(a,b))).map(f=>`<div class="nxm${mine(f)&&!TM?' on':''}"${TSEL[TCODE[f.h]]&&!f.venue?` style="background:${NXT(f.h)}"`:''}><div class="nxw">${f.comp?CUPB(f)+(f.rd?' '+esc(f.rd):'')+' · ':f.day?`<span class="cupb">${esc(f.day)}</span> `:''}${dd(pdate(f.date))}${f.tm?' · '+f.tm:''} · ${f.venue?'in '+esc(f.venue):'at '+esc(TEAMS[f.h])}${GLKS(f)?' '+GLKS(f):''}</div>
+  document.getElementById('nxG').innerHTML=(TM?G:G.sort((a,b)=>mine(b)-mine(a)||tsort(a,b))).map(f=>`<div class="nxm${mine(f)&&!TM?' on':''}"${TSEL[TCODE[f.h]]&&!f.venue?` style="background:${NXT(f.h)}"`:''}><div class="nxw">${f.comp?CUPB(f)+(f.rd?' '+esc(f.lab?f.rd.replace(/s$/,'')+' '+f.lab:f.rd):'')+' · ':f.day?`<span class="cupb">${esc(f.day)}</span> `:''}${f.d2?`${pdate(f.date).getDate()}–${d3.timeFormat('%-d %b')(pdate(f.d2))} (day to be confirmed)`:dd(pdate(f.date))}${f.tm?' · '+f.tm:''} · ${f.venue?'in '+esc(f.venue):'at '+esc(TEAMS[f.h])}${GLKS(f)?' '+GLKS(f):''}</div>
     <div class="nxv">${side(f.h)}<span class="nxvs" aria-hidden="true">v</span>${side(f.a)}</div><div class="nxh">${h2h(f)}</div></div>`).join('');
   card.querySelectorAll('.nxt').forEach(b=>b.onclick=()=>pickTeam(+b.dataset.t));
   card.querySelectorAll('.nxpb').forEach(b=>b.onclick=()=>{PLZ=+b.dataset.pi;plOpen()});

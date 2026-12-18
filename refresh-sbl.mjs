@@ -337,7 +337,11 @@ async function cupGames(TEAMS) {
   const CUPS = [
     { key: 'sbl', comp: 'SBL Cup', url: 'https://basketplan.ch/showLeagueSchedule.do?federationId=12&seasonId=31&cateCode=L14&sex=F&leagueHoldingId=11675&runde=&matchDays=', keep: t => /\bcup\b/i.test(t) && !/friendl/i.test(t),
       dates: { Final: ['2027-01-24', 'Montreux'] } },   // rounds announced before basketplan lists them: date and venue
-    { key: 'pbsc', comp: 'Swiss Cup', url: 'https://basketplan.ch/showLeagueSchedule.do?federationId=11&seasonId=31&cateCode=C&sex=F&leagueHoldingId=11650&runde=&matchDays=', keep: t => /swiss cup/i.test(t) && !/prelim|friendl/i.test(t) },
+    { key: 'pbsc', comp: 'Swiss Cup', url: 'https://basketplan.ch/showLeagueSchedule.do?federationId=11&seasonId=31&cateCode=C&sex=F&leagueHoldingId=11650&runde=&matchDays=', keep: t => /swiss cup/i.test(t) && !/prelim|friendl/i.test(t),
+      // the draw, when announced before basketplan lists the games: each round's games in bracket order (with their letter),
+      // 'tree' = that round pairs the winners of consecutive games of the round before (here A v B, then D v C)
+      draw: { 'Quarter-finals': { labels: ['A', 'B', 'D', 'C'], games: [['Ravens de Genève LPLO', 'BC Alte Kanti Aarau'], ['BBC Troistorrents-Chablais', 'Baden Basket 54'],
+        ['GC Zürich', 'Hélios VS Basket'], ['Nyon Basket Féminin', 'BCF Elfic Fribourg']] }, 'Semi-finals': 'tree' } },
   ];
   // a cup team is one of ours when all the words of its name are in exactly one of our team names
   // ("Elfic Fribourg" → "BCF Elfic Fribourg"; "BCF Elfic Fribourg II" or "Nyon U20" match nothing)
@@ -390,7 +394,7 @@ async function cupGames(TEAMS) {
     gs.sort((x, y) => (x.date + (x.tm || '')).localeCompare(y.date + (y.tm || '')));
     const R = [...rounds.values()].sort((x, y) => (x.from || '9').localeCompare(y.from || '9'));
     console.log(`${c.comp}: ${gs.length} games (${gs.filter(x => x.hs != null).length} played, ${gs.filter(x => x.x).length} with box score), rounds: ${R.map(r => r.rd).join(', ')}`);
-    out.push({ key: c.key, comp: c.comp, rounds: R, games: gs });
+    out.push({ key: c.key, comp: c.comp, rounds: R, games: gs, ...(c.draw ? { draw: c.draw } : {}) });
   }
   return out;
 }
