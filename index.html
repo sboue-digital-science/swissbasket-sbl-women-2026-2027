@@ -2411,9 +2411,9 @@ function nextGames(){
   card.querySelectorAll('.nxt').forEach(b=>b.onclick=()=>pickTeam(+b.dataset.t));
   card.querySelectorAll('.nxpb').forEach(b=>b.onclick=()=>{PLZ=+b.dataset.pi;plOpen()});
   card.querySelectorAll('.nxg').forEach(b=>b.onclick=()=>gmOpen(GK(b.dataset.k)));
-  // a team selected: its calendar file (rebuilt by each refresh): subscribe in a calendar app (follows date changes) or download it
+  // a team selected: its calendar file (rebuilt by each refresh), to download and open with a calendar app
   {const c=document.getElementById('nxCal');c.hidden=!TM;if(TM){const u=new URL('cal/'+TCODE[sel]+'.ics',location.href),ic='<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M1.5 6.5h13M5 1v3M11 1v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
-    c.innerHTML=`<span>${esc(TEAMS[sel])}’s games in your calendar:</span><a href="${u.href.replace(/^https?:/,'webcal:')}" title="Your calendar app follows date and time changes">${ic}Subscribe</a><a href="${u.href}" download="${TCODE[sel]}.ics" title="A copy of the games as they are today">${ic}Download (.ics)</a>`}}
+    c.innerHTML=`<a href="${u.href}" download="${TCODE[sel]}.ics" title="A file with the games as they are today, to open with your calendar app">${ic}Add ${esc(TCODE[sel])}’s games to your calendar (.ics)</a>`}}
   // a team's next 4 games; "See all" opens every game still to play, those without a date at the end
   if(TM&&ALL.length>4){const mo=document.getElementById('nxMo'),op=NXA===sel;mo.innerHTML=`<button type="button" class="rsmore" aria-expanded="${op}">${op?'Show fewer':`See all ${ALL.length} games`}</button>`;
     mo.firstChild.onclick=()=>{NXA=op?null:sel;nextGames();if(op)card.scrollIntoView({block:'nearest'})}}
