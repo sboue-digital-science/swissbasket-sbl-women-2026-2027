@@ -194,7 +194,7 @@ header .tourb{color:#d9a95b}
 .bkg li{display:grid;grid-template-columns:auto auto 1fr auto;gap:8px;align-items:center}.bkg .gs{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}.bkg .rgls{margin:0}
 .bke{color:var(--ink2);font-size:13px;border-style:dashed}
 .bkc{text-align:center}.bkct{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 10px;border:2px solid var(--ink);border-radius:12px;font-weight:700;font-size:15px}.bkct .lg{width:40px;height:40px;margin:0}
-.bkct.hi{border-color:var(--hi)}.bkct.vs{border-color:var(--vs)}
+.cxo{display:none!important}.bkt.ot{color:var(--ink2)}.bkt.ot .nm{font-style:italic}.bkt.ot:hover{background:none}.bkm .bkd{font-size:12px;color:var(--ink2);margin:0 0 4px}.bkg .nxg{font:inherit;font-weight:600;color:var(--ink);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;font-variant-numeric:tabular-nums;justify-self:start}.bkg .nxg:hover{text-decoration-style:solid}.bkg li.cg{grid-template-columns:auto 1fr auto}.bkct.hi{border-color:var(--hi)}.bkct.vs{border-color:var(--vs)}
 .bk .cd{display:none}
 .bkout .bkm::after{content:'';position:absolute;right:-21px;top:50%;width:20px;border-top:1.5px solid var(--line)}
 .bkout .bkpair::after{content:'';position:absolute;right:-21px;top:25%;bottom:25%;border-right:1.5px solid var(--line)}
@@ -495,6 +495,7 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
     <span class="fgh" id="fghT">Teams</span>
     <label>Team<select id="fTeam"><option value="-1">All teams</option></select></label>
     <label id="fVsL" hidden>Compare with<select id="fVsF"></select></label>
+    <label id="fCompL">Competition<select id="fComp"><option value="all">All competitions</option><option value="league">SB League Women</option><option value="sbl">SBL Cup</option><option value="pbsc">Swiss Cup</option></select></label>
     <label id="fPartL">Season part<select id="fPart"><option value="all">All</option><option value="pre">Preliminary phase</option><option value="po">Play-offs</option></select></label>
     <label hidden>Competition stage<select id="fStg"><option value="">All stages</option><option value="1">Qualifiers only</option><option value="2">Main stage</option><option value="3">Play-offs</option></select></label>
     <label hidden>League country<select id="fLc"><option value="">All countries</option></select></label>
@@ -508,7 +509,7 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
     <label class="gpl"><span>Minimum games: <b id="fGpV">0</b></span><input type="range" id="fGp" min="0" max="10" step="1" value="0" aria-label="Minimum number of games played (0 includes players listed for a game who have not played yet)"></label>
 
     <button id="fClr" class="clr" type="button">Clear filters</button>
-</div><nav class="wrap snav" id="snav" aria-label="Sections"><a href="#nxCard">Next games</a><a href="#raceCard">Standings</a><a href="#resCard">Results</a><a href="#poCard">Play-offs</a><a href="#teamCards">Teams</a><a href="#sitCard">Situations</a><a href="#qCard">Quarters</a><a href="#fmCard">Form</a><a href="#szCard">Shooting</a><a href="#profCard">Profile</a><a href="#trCard">Share of team</a><a href="#stCard">Players</a><a href="#hiCard">Highs</a><a href="#mapCard">Map</a></nav></div>
+</div><nav class="wrap snav" id="snav" aria-label="Sections"><a href="#nxCard">Next games</a><a href="#raceCard">Standings</a><a href="#resCard">Results</a><a href="#poCard">Play-offs</a><a href="#cupSCard">SBL Cup</a><a href="#cupPCard">Swiss Cup</a><a href="#teamCards">Teams</a><a href="#sitCard">Situations</a><a href="#qCard">Quarters</a><a href="#fmCard">Form</a><a href="#szCard">Shooting</a><a href="#profCard">Profile</a><a href="#trCard">Share of team</a><a href="#stCard">Players</a><a href="#hiCard">Highs</a><a href="#mapCard">Map</a></nav></div>
 
 <!-- key figures row: hidden for now (remove "hidden" to bring it back) -->
 <section class="figband" hidden><div class="wrap figs" id="figs"></div></section>
@@ -546,6 +547,16 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
     <h2>Play-offs</h2>
     <p class="sub" id="poS"></p>
     <div id="poL"></div>
+  </div>
+  <div class="card cupc" id="cupSCard" hidden>
+    <h2>SBL Cup</h2>
+    <p class="sub" id="cupSS"></p>
+    <div id="cupSL"></div>
+  </div>
+  <div class="card cupc" id="cupPCard" hidden>
+    <h2>Patrick Baumann Swiss Cup</h2>
+    <p class="sub" id="cupPS"></p>
+    <div id="cupPL"></div>
   </div>
   <div class="grid" id="teamCards" style="grid-template-columns:minmax(0,1fr)">
     <div class="card">
@@ -693,7 +704,7 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f1=d3.format('.1f'),pct=d3.format('.0%');
 const QBLUE='light-dark(#2B6CB0,#5B9BE6)',QRED='light-dark(#D0453B,#E5675D)';   // heat colours: blue (better) to red (worse), readable with colour blindness
-const S={yc:0,scy:'eff',tr:'min',ch:'',si:'qw',part:'all',sz:'t',szp:-1,v1:'cmp',v2:'cmp',v3:'cmp',vs:-1,te:'epg',ts:'pts',td:'opp',age:0,stg:0,lc:'',cit:'',team:-1,pos:'A',gp:0,q:'',metric:'eff',sort:'eff',dir:-1,all:false};
+const S={comp:'all',yc:0,scy:'eff',tr:'min',ch:'',si:'qw',part:'all',sz:'t',szp:-1,v1:'cmp',v2:'cmp',v3:'cmp',vs:-1,te:'epg',ts:'pts',td:'opp',age:0,stg:0,lc:'',cit:'',team:-1,pos:'A',gp:0,q:'',metric:'eff',sort:'eff',dir:-1,all:false};
 const M=[['eff','Efficiency'],['pts','Points'],['ast','Assists'],['reb','Rebounds'],['stl','Steals'],['blk','Blocks'],['fg','FG%'],['min','Minutes'],['pm','Plus-minus'],['ppp','Points per possession'],['ato','Assist/turnover'],['ppe','Points/efficiency']];
 const sgn=t=>/^[-−]/.test(t)?'−'+t.slice(1):(/^0(\.0+)?$/.test(t)?'':'+')+t;   // +4.5, −2.0, 0
 const tip=document.getElementById('tip');
@@ -711,9 +722,9 @@ document.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!e.targe
 addEventListener('scroll',()=>{if(TIPKEY)hideTip()},{passive:true});
 const pname=p=>esc(p.n)+(p.gone?' †':'');
 
-let GEO,CITY,FL={},ASOF='',HASPO=false,GAMES=[],RGAMES=[],NGAMES=0,FIX=[],CUP=[],TCODE=[],TG=[],SHZ=null;
+let GEO,CITY,FL={},ASOF='',HASPO=false,GAMES=[],RGAMES=[],NGAMES=0,FIX=[],CUP=[],CUPS=[],TCODE=[],TG=[],SHZ=null;
 Promise.all([fetch('dash.json',{cache:'no-cache'}).then(r=>r.json()),fetch('europe.json').then(r=>r.json()),fetch('flags.json').then(r=>r.json()).catch(()=>({}))]).then(([d,g,f])=>{FL=f;PCACHE.all=d;setPlayers(d);
-  TEAMS=d.teams;STG=d.stage||d.teams.map(()=>2);PO=!!d.po;ASOF=d3.timeFormat('%-d %b %Y')(new Date(d.asof+'T12:00:00'));TC=d.tc;CN=d.cn;CITY=d.city;GAMES=d.games||[];HASPO=(d.fixtures||[]).some(f=>f.po&&f.hs!=null);RGAMES=GAMES.filter(g=>!/play-?off/i.test(g.phase||''));FIX=d.fixtures||[];CUP=d.cup||[];TCODE=d.tcode||d.teams.map(t=>t.slice(0,3).toUpperCase());NGAMES=d.total||0;GEO=g;if(!HASPO)S.part='all';init();if(S.part!=='all')setPart(S.part)});
+  TEAMS=d.teams;STG=d.stage||d.teams.map(()=>2);PO=!!d.po;ASOF=d3.timeFormat('%-d %b %Y')(new Date(d.asof+'T12:00:00'));TC=d.tc;CN=d.cn;CITY=d.city;GAMES=d.games||[];HASPO=(d.fixtures||[]).some(f=>f.po&&f.hs!=null);RGAMES=GAMES.filter(g=>!/play-?off/i.test(g.phase||''));FIX=d.fixtures||[];CUPS=d.cups||[];CUP=CUPS.length?CUPS.flatMap(c=>c.games.map(g=>({...g,comp:c.comp,ck:c.key}))):(d.cup||[]);TCODE=d.tcode||d.teams.map(t=>t.slice(0,3).toUpperCase());NGAMES=d.total||0;GEO=g;if(!HASPO)S.part='all';init();if(S.part!=='all')setPart(S.part)});
 // ---- season part (all / preliminary phase / play-offs): player and team statistics come from dash.json, dash-pre.json or dash-po.json ----
 const PFILE={all:'dash.json',pre:'dash-pre.json',po:'dash-po.json'},PCACHE={},PNAME={all:'',pre:'preliminary phase',po:'play-offs'};
 const isPOg=g=>!!g.po||/play-?off/i.test(g.phase||''),partOk=g=>S.part==='all'||(S.part==='po')===isPOg(g);
@@ -801,9 +812,10 @@ function init(){
   const ag=document.getElementById('fAge'),ar=[...new Set(D.filter(p=>p.age!=null).map(p=>Math.floor(p.age/5)*5))].sort((a,b)=>a-b);
   ag.insertAdjacentHTML('beforeend',ar.map(a=>`<option value="${a}">${a}–${a+4}</option>`).join(''));
   ag.onchange=e=>{S.age=+e.target.value;update()};
-  document.getElementById('fClr').onclick=()=>{S.q='';for(const id of ['fQ','stQ'])document.getElementById(id).value='';document.getElementById('fQ').classList.remove('act');const rp=S.part!=='all';Object.assign(S,{age:0,stg:0,lc:'',cit:'',ch:'',yc:0,team:-1,vs:-1,pos:'A',gp:0});document.getElementById('fCh').value='';document.getElementById('fYc').value=1;document.getElementById('fYcV').textContent=1;lc.value='';document.getElementById('fStg').value='';ct.value='';document.getElementById('fGp').value=0;document.getElementById('fGpV').textContent=0;document.getElementById('fPos').value='A';document.getElementById('fAge').value='0';fillTeams();if(rp)setPart('all');else update()};
+  document.getElementById('fClr').onclick=()=>{S.q='';for(const id of ['fQ','stQ'])document.getElementById(id).value='';document.getElementById('fQ').classList.remove('act');const rp=S.part!=='all';Object.assign(S,{age:0,stg:0,lc:'',cit:'',ch:'',yc:0,team:-1,vs:-1,pos:'A',gp:0,comp:'all'});document.getElementById('fComp').value='all';document.getElementById('fCh').value='';document.getElementById('fYc').value=1;document.getElementById('fYcV').textContent=1;lc.value='';document.getElementById('fStg').value='';ct.value='';document.getElementById('fGp').value=0;document.getElementById('fGpV').textContent=0;document.getElementById('fPos').value='A';document.getElementById('fAge').value='0';fillTeams();if(rp)setPart('all');else update()};
   document.getElementById('fGp').oninput=e=>{S.gp=+e.target.value;document.getElementById('fGpV').textContent=S.gp;update()};
   document.getElementById('fPart').onchange=e=>setPart(e.target.value);
+  document.getElementById('fComp').onchange=e=>{S.comp=e.target.value;update();if(S.comp==='sbl'||S.comp==='pbsc')document.getElementById(S.comp==='sbl'?'cupSCard':'cupPCard').scrollIntoView({block:'nearest'})};
   document.getElementById('ldTabs').innerHTML=M.map(([k,l])=>`<button data-k="${k}" aria-pressed="${k===S.metric}">${l}</button>`).join('');
   document.querySelectorAll('#ldTabs button').forEach(b=>b.onclick=()=>{S.metric=b.dataset.k;document.querySelectorAll('#ldTabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));leaders();toURL()});
   derive();
@@ -843,6 +855,7 @@ let URLPL=null,URLGM=null,WCB=[];   // a player popup to open from the link, onc
 function fromURL(){
   const q=new URLSearchParams(location.search),g=k=>(q.get(k)||'').trim().toLowerCase(),opt=(id,v)=>[...document.getElementById(id).options].some(o=>o.value===String(v)&&!o.disabled);
   const pt={preliminary:'pre','play-offs':'po',playoffs:'po'}[g('part')];if(pt&&HASPO)S.part=pt;
+  const cp={league:'league','sbl-cup':'sbl','swiss-cup':'pbsc'}[g('competition')];if(cp){S.comp=cp;document.getElementById('fComp').value=cp}
   const gp=g('games');if(/^\d+$/.test(gp))S.gp=+gp;
   const st=+key(STGK,g('stage'));if(st&&(st!==3||PO))S.stg=st;
   const lc=g('league').toUpperCase();if(lc&&TC.includes(lc))S.lc=lc;
@@ -862,13 +875,14 @@ function fromURL(){
   if(g('shots')==='conceded')S.sz='o';{const sp=g('shooter');if(sp){const p=D.find(p=>slug(p.n)===sp);if(p)S.szp=p.ix}}
   {const nm=(q.get('name')||'').trim();if(nm){S.q=fold(nm);for(const id of ['fQ','stQ'])document.getElementById(id).value=nm;document.getElementById('fQ').classList.add('act')}}
   {const pl=g('player');if(pl){const c=D.filter(p=>slug(p.n)===pl),tt=g('player-team'),p=c.find(p=>slug(TEAMS[p.t])===tt)||c[0];if(p){URLPL=p.ix;const k=g('playerstat');if(PLM.some(m=>m[0]===k))PLK=k;const vp=g('vs-player');if(vp){const c2=D.filter(x=>slug(x.n)===vp),q2=c2.find(x=>slug(TEAMS[x.t])===g('vs-player-team'))||c2[0];if(q2&&q2.ix!==p.ix)PLV=q2.ix}}}}
-  {const gm=g('game');if(gm){const sl=f=>`${f.date}-${TCODE[f.h]}-${TCODE[f.a]}`.toLowerCase();if(/-cup$/.test(gm)){const k=CUP.findIndex(f=>f.hs!=null&&sl(f)+'-cup'===gm);if(k>=0)URLGM='c'+k}else{const k=FIX.findIndex(f=>f.hs!=null&&sl(f)===gm);if(k>=0)URLGM=k}}}
+  {const gm=g('game');if(gm){const sl=f=>`${f.date}-${SC(f,0)}-${SC(f,1)}`.toLowerCase();if(/-cup$/.test(gm)){const k=CUP.findIndex(f=>f.hs!=null&&sl(f)+'-cup'===gm);if(k>=0)URLGM='c'+k}else{const k=FIX.findIndex(f=>f.hs!=null&&sl(f)===gm);if(k>=0)URLGM=k}}}
   if(g('scoringview')==='time')S.v1='time';if(g('teamstatview')==='time')S.v2='time';if(g('defview')==='time')S.v3='time';
   document.getElementById('fPart').value=S.part;document.getElementById('fGp').value=S.gp;document.getElementById('fGpV').textContent=S.gp;document.getElementById('fStg').value=S.stg||'';document.getElementById('fLc').value=S.lc;
   document.getElementById('fCit').value=S.cit;document.getElementById('fPos').value=S.pos;document.getElementById('fAge').value=S.age;document.getElementById('fCh').value=S.ch;document.getElementById('fYc').value=S.yc||1;document.getElementById('fYcV').textContent=ycLab(S.yc||1);
 }
 function toURL(){
   const q=new URLSearchParams();
+  if(S.comp!=='all')q.set('competition',{league:'league',sbl:'sbl-cup',pbsc:'swiss-cup'}[S.comp]);
   if(S.part!=='all')q.set('part',S.part==='po'?'play-offs':'preliminary');
   if(S.team>=0)q.set('team',slug(TEAMS[S.team]));if(S.team>=0&&S.vs>=0)q.set('vs',slug(TEAMS[S.vs]));
   if(S.stg)q.set('stage',STGK[S.stg]);if(S.lc)q.set('league',S.lc);if(S.cit)q.set('citizenship',S.cit);if(S.ch)q.set('trained-in-ch',S.ch==='y'?'yes':'no');if(S.yc)q.set('years-in-club',S.yc);
@@ -877,7 +891,7 @@ function toURL(){
   if(S.td!=='opp')q.set('defstat',S.td);if(S.scy!=='eff')q.set('dots',S.scy);if(S.si!=='qw')q.set('situation',S.si);if(S.tr!=='min'&&S.team>=0)q.set('share',S.tr);if(S.sz==='o')q.set('shots','conceded');if(S.szp>=0&&D[S.szp])q.set('shooter',slug(D[S.szp].n));
   if(S.v1==='time')q.set('scoringview','time');if(S.v2==='time')q.set('teamstatview','time');if(S.v3==='time')q.set('defview','time');
   if(S.q)q.set('name',document.getElementById('fQ').value.trim());
-  if(GMZ!=null&&GF(GMZ)){const f=GF(GMZ);q.set('game',`${f.date}-${TCODE[f.h]}-${TCODE[f.a]}${f.comp?'-cup':''}`.toLowerCase())}
+  if(GMZ!=null&&GF(GMZ)){const f=GF(GMZ);q.set('game',`${f.date}-${SC(f,0)}-${SC(f,1)}${f.comp?'-cup':''}`.toLowerCase())}
   // the open player popup: her name (and team, as two players could share a name) and the statistic shown
   if(PLZ!=null&&D[PLZ]){const p=D[PLZ];q.set('player',slug(p.n));if(D.filter(x=>slug(x.n)===slug(p.n)).length>1)q.set('player-team',slug(TEAMS[p.t]));if(PLK!=='pts')q.set('playerstat',PLK);if(PLV!=null&&D[PLV]){q.set('vs-player',slug(D[PLV].n));if(D.filter(x=>slug(x.n)===slug(D[PLV].n)).length>1)q.set('vs-player-team',slug(TEAMS[D[PLV].t]))}}
   const u=location.pathname+(q.toString()?'?'+q.toString().replace(/%2C/g,','):'')+location.hash;
@@ -1485,6 +1499,45 @@ function playoffs(){
   const nt=new Set(po.flatMap(f=>[f.h,f.a])).size;
   document.getElementById('poS').textContent=`The top ${nt} of the preliminary phase (seed = final rank, in grey) play ${R.map(r=>NAME[r][0].toLowerCase()).join(', then the ').replace(/, then the ([^,]*)$/,' and the $1')}; series wins in bold, the series winner highlighted. Under each series: its games, home team first, with the box score and video icons. Click a team to select it.`;
 }
+// ---- cups: SBL Cup and Patrick Baumann Swiss Cup (main phase) as brackets ----
+// Rounds as columns; each round's games are ordered so the two feeding the same next game sit together (the draw is made
+// round by round, so this is known only once the next game is scheduled). Rounds not drawn yet: empty slots with their dates.
+// Clubs from other leagues: name only, in grey. A score opens the game details; a team of the league, a click selects it.
+function cups(){
+  for(const [key,cid,sid,lid] of [['sbl','cupSCard','cupSS','cupSL'],['pbsc','cupPCard','cupPS','cupPL']]){
+    const card=document.getElementById(cid),c=CUPS.find(x=>x.key===key);
+    card.hidden=!c||!c.games.length||plMode()||!(S.comp==='all'||S.comp===key);if(card.hidden)continue;
+    const G=CUP.filter(f=>f.ck===key),NM={1:'Final',2:'Semi-finals',4:'Quarter-finals',8:'Round of 16',16:'Round of 32'};
+    // rounds: the cup's own (with dates), then the ones still to come down to the final
+    const R=c.rounds.filter(r=>G.some(f=>f.rd===r.rd)||c.rounds.indexOf(r)>0).map(r=>({...r}));if(!R.length)continue;
+    const n0=Math.max(1,G.filter(f=>f.rd===R[0].rd).length);let need=n0;R.forEach(r=>{r.n=need;need=Math.max(1,need/2)});
+    while(R[R.length-1].n>1){const n=R[R.length-1].n/2;R.push({rd:NM[n]||'Next round',from:null,to:null,n})}
+    const tk=(f,j)=>{const t=j?f.a:f.h;return t>=0?'i'+t:'n'+(j?f.an:f.hn)},win=f=>f.hs==null||f.hs===f.as?null:f.hs>f.as?0:1;
+    const cols=R.map(r=>G.filter(f=>f.rd===r.rd).sort((x,y)=>(x.date+(x.tm||'')).localeCompare(y.date+(y.tm||''))));
+    for(let i=cols.length-2;i>=0;i--){const nx=cols[i+1].flatMap(f=>[tk(f,0),tk(f,1)]),pos=f=>{const w=win(f);if(w==null)return 99;const k=nx.indexOf(tk(f,w));return k<0?99:k};
+      const ord=cols[i].map((f,k)=>[f,k]);ord.sort((a,b)=>pos(a[0])-pos(b[0])||a[1]-b[1]);cols[i]=ord.map(x=>x[0])}
+    cols.forEach((x,i)=>{while(x.length<R[i].n)x.push(null)});
+    const dm=d3.timeFormat('%-d %b'),dd=d3.timeFormat('%a %-d %b'),cls=t=>t===S.team?' hi':t===S.vs?' vs':'';
+    const row=(f,j)=>{const t=j?f.a:f.h,w=win(f)===j;return t>=0?`<div class="bkt${w?' w':''}${cls(t)}" data-t="${t}">${LOGO(t)}<span class="nm" title="${esc(TEAMS[t])}"><span class="fn">${esc(TEAMS[t])}</span></span><b>${f.hs!=null?(j?f.as:f.hs):''}</b></div>`
+      :`<div class="bkt ot${w?' w':''}"><span class="nm" title="${esc(SN(f,j))}"><span class="fn">${esc(SN(f,j))}</span></span><b>${f.hs!=null?(j?f.as:f.hs):''}</b></div>`};
+    const span=r=>{if(!r.from)return'';const a=pdate(r.from),b=pdate(r.to||r.from);return +a===+b?dm(a):a.getMonth()===b.getMonth()?`${a.getDate()}–${dm(b)}`:`${dm(a)}–${dm(b)}`};   // 5–6 Feb, 30 Jan–1 Feb
+    const box=(f,i,k)=>{const lab=R[i].n>1?R[i].rd.replace(/s$/,'').replace(/^Round of (\d+)$/,'Round of $1 game')+' '+(k+1):'Final';
+      if(!f)return`<div class="bkm bke"><div class="bkl">${lab}</div>${R[i].from?'To be drawn · '+span(R[i]):'To be decided'}</div>`;
+      const gk='c'+CUP.indexOf(f),sc=f.hs!=null?`<button type="button" class="nxg" data-k="${gk}">${esc(SC(f,0))} ${f.hs}–${f.as} ${esc(SC(f,1))}</button>`:'<span>To be played</span>';
+      return`<div class="bkm"><div class="bkl">${lab}</div>${row(f,0)}${row(f,1)}<ol class="bkg"><li class="cg"><span class="gd">${f.date?dd(pdate(f.date))+(f.tm&&f.hs==null?' · '+f.tm:''):''}</span>${sc}${GLKS(f)}</li></ol></div>`};
+    const fin=cols[cols.length-1][0],fw=fin&&win(fin)!=null?fin:null,ft=fw?(win(fw)?fw.a:fw.h):-1;
+    const champ=fw?`<div class="bkcol"><div class="bkh">&nbsp;</div><div class="bkrd"><div class="bkc"><div class="bkl">Cup winners</div><div class="bkct${ft>=0?cls(ft):''}">${SL(fw,win(fw))}<span>${esc(SN(fw,win(fw)))}</span></div></div></div></div>`:'';
+    const n=R.length,col=i=>{const items=cols[i].map((f,k)=>box(f,i,k)),last=i===n-1&&!champ;
+      return`<div class="bkcol${i?' bkin':''}${last?'':' bkout'}"><div class="bkh">${esc(R[i].rd)}</div><div class="bkrd">`+
+        (i===n-1?items.join(''):d3.range(0,items.length,2).map(j=>`<div class="bkpair">${items.slice(j,j+2).join('')}</div>`).join(''))+`</div></div>`};
+    const el=document.getElementById(lid);
+    el.innerHTML=`<div class="bk" style="--bkn:${n+(champ?1:0)}">${R.map((_,i)=>col(i)).join('')}${champ}</div>`;
+    el.querySelectorAll('.bkt[data-t]').forEach(r=>{r.style.cursor='pointer';r.onclick=()=>pickTeam(+r.dataset.t)});
+    el.querySelectorAll('.nxg').forEach(b=>b.onclick=()=>gmOpen(GK(b.dataset.k)));
+    const nt=new Set(G.flatMap(f=>[tk(f,0),tk(f,1)])).size,ours=new Set(G.flatMap(f=>[f.h,f.a]).filter(t=>t>=0)).size;
+    document.getElementById(sid).textContent=`${key==='pbsc'?`Main phase: ${nt} teams, ${ours} of them from the SB League Women (clubs from other leagues in grey). `:''}${R.map(r=>r.rd).join(', then ')}. ${TAPC()} a score for the game details, a team of the league to select it.`;
+  }
+}
 // ---- head-to-head record: shown only in comparison view (team and "Compare with" both chosen in the filters) ----
 function compare(){
   const card=document.getElementById('cmpCard'),a=S.team,b=S.vs,on=a>=0&&b>=0&&!plMode();card.hidden=!on;if(!on)return;
@@ -1539,17 +1592,19 @@ function fTags(){const el=document.getElementById('fTags');if(!el)return;if(TOUR
   const opt=id=>{const o=document.getElementById(id).selectedOptions[0];return o?(o._lab||o.textContent).replace(/ \(\d+\)$/,''):''};
   const T=[];const add=(lab,id,v,ev='change')=>T.push({lab,id,v,ev});
   if(S.team>=0)add(TEAMS[S.team],'fTeam','-1');if(S.team>=0&&S.vs>=0)add('vs '+TEAMS[S.vs],'fVsF',[...document.getElementById('fVsF').options][0]?.value??'-1');
-  if(S.part!=='all')add(opt('fPart'),'fPart','all');if(S.stg)add(opt('fStg'),'fStg','');if(S.lc)add(opt('fLc'),'fLc','');
+  if(S.comp!=='all')add(opt('fComp'),'fComp','all');if(S.part!=='all')add(opt('fPart'),'fPart','all');if(S.stg)add(opt('fStg'),'fStg','');if(S.lc)add(opt('fLc'),'fLc','');
   if(S.q)add(`“${document.getElementById('fQ').value.trim()}”`,'fQ','','input');
   if(S.pos!=='A')add(opt('fPos'),'fPos','A');if(S.cit)add(opt('fCit'),'fCit','');if(S.age)add(opt('fAge')+' years','fAge','0');if(S.ch)add(opt('fCh'),'fCh','');
   if(S.yc)add(`${ycLab(S.yc)} seasons in the club`,'fYc','1','input');if(S.gp)add(`${S.gp}+ games`,'fGp','0','input');
   el.hidden=!T.length;
   el.innerHTML=T.map((t,i)=>`<button type="button" class="ftag" data-i="${i}" aria-label="Remove filter: ${esc(t.lab)}"><span>${esc(t.lab)}</span><b aria-hidden="true">×</b></button>`).join('');
   el.querySelectorAll('.ftag').forEach(b=>b.onclick=()=>{const t=T[+b.dataset.i],c=document.getElementById(t.id);c.value=t.v;c.dispatchEvent(new Event(t.ev,{bubbles:true}))})}
-function fCount(){document.getElementById('fClr').disabled=!filtOn()&&!S.gp&&S.part==='all'&&!S.q;
-  const na=[S.part!=='all',S.gp>0,S.stg,S.lc,S.team>=0,S.team>=0&&S.vs>=0,S.pos!=='A',S.cit,S.age,S.ch,S.yc,S.q].filter(Boolean).length;
+function fCount(){document.getElementById('fClr').disabled=!filtOn()&&!S.gp&&S.part==='all'&&!S.q&&S.comp==='all';
+  const na=[S.comp!=='all',S.part!=='all',S.gp>0,S.stg,S.lc,S.team>=0,S.team>=0&&S.vs>=0,S.pos!=='A',S.cit,S.age,S.ch,S.yc,S.q].filter(Boolean).length;
   document.getElementById('fTogL').textContent=na?`Filters · ${na} active`:'Filters';fTags()}
 function update(){
+  document.querySelectorAll('.cxo').forEach(e=>e.classList.remove('cxo'));   // shown again before redrawing (a cup alone hides the rest, see the end)
+  document.getElementById('fPartL').hidden=!HASPO||(S.comp!=='all'&&S.comp!=='league');
   requestAnimationFrame(()=>{snavSync();howtoSync()});   // after this redraw: section links and "How to read this" toggles
   if(VTEAM!==null&&S.team!==VTEAM)S.vs=-1;VTEAM=S.team;
   teamColour();
@@ -1571,8 +1626,11 @@ function update(){
     if(on){fs.innerHTML='<option value="-1">No comparison</option>'+TEAMS.map((t,i)=>i===S.team?'':`<option value="${i}">${esc(t)}</option>`).join('');fs.value=S.vs}
     fs.classList.toggle('act',on&&S.vs>=0)}
   fCount();
-  for(const [id,on] of [['fPart',S.part!=='all'],['fGp',S.gp>0],['fStg',S.stg],['fLc',S.lc],['fTeam',S.team>=0],['fPos',S.pos!=='A'],['fCit',S.cit],['fAge',S.age],['fCh',S.ch],['fYc',S.yc]])document.getElementById(id).classList.toggle('act',!!on);
-  nextGames();highs();headline();
+  for(const [id,on] of [['fComp',S.comp!=='all'],['fPart',S.part!=='all'],['fGp',S.gp>0],['fStg',S.stg],['fLc',S.lc],['fTeam',S.team>=0],['fPos',S.pos!=='A'],['fCit',S.cit],['fAge',S.age],['fCh',S.ch],['fYc',S.yc]])document.getElementById(id).classList.toggle('act',!!on);
+  nextGames();highs();headline();cups();
+  // a cup chosen in the competition filter: only that cup's bracket and its next games (the season's sections are about the league)
+  if(S.comp==='sbl'||S.comp==='pbsc'){const keep=new Set(['nxCard',S.comp==='sbl'?'cupSCard':'cupPCard']);
+    for(const e of document.querySelectorAll('main>.wrap>*'))if(!keep.has(e.id))e.classList.add('cxo')}
   toURL();
 }
 const mt=(p,skip)=>p.gp>=S.gp&&(skip.includes('pos')||posOk(p))&&(skip.includes('age')||ageOk(p))&&(skip.includes('stg')||stgOk(p.t))&&(skip.includes('lc')||!S.lc||TC[p.t]===S.lc)&&(skip.includes('cit')||!S.cit||p.c.includes(S.cit))&&(skip.includes('ch')||chOk(p))&&(skip.includes('yc')||ycOk(p))&&(skip.includes('q')||qOk(p))&&(skip.includes('team')||S.team<0||p.t===S.team);
@@ -2192,12 +2250,14 @@ const NXT=t=>{const c=d3.hsl(d3.rgb(...rgbOf(TCOL(TCODE[t])))),dk=themeNow()==='
 function nextGames(){
   const card=document.getElementById('nxCard');if(!card)return;
   const tsort=(a,b)=>(a.date+(a.tm||'')).localeCompare(b.date+(b.tm||''));
-  const up=FIX.filter(f=>f.hs==null&&f.date).sort(tsort),today=d3.timeFormat('%Y-%m-%d')(new Date()),cupUp=CUP.filter(f=>f.hs==null&&f.date&&f.date>=today).sort(tsort);   // cup games from today on (a game played but not yet refreshed drops off the next day)
-  if(!up.length||plMode()){card.hidden=true;return}
+  // the competition filter: the league's games, a cup's games between two teams of the league, or both
+  const cm=S.comp,LG=cm==='all'||cm==='league',CK=f=>f.h>=0&&f.a>=0&&(cm==='all'||cm===f.ck);
+  const up=LG?FIX.filter(f=>f.hs==null&&f.date).sort(tsort):[],today=d3.timeFormat('%Y-%m-%d')(new Date()),cupUp=cm==='league'?[]:CUP.filter(f=>f.hs==null&&f.date&&f.date>=today&&CK(f)).sort(tsort);   // cup games from today on (a game played but not yet refreshed drops off the next day)
+  if(plMode()||(!up.length&&!cupUp.length&&LG)){card.hidden=true;return}
   const sel=S.team,mine=f=>sel>=0&&(f.h===sel||f.a===sel),TM=sel>=0;   // a team chosen: its next games (at most 4) instead of the next round
   // cup games between two of the teams: with a team chosen, among its next games; otherwise those up to the end of the next game day
-  const day=up[0].day,G0=up.filter(f=>f.day===day),last=G0.map(f=>f.date).sort().pop(),
-    G=TM?[...up,...cupUp].filter(mine).sort(tsort).slice(0,4):[...cupUp.filter(f=>f.date<=last),...G0],dd=d3.timeFormat('%a %-d %b'),LST=RF.length?RF[RF.length-1].st:[],RK=new Map(LST.map(t=>[t.i,t.rk+1]));
+  const day=up[0]?.day,G0=up.filter(f=>f.day===day),last=G0.map(f=>f.date).sort().pop(),
+    G=TM?[...up,...cupUp].filter(mine).sort(tsort).slice(0,4):up.length?[...cupUp.filter(f=>f.date<=last),...G0]:cupUp.slice(0,4),dd=d3.timeFormat('%a %-d %b'),LST=RF.length?RF[RF.length-1].st:[],RK=new Map(LST.map(t=>[t.i,t.rk+1]));
   const played=t=>FIX.filter(f=>f.hs!=null&&(f.h===t||f.a===t)).sort((a,b)=>a.date.localeCompare(b.date)),won=(f,t)=>(f.h===t)===(f.hs>f.as);
   const side=t=>{const P=played(t),w=P.filter(f=>won(f,t)).length,l5=P.slice(-5);
     const tops=D.filter(p=>p.t===t&&p.gp>=Math.max(1,Math.ceil(P.length/2))).sort((a,b)=>b.pts/b.gp-a.pts/a.gp)[0];
@@ -2205,11 +2265,12 @@ function nextGames(){
       <div class="nxl">${RK.get(t)?`<b>${RK.get(t)}.</b> `:''}${w}–${P.length-w}<span class="nxf" aria-label="Last five games: ${l5.map(f=>won(f,t)?'won':'lost').join(', ')}">${l5.map(f=>`<i class="${won(f,t)?'w':'l'}" title="${esc(won(f,t)?'Won':'Lost')} ${f.h===t?f.hs+'–'+f.as+' v '+TEAMS[f.a]:f.as+'–'+f.hs+' at '+TEAMS[f.h]} (${fdate(pdate(f.date))})">${won(f,t)?'W':'L'}</i>`).join('')}</span></div>
       ${tops?`<div class="nxp">Top scorer: <button type="button" class="pbtn nxpb" data-pi="${tops.ix}">${esc(tops.n)}</button> ${f1(tops.pts/tops.gp)} pts</div>`:''}</div>`};
   const h2h=f=>{const pair=g=>g.hs!=null&&((g.h===f.h&&g.a===f.a)||(g.h===f.a&&g.a===f.h)),
-      M=[...FIX.filter(pair).map(g=>[g,FIX.indexOf(g)]),...CUP.filter(pair).map(g=>[g,'c'+CUP.indexOf(g)])].sort((a,b)=>a[0].date.localeCompare(b[0].date));
-    // cup meetings carry their cup's name; a game opens its details when there are statistics (always for the championship)
+      M=[...(LG?FIX:[]).filter(pair).map(g=>[g,FIX.indexOf(g)]),...(cm==='league'?[]:CUP).filter(g=>pair(g)&&CK(g)).map(g=>[g,'c'+CUP.indexOf(g)])].sort((a,b)=>a[0].date.localeCompare(b[0].date));
+    // cup meetings carry their cup's name; every score opens the game details
     return M.length?'Meetings so far: '+M.map(([g,k])=>{const bw=(t,w)=>w?`<b>${esc(TCODE[t])}</b>`:esc(TCODE[t]),t=`${bw(g.h,g.hs>g.as)} ${g.hs}–${g.as} ${bw(g.a,g.as>g.hs)}`;   // the winner's name in bold
-      return`${!g.comp||g.x?`<button type="button" class="nxg" data-k="${k}">${t}</button>`:t} (${fdate(pdate(g.date))}${g.comp?' · '+esc(g.comp):''})`}).join(', '):'First meeting this season.'};
-  if(!G.length){document.getElementById('nxH').textContent=`Next games: ${TEAMS[sel]}`;document.getElementById('nxS').textContent='No more games scheduled for this team yet.';document.getElementById('nxG').innerHTML='';card.hidden=false;return}
+      return`<button type="button" class="nxg" data-k="${k}">${t}</button> (${fdate(pdate(g.date))}${g.comp?' · '+esc(g.comp):''})`}).join(', '):'First meeting this season.'};
+  if(!G.length){const cn=LG?'':CUPS.find(c=>c.key===cm)?.comp||'cup';document.getElementById('nxH').textContent=TM?`Next games: ${TEAMS[sel]}`:'Next games';
+    document.getElementById('nxS').textContent=TM?`No more ${cn?cn+' ':''}games scheduled for this team yet.`:`No ${cn} game between two teams of the league scheduled yet.`;document.getElementById('nxG').innerHTML='';card.hidden=false;return}
   const ds=[...new Set(G.map(f=>dd(pdate(f.date))))];
   document.getElementById('nxH').textContent=TM?`Next games: ${TEAMS[sel]}`:'Next games';
   document.getElementById('nxS').textContent=`${G.length} game${G.length>1?'s':''}, ${TM?`${G.length>1?'from':'on'} ${ds[0]}${G.length>1?' to '+ds[ds.length-1]:''}`:ds.length>1?ds.slice(0,-1).join(', ')+' and '+ds[ds.length-1]:ds[0]}. Rank, record and last five results of each team, its top scorer (points per game) and the teams’ meetings so far.`;
@@ -2256,6 +2317,9 @@ function highs(){
 // ---- game details: a played game's summary (score by quarter, the four factors and other team statistics, top players, links) ----
 let GMZ=null;
 // a game key: a championship game's index in FIX, or 'c' + a cup game's index in CUP (cup games between two of the teams, never in season figures)
+// a cup game's sides: a team of the league (index ≥ 0) or another club (−1, its name in hn / an); a short code for other clubs
+const OC=n=>{const w=(n||'').split(/\s+/).filter(x=>!/^(bc|bbc|cb|basket|club|de|du|la|le|les|vs|pwd|by|sa|ag|team)$/i.test(x));return((w[0]||n||'?').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z]/g,'').slice(0,3)||'?').toUpperCase()},
+  SN=(f,j)=>{const t=j?f.a:f.h;return t>=0?TEAMS[t]:(j?f.an:f.hn)||'?'},SC=(f,j)=>{const t=j?f.a:f.h;return t>=0?TCODE[t]:OC(j?f.an:f.hn)},SL=(f,j)=>{const t=j?f.a:f.h;return t>=0?LOGO(t):''};
 const GF=k=>typeof k==='string'&&k[0]==='c'?CUP[+k.slice(1)]:FIX[k],GK=v=>/^c\d+$/.test(String(v))?String(v):+v,
   CUPB=f=>`<span class="cupb">${esc(f.comp)}</span>`,CUPL=f=>[f.comp,f.rd].filter(Boolean).join(' · ');
 // a semi-transparent pill's text: black or white, whichever contrasts more with the pill over its background
@@ -2267,11 +2331,11 @@ function PINK(pl,bgEl){const rgba=c=>(c.match(/[\d.]+/g)||[]).map(Number),lin=v=
 function gmOpen(k){
   const f=GF(k);if(!f||f.hs==null)return;GMZ=k;const C=!!f.comp;
   const o=document.getElementById('gmz'),H=f.h,A=f.a,X=C?f.x&&f.x[0]:TG.find(g=>g.d===f.date&&g.t===H&&g.o===A),Y=C?f.x&&f.x[1]:TG.find(g=>g.d===f.date&&g.t===A&&g.o===H);
-  document.getElementById('gmzT').innerHTML=`<span class="gmt">${LOGO(H)}${esc(TEAMS[H])}</span> <span class="gms"${(()=>{const w=f.hs>f.as?H:A;return TSEL[TCODE[w]]?` style="background:${WCB[w]||TSEL[TCODE[w]]};color:${INK[w]}"`:''})()}>${f.hs}–${f.as}</span> <span class="gmt">${esc(TEAMS[A])}${LOGO(A)}</span>`;
-  document.getElementById('gmzS').innerHTML=[C?CUPB(f)+(f.rd?' '+esc(f.rd):''):esc(f.day),fdate(pdate(f.date))+(f.tm?' · '+f.tm:''),`${esc(TEAMS[f.hs>f.as?H:A])} won ${f.hs>f.as?'at home':'away'}`].join(' · ')+(GLKS(f)?` <span class="gmlk">${GLKS(f)}</span>`:'');
+  document.getElementById('gmzT').innerHTML=`<span class="gmt">${SL(f,0)}${esc(SN(f,0))}</span> <span class="gms"${(()=>{const w=f.hs>f.as?H:A;return w>=0&&TSEL[TCODE[w]]?` style="background:${WCB[w]||TSEL[TCODE[w]]};color:${INK[w]}"`:''})()}>${f.hs}–${f.as}</span> <span class="gmt">${esc(SN(f,1))}${SL(f,1)}</span>`;
+  document.getElementById('gmzS').innerHTML=[C?CUPB(f)+(f.rd?' '+esc(f.rd):''):esc(f.day),fdate(pdate(f.date))+(f.tm?' · '+f.tm:''),`${esc(SN(f,f.hs>f.as?0:1))} won ${f.hs>f.as?'at home':'away'}`].join(' · ')+(GLKS(f)?` <span class="gmlk">${GLKS(f)}</span>`:'');
   // score by quarter (overtimes after the fourth)
   const q=f.q&&f.q.length===2?f.q:null,nq=q?Math.max(q[0].length,q[1].length):0,ql=i=>i<4?'Q'+(i+1):'OT'+(nq>5?i-3:'');
-  const qt=q?`<table class="gmq"><caption class="vh">Score by quarter</caption><thead><tr><th scope="col"></th>${d3.range(nq).map(i=>`<th scope="col">${ql(i)}</th>`).join('')}<th scope="col">Total</th></tr></thead><tbody>${[[H,0,f.hs],[A,1,f.as]].map(([t,j,tot])=>`<tr><th scope="row">${LOGO(t)}${esc(TCODE[t])}</th>${d3.range(nq).map(i=>{const a=q[j][i],b=q[1-j][i];return`<td class="${a>b?'gw':''}">${a??'–'}</td>`}).join('')}<td class="gw2">${tot}</td></tr>`).join('')}</tbody></table>`:'';
+  const qt=q?`<table class="gmq"><caption class="vh">Score by quarter</caption><thead><tr><th scope="col"></th>${d3.range(nq).map(i=>`<th scope="col">${ql(i)}</th>`).join('')}<th scope="col">Total</th></tr></thead><tbody>${[[H,0,f.hs],[A,1,f.as]].map(([t,j,tot])=>`<tr><th scope="row">${SL(f,j)}${esc(SC(f,j))}</th>${d3.range(nq).map(i=>{const a=q[j][i],b=q[1-j][i];return`<td class="${a>b?'gw':''}">${a??'–'}</td>`}).join('')}<td class="gw2">${tot}</td></tr>`).join('')}</tbody></table>`:'';
   // team statistics side by side, the better value in bold on its team's colour (lower is better for turnovers); no colour for a tie
   let st='';
   if(X&&Y){const pc=(a,b)=>b?a/b*100:0,ps=g=>g.fg[1]-g.oreb+g.to+.44*g.ft[1],P=(ps(X)+ps(Y))/2;
@@ -2284,17 +2348,18 @@ function gmOpen(k){
       ['Other'],['Rebounds',g=>g.reb,1],['Assists',g=>g.ast,1],['Turnovers',g=>g.to,-1],['Steals',g=>g.stl,1],['Blocks',g=>g.blk,1],
       ['Points in the paint',g=>g.paint,1],['Second-chance points',g=>g.second,1],['Fast-break points',g=>g.fast,1],['Points from turnovers',g=>g.fromTo,1],['Bench points',g=>g.bench,1],['Time leading (min)',g=>g.lead,1,'m']];
     const fm=(v,u)=>u==='%'?f1(v)+'%':u==='pp'?v.toFixed(2):u==='m'?f1(v):String(Math.round(v));let di=0;
-    st=`<table class="gmst"><caption class="vh">Team statistics</caption><thead><tr><th scope="col">${LOGO(H)}${esc(TCODE[H])}</th><th scope="col"></th><th scope="col">${esc(TCODE[A])}${LOGO(A)}</th></tr></thead><tbody>`+R.map(r=>{
+    st=`<table class="gmst"><caption class="vh">Team statistics</caption><thead><tr><th scope="col">${SL(f,0)}${esc(SC(f,0))}</th><th scope="col"></th><th scope="col">${esc(SC(f,1))}${SL(f,1)}</th></tr></thead><tbody>`+R.map(r=>{
       if(r.length===1)return`<tr class="gmh"><th colspan="3" scope="colgroup">${r[0]}</th></tr>`;
-      const [l,fn,dir,u,def,ex]=r,a=fn(X,Y),b=fn(Y,X),bA=dir>0?a>b:a<b,bB=dir>0?b>a:b<a,cell=(v,g,best,t)=>{const c=`${ex?`<span class="gmx">${ex(g)}</span> `:''}${fm(v,u)}`;return`<td class="${best?'gw':''}">${best&&TSEL[TCODE[t]]?`<span class="gmpl" style="--pc:${TCOL(TCODE[t])}">${c}</span>`:c}</td>`};
+      const [l,fn,dir,u,def,ex]=r,a=fn(X,Y),b=fn(Y,X),bA=dir>0?a>b:a<b,bB=dir>0?b>a:b<a,cell=(v,g,best,t)=>{const c=`${ex?`<span class="gmx">${ex(g)}</span> `:''}${fm(v,u)}`;return`<td class="${best?'gw':''}">${best&&t>=0&&TSEL[TCODE[t]]?`<span class="gmpl" style="--pc:${TCOL(TCODE[t])}">${c}</span>`:c}</td>`};
       // a statistic with a definition: its name is a button that opens the definition in the row below
       const id='gmd'+(di++);return`<tr>${cell(a,X,bA,H)}<th scope="row">${def?`<button type="button" class="gmib" aria-expanded="false" aria-controls="${id}">${l}&nbsp;<span class="gmi" aria-hidden="true">ⓘ</span></button>`:l}</th>${cell(b,Y,bB,A)}</tr>`+(def?`<tr class="gmdef" id="${id}" hidden><td colspan="3">${esc(def)}</td></tr>`:'')}).join('')+'</tbody></table>';}
   // top players of each team: the five best efficiencies in this game; a name opens her popup
   // cup games: the box score's five best players (a name opens her popup when she is in the season's player list)
-  const top=t=>C?((f.tp||[])[t===H?0:1]||[]).map(([n,pts,reb,ast,eff])=>({p:D.find(p=>p.t===t&&p.n===n)||{n},g:{pts,reb,ast,eff}}))
+  const top=(t,j)=>C?((f.tp||[])[j]||[]).map(([n,pts,reb,ast,eff])=>({p:D.find(p=>p.t===t&&p.n===n)||{n},g:{pts,reb,ast,eff}}))
     :D.filter(p=>p.t===t).map(p=>({p,g:p.log.find(g=>g.d===f.date)})).filter(x=>x.g).sort((a,b)=>b.g.eff-a.g.eff||b.g.pts-a.g.pts).slice(0,5);
-  const tp=[H,A].map(t=>`<div class="gmtp"><h3>${LOGO(t)}${esc(TEAMS[t])}</h3><ol>${top(t).map(({p,g})=>`<li>${p.ix!=null?`<button type="button" class="pbtn gmp" data-pi="${p.ix}">${esc(p.n)}</button>`:`<b>${esc(p.n)}</b>`}<span>${g.pts} pts · ${g.reb} reb · ${g.ast} ast · <b>${g.eff} eff</b></span></li>`).join('')||'<li class="empty">No box score yet.</li>'}</ol></div>`).join('');
-  document.getElementById('gmzC').innerHTML=(qt?`<h3 class="gmhd">Score by quarter</h3>${qt}`:'')+`<h3 class="gmhd">Top players <span class="gmn">(best efficiency in the game)</span></h3><div class="gmtps">${tp}</div>`+(st?`<h3 class="gmhd">Team statistics</h3>${st}`:'<p class="note">Team statistics will appear once the box score is in.</p>')+(C?'<p class="note">Cup game: not counted in the season statistics.</p>':'');
+  const tp=[H,A].map((t,j)=>`<div class="gmtp"><h3>${SL(f,j)}${esc(SN(f,j))}</h3><ol>${top(t,j).map(({p,g})=>`<li>${p.ix!=null?`<button type="button" class="pbtn gmp" data-pi="${p.ix}">${esc(p.n)}</button>`:`<b>${esc(p.n)}</b>`}<span>${g.pts} pts · ${g.reb} reb · ${g.ast} ast · <b>${g.eff} eff</b></span></li>`).join('')||`<li class="empty">${C&&!f.ls?'No box score for this game.':'No box score yet.'}</li>`}</ol></div>`).join('');
+  const nob=C&&!(f.tp&&f.tp.length);   // a cup game with no box score: no top players to show
+  document.getElementById('gmzC').innerHTML=(qt?`<h3 class="gmhd">Score by quarter</h3>${qt}`:'')+(nob?'':`<h3 class="gmhd">Top players <span class="gmn">(best efficiency in the game)</span></h3><div class="gmtps">${tp}</div>`)+(st?`<h3 class="gmhd">Team statistics</h3>${st}`:`<p class="note">${C&&!f.ls?'No box score was published for this game.':'Team statistics will appear once the box score is in.'}</p>`)+(C?'<p class="note">Cup game: not counted in the season statistics.</p>':'');
   document.querySelectorAll('#gmzC .gmib').forEach(b=>b.onclick=()=>{const r=document.getElementById(b.getAttribute('aria-controls')),o=r.hidden;r.hidden=!o;b.setAttribute('aria-expanded',o)});
   document.querySelectorAll('#gmzC .gmp').forEach(b=>b.onclick=()=>{const pi=+b.dataset.pi;gmClose();PLZ=pi;plOpen()});
   o.hidden=false;

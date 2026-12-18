@@ -8,9 +8,10 @@
 //    players.csv, player_games.csv.
 //
 // A failed download is skipped and retried at the next run; saved games are never deleted.
-// 4. Cup games between two SB League Women teams (SBL Cup, Patrick Baumann Swiss Cup): read from the cup schedules
-//    (and any new round listed in their menus), box scores saved once in cupgames/. They go only into dash.json's "cup" list
-//    (next games, meetings so far, game details) and never into the season tables. A cup failure never stops the refresh.
+// 4. Cups (SBL Cup, Patrick Baumann Swiss Cup main phase): every game and round, read from the cup schedules (and other
+//    parts of the same cup in their menus, never friendly games or the Swiss Cup's preliminary phase), box scores saved once
+//    in cupgames/. They go only into dash.json's "cups" (brackets, next games, meetings so far, game details) and never into
+//    the season tables. A cup failure never stops the refresh.
 // Env: SBL_SCHEDULE (schedule URLs, comma-separated), SBL_REFETCH=26-00909,… (force re-download of listed games).
 // Games saved before shot positions were kept (no "shots" field) are downloaded once more automatically.
 
@@ -268,9 +269,9 @@ function readCsv(f) {
     if (n) return n <= 2 ? 'G' : n <= 4 ? 'F' : 'C';
     const b = norm(boxPos); return /guard|^g$/.test(b) ? 'G' : /forward|^f$/.test(b) ? 'F' : /center|centre|^c$/.test(b) ? 'C' : 'U'; };
   let matched = 0;
-  // ---------- cup games between two SB League Women teams ----------
-  let cup = existsSync('dash.json') ? (JSON.parse(readFileSync('dash.json', 'utf8')).cup || []) : [];   // kept as is if the cup pages can't be read
-  if (!PART) try { cup = await cupGames(TEAMS); } catch (e) { console.log(`Cups: ${e.message} (previous cup list kept)`); }
+  // ---------- cups (SBL Cup, Swiss Cup main phase) ----------
+  let cups = existsSync('dash.json') ? (JSON.parse(readFileSync('dash.json', 'utf8')).cups || []) : [];   // kept as is if the cup pages can't be read
+  if (!PART) try { const c = await cupGames(TEAMS); if (c.length) cups = c; } catch (e) { console.log(`Cups: ${e.message} (previous cups kept)`); }
   const dp = players.map(p => {
     const r = findProf(p.player, p.team); if (r) matched++;
     const c = r ? [code(r.nationality_1, r.nationality_1_iso2), code(r.nationality_2, r.nationality_2_iso2)].filter(Boolean) : [];
@@ -315,9 +316,9 @@ function readCsv(f) {
     // games on the sheet without playing (0:00 in the box score): [player index, date, opponent, home, won]
     dnp: (() => { const pi = new Map(players.map((p, i) => [p.team + '|' + p.player, i]));
       return logs.filter(r => !(r.min > 0) && pi.has(r.team + '|' + r.player)).map(r => [pi.get(r.team + '|' + r.player), r.date, ti.get(norm(r.opponent)), r.home === 'H' ? 1 : 0, r.result[0] === 'W' ? 1 : 0]); })(),
-    // cup games between two of the teams: comp, round, date, start time, teams, score, links, quarter scores,
-    // x: both teams' statistics (same fields as tg), tp: each team's five best players by efficiency [name, pts, reb, ast, eff]
-    cup,
+    // cups: [{key, comp, rounds: [{rd, from, to}], games: [{rd, no, date, tm, h, a (team index, −1 for another club, then hn / an its name),
+    // hs, as, ls, yt, q (quarter scores), x (both teams' statistics, as tg), tp (each team's five best players [name, pts, reb, ast, eff])}]}]
+    cups,
     fixtures: sched.map(g => ({ date: g.date.slice(0, 10), ...(g.date.length > 10 ? { tm: g.date.slice(11, 16) } : {}), day: g.day, h: ti.get(norm(g.home)), a: ti.get(norm(g.away)), hs: g.hs, as: g.as, ls: g.ls || null, yt: g.yt || null, ...(/play-?off/i.test(g.phase) ? { po: 1 } : {}), ...(g.status === 'played' && QSC.get(String(g.ls)) ? { q: QSC.get(String(g.ls)) } : {}) })).filter(g => g.h != null && g.a != null) }));   // tm: start time (HH:MM, when basketplan gives one), ls: LiveStats game id, yt: YouTube video code, q: quarter scores [home Q1–Q4, away Q1–Q4] from the box score (overtime not included)
   // players who played but have no Swiss Basketball profile yet: the workflow then fetches the profiles and rebuilds
   const missing = dp.filter(p => !p.pid && p.gp > 0).map(p => `${p.n} (${TEAMS[p.t]})`);
@@ -328,11 +329,14 @@ function readCsv(f) {
 }
 
 // ---------- cups ----------
+// Every game of the SBL Cup and of the Patrick Baumann Swiss Cup's main phase (the preliminary phase, before the league's
+// teams enter, and the friendly games listed in the same menus are left out). A team of the league gets its index (h, a);
+// any other club only its name (hn, an). The rounds come from the page's round menu, with their dates, so rounds not
+// drawn yet can be shown as empty slots.
 async function cupGames(TEAMS) {
   const CUPS = [
-    { comp: 'SBL Cup', url: 'https://basketplan.ch/showLeagueSchedule.do?federationId=12&seasonId=31&cateCode=L14&sex=F&leagueHoldingId=11675&runde=&matchDays=' },
-    { comp: 'Swiss Cup', url: 'https://basketplan.ch/showLeagueSchedule.do?federationId=11&seasonId=31&cateCode=C&sex=F&leagueHoldingId=11499&runde=&matchDays=' },
-    { comp: 'Swiss Cup', url: 'https://basketplan.ch/showLeagueSchedule.do?federationId=11&seasonId=31&cateCode=C&sex=F&leagueHoldingId=11650&runde=&matchDays=' },
+    { key: 'sbl', comp: 'SBL Cup', url: 'https://basketplan.ch/showLeagueSchedule.do?federationId=12&seasonId=31&cateCode=L14&sex=F&leagueHoldingId=11675&runde=&matchDays=', keep: t => /\bcup\b/i.test(t) && !/friendl/i.test(t) },
+    { key: 'pbsc', comp: 'Swiss Cup', url: 'https://basketplan.ch/showLeagueSchedule.do?federationId=11&seasonId=31&cateCode=C&sex=F&leagueHoldingId=11650&runde=&matchDays=', keep: t => /swiss cup/i.test(t) && !/prelim|friendl/i.test(t) },
   ];
   // a cup team is one of ours when all the words of its name are in exactly one of our team names
   // ("Elfic Fribourg" → "BCF Elfic Fribourg"; "BCF Elfic Fribourg II" or "Nyon U20" match nothing)
@@ -340,40 +344,55 @@ async function cupGames(TEAMS) {
   const idx = name => { const exact = TEAMS.findIndex(t => norm(t) === norm(name)); if (exact >= 0) return exact;
     const w = tok(name), hit = TEAMS.map((t, i) => [i, new Set(tok(t))]).filter(([, T]) => w.length >= 2 && w.every(x => T.has(x)));
     return hit.length === 1 ? hit[0][0] : -1; };
+  // round names in English, whatever language basketplan uses
+  const RDN = r => /1\/16|16th|seizi/i.test(r) ? 'Round of 32' : /1\/8|8th|eighth|huiti|achtel/i.test(r) ? 'Round of 16' : /quart|viertel/i.test(r) ? 'Quarter-finals'
+    : /semi|demi|halb/i.test(r) ? 'Semi-finals' : /final/i.test(r) ? 'Final' : r;
+  const dmy = s => { const m = s.match(/(\d\d)\.(\d\d)\.(\d{4})/); return m ? `${m[3]}-${m[2]}-${m[1]}` : null; };
   mkdirSync('cupgames', { recursive: true });
-  const seen = new Set(), games = [], unknown = new Set();
-  const read = async (comp, url) => {
-    if (seen.has(url)) return; seen.add(url);
-    const html = await get(url);
-    for (const g of parseSchedule(html)) games.push({ ...g, comp });
-    // other rounds of the same cup listed in the page's menu (e.g. quarter-finals once scheduled)
-    const menu = ((html.match(/<select[^>]*name="leagueHoldingId"[\s\S]*?<\/select>/) || [''])[0]).matchAll(/<option value="(\d+)"[^>]*>/g);
-    for (const [, id] of menu) await read(comp, url.replace(/leagueHoldingId=\d+/, 'leagueHoldingId=' + id));
-  };
-  for (const c of CUPS) { try { await read(c.comp, c.url); } catch (e) { console.log(`  ! ${c.comp}: ${e.message}`); } }
-  const out = [], keys = new Set();
-  for (const g of games) {
-    const h = idx(g.home), a = idx(g.away);
-    if (h < 0 || a < 0) { for (const [n, i] of [[g.home, h], [g.away, a]]) if (i < 0 && n) unknown.add(n); continue; }
-    const key = g.no || `${g.date}|${h}|${a}`; if (keys.has(key)) continue; keys.add(key);
-    const o = { comp: g.comp, rd: g.day || g.phase || '', date: g.date.slice(0, 10), ...(g.date.length > 10 ? { tm: g.date.slice(11, 16) } : {}), h, a, hs: g.hs, as: g.as, ls: g.ls || null, yt: g.yt || null };
-    if (g.status === 'played' && g.ls) {
-      const f = `cupgames/${g.no || g.ls}.json`;
-      if (!existsSync(f) || REFETCH.has(g.no)) {
-        try { const d = await get(`${LS}${g.ls}/data.json`, true);
-          if (!d.tm?.[1]?.pl || !Object.keys(d.tm[1].pl).length) throw new Error('box score empty');
-          writeFileSync(f, JSON.stringify(compact(g, d))); console.log(`  + cup ${g.comp} ${g.home} ${g.hs}:${g.as} ${g.away}`); await sleep(400);
-        } catch (e) { console.log(`  ! cup ${g.no}: ${e.message} (will retry next run)`); }
+  const out = [];
+  for (const c of CUPS) {
+    const seen = new Set(), games = [], rounds = new Map();
+    const read = async url => {
+      if (seen.has(url)) return; seen.add(url);
+      const html = await get(url);
+      games.push(...parseSchedule(html));
+      // the round menu: "Quarter of finals / 05.02.2027 - 06.02.2027"
+      for (const [, v, t] of ((html.match(/<select[^>]*name="matchDays"[\s\S]*?<\/select>/) || [''])[0]).matchAll(/<option value="(\d+)"[^>]*>([^<]*)</g)) {
+        const [name, dates = ''] = txt(t).split(' / '), [from, to] = dates.split(' - ').map(dmy), rd = RDN(name.trim());
+        if (!rounds.has(rd)) rounds.set(rd, { rd, from, to: to || from });
       }
-      if (existsSync(f)) Object.assign(o, cupBox(JSON.parse(readFileSync(f, 'utf8')), g));
+      // other parts of the same cup in the page's menu (e.g. a final four), never its preliminary phase or friendly games
+      for (const [, id, t] of ((html.match(/<select[^>]*name="leagueHoldingId"[\s\S]*?<\/select>/) || [''])[0]).matchAll(/<option value="(\d+)"[^>]*>([^<]*)</g))
+        if (c.keep(txt(t))) await read(url.replace(/leagueHoldingId=\d+/, 'leagueHoldingId=' + id));
+    };
+    try { await read(c.url); } catch (e) { console.log(`  ! ${c.comp}: ${e.message}`); continue; }
+    const gs = [], keys = new Set();
+    for (const g of games) {
+      const key = g.no || `${g.date}|${g.home}|${g.away}`; if (keys.has(key)) continue; keys.add(key);
+      const h = idx(g.home), a = idx(g.away), rd = RDN(g.day || g.phase || '');
+      if (!rounds.has(rd)) rounds.set(rd, { rd, from: g.date.slice(0, 10) || null, to: g.date.slice(0, 10) || null });
+      const o = { rd, no: g.no, date: g.date.slice(0, 10), ...(g.date.length > 10 ? { tm: g.date.slice(11, 16) } : {}), h, a,
+        ...(h < 0 ? { hn: g.home } : {}), ...(a < 0 ? { an: g.away } : {}), hs: g.hs, as: g.as, ls: g.ls || null, yt: g.yt || null };
+      if (g.status === 'played' && g.ls) {
+        const f = `cupgames/${g.no || g.ls}.json`;
+        if (!existsSync(f) || REFETCH.has(g.no)) {
+          try { const d = await get(`${LS}${g.ls}/data.json`, true);
+            if (!d.tm?.[1]?.pl || !Object.keys(d.tm[1].pl).length) throw new Error('box score empty');
+            writeFileSync(f, JSON.stringify(compact(g, d))); console.log(`  + ${c.comp} ${g.home} ${g.hs}:${g.as} ${g.away}`); await sleep(400);
+          } catch (e) { console.log(`  ! ${c.comp} ${g.no}: ${e.message} (will retry next run)`); }
+        }
+        if (existsSync(f)) Object.assign(o, cupBox(JSON.parse(readFileSync(f, 'utf8')), g));
+      }
+      gs.push(o);
     }
-    out.push(o);
+    gs.sort((x, y) => (x.date + (x.tm || '')).localeCompare(y.date + (y.tm || '')));
+    const R = [...rounds.values()].sort((x, y) => (x.from || '9').localeCompare(y.from || '9'));
+    console.log(`${c.comp}: ${gs.length} games (${gs.filter(x => x.hs != null).length} played, ${gs.filter(x => x.x).length} with box score), rounds: ${R.map(r => r.rd).join(', ')}`);
+    out.push({ key: c.key, comp: c.comp, rounds: R, games: gs });
   }
-  out.sort((x, y) => (x.date + (x.tm || '')).localeCompare(y.date + (y.tm || '')));
-  console.log(`Cups: ${games.length} games read, ${out.length} between two SB League Women teams (${out.filter(x => x.hs != null).length} played, ${out.filter(x => x.x).length} with box score).`);
-  if (unknown.size) console.log(`  cup teams not in the league (ignored): ${[...unknown].join(', ')}`);
   return out;
 }
+
 // statistics of a saved cup box score: both teams (home first) as in tg, quarter scores and each team's five best players
 function cupBox(b, g) {
   if (b.tm[0].score === g.as && b.tm[1].score === g.hs && g.hs !== g.as) b.tm.reverse();
