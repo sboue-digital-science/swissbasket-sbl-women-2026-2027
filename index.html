@@ -2273,7 +2273,7 @@ function nextGames(){
       <div class="nxl">${RK.get(t)?`<b>${RK.get(t)}.</b> `:''}${w}–${P.length-w}<span class="nxf" aria-label="Last five games: ${l5.map(f=>won(f,t)?'won':'lost').join(', ')}">${l5.map(f=>`<i class="${won(f,t)?'w':'l'}" title="${esc(won(f,t)?'Won':'Lost')} ${f.h===t?f.hs+'–'+f.as+' v '+TEAMS[f.a]:f.as+'–'+f.hs+' at '+TEAMS[f.h]} (${fdate(pdate(f.date))})">${won(f,t)?'W':'L'}</i>`).join('')}</span></div>
       ${tops?`<div class="nxp">Top scorer: <button type="button" class="pbtn nxpb" data-pi="${tops.ix}">${esc(tops.n)}</button> ${f1(tops.pts/tops.gp)} pts</div>`:''}</div>`};
   const h2h=f=>{const pair=g=>g.hs!=null&&((g.h===f.h&&g.a===f.a)||(g.h===f.a&&g.a===f.h)),
-      M=[...(LG?FIX:[]).filter(pair).map(g=>[g,FIX.indexOf(g)]),...(cm==='league'?[]:CUP).filter(g=>pair(g)&&CK(g)).map(g=>[g,'c'+CUP.indexOf(g)])].sort((a,b)=>a[0].date.localeCompare(b[0].date));
+      M=[...FIX.filter(pair).map(g=>[g,FIX.indexOf(g)]),...(cm==='league'?[]:CUP).filter(g=>pair(g)&&CK(g)).map(g=>[g,'c'+CUP.indexOf(g)])]   // league meetings always (useful before a cup game too).sort((a,b)=>a[0].date.localeCompare(b[0].date));
     // cup meetings carry their cup's name; every score opens the game details
     return M.length?'Meetings so far: '+M.map(([g,k])=>{const bw=(t,w)=>w?`<b>${esc(TCODE[t])}</b>`:esc(TCODE[t]),t=`${bw(g.h,g.hs>g.as)} ${g.hs}–${g.as} ${bw(g.a,g.as>g.hs)}`;   // the winner's name in bold
       return`<button type="button" class="nxg" data-k="${k}">${t}</button> (${fdate(pdate(g.date))}${g.comp?' · '+esc(g.comp):''})`}).join(', '):'First meeting this season.'};
