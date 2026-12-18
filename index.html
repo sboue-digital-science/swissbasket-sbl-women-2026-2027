@@ -2286,7 +2286,7 @@ function nextGames(){
   // the competition filter: the league's games, a cup's games between two teams of the league, or both
   const cm=S.comp,LG=cm==='all'||cm==='league',CK=f=>f.h>=0&&f.a>=0&&(cm==='all'||cm===f.ck);
   const up=LG?FIX.filter(f=>f.hs==null&&f.date).sort(tsort):[],today=d3.timeFormat('%Y-%m-%d')(new Date()),cupUp=cm==='league'?[]:CUP.filter(f=>f.hs==null&&f.date&&f.date>=today&&CK(f)).sort(tsort);   // cup games from today on (a game played but not yet refreshed drops off the next day)
-  if(plMode()||(!up.length&&!cupUp.length&&LG)){card.hidden=true;return}
+  if(plMode()||(S.team>=0&&S.vs>=0&&S.vs!==S.team)||(!up.length&&!cupUp.length&&LG)){card.hidden=true;return}   // hidden in the team comparison too
   const sel=S.team,mine=f=>sel>=0&&(f.h===sel||f.a===sel),TM=sel>=0;   // a team chosen: its next games (at most 4) instead of the next round
   // cup games between two of the teams: with a team chosen, among its next games; otherwise those up to the end of the next game day
   const day=up[0]?.day,G0=up.filter(f=>f.day===day),last=G0.map(f=>f.date).sort().pop(),
