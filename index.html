@@ -1539,7 +1539,7 @@ function cups(){
     const box=(f,i,k)=>{const lab=nm(i,k);
       // the final: always the two semi-final winners, shown as soon as both are known (with its date when announced)
       if(!f&&tree(i)&&[0,1].every(j=>{const g=cols[i-1][2*k+j];return g&&win(g)!=null})){const a=cols[i-1][2*k],b=cols[i-1][2*k+1],pf={h:win(a)?a.a:a.h,a:win(b)?b.a:b.h,hn:win(a)?a.an:a.hn,an:win(b)?b.an:b.hn};
-        return`<div class="bkm"><div class="bkl">${lab}</div>${row(pf,0)}${row(pf,1)}<ol class="bkg"><li class="cg"><span class="gd">${R[i].from?dd(pdate(R[i].from)):'Date to be announced'}</span><span>To be played</span></li></ol></div>`}
+        return`<div class="bkm"><div class="bkl">${lab}</div>${row(pf,0)}${row(pf,1)}<ol class="bkg"><li class="cg"><span class="gd">${R[i].from?(R[i].to&&R[i].to!==R[i].from?span(R[i]):dd(pdate(R[i].from)))+(R[i].venue?' · '+esc(R[i].venue):''):'Date to be announced'}</span><span>To be played</span></li></ol></div>`}
       if(!f&&tree(i)){const w=j=>{const L=letter(i-1,2*k+j);return L?`Winner ${R[i-1].rd.replace(/s$/,'').toLowerCase()} ${L}`:`Winner of ${nm(i-1,2*k+j).toLowerCase()}`};
         return`<div class="bkm bke"><div class="bkl">${lab}</div>${w(0)} v ${w(1)}${R[i].from?' · '+span(R[i]):''}</div>`}
       if(!f)return`<div class="bkm bke"><div class="bkl">${lab}</div>${R[i].from?'To be drawn · '+span(R[i]):'To be decided'}</div>`;

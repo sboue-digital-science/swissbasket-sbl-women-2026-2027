@@ -336,12 +336,13 @@ function readCsv(f) {
 async function cupGames(TEAMS) {
   const CUPS = [
     { key: 'sbl', comp: 'SBL Cup', url: 'https://basketplan.ch/showLeagueSchedule.do?federationId=12&seasonId=31&cateCode=L14&sex=F&leagueHoldingId=11675&runde=&matchDays=', keep: t => /\bcup\b/i.test(t) && !/friendl/i.test(t),
-      dates: { Final: ['2027-01-24', 'Montreux'] } },   // rounds announced before basketplan lists them: date and venue
+      dates: { Final: { from: '2027-01-24', venue: 'Montreux' } } },   // rounds announced before basketplan lists them: dates and venue
     { key: 'pbsc', comp: 'Swiss Cup', url: 'https://basketplan.ch/showLeagueSchedule.do?federationId=11&seasonId=31&cateCode=C&sex=F&leagueHoldingId=11650&runde=&matchDays=', keep: t => /swiss cup/i.test(t) && !/prelim|friendl/i.test(t),
       // the draw, when announced before basketplan lists the games: each round's games in bracket order (with their letter),
       // 'tree' = that round pairs the winners of consecutive games of the round before (here A v B, then D v C)
       draw: { 'Quarter-finals': { labels: ['A', 'B', 'D', 'C'], games: [['Ravens de Genève LPLO', 'BC Alte Kanti Aarau'], ['BBC Troistorrents-Chablais', 'Baden Basket 54'],
-        ['GC Zürich', 'Hélios VS Basket'], ['Nyon Basket Féminin', 'BCF Elfic Fribourg']] }, 'Semi-finals': 'tree' } },
+        ['GC Zürich', 'Hélios VS Basket'], ['Nyon Basket Féminin', 'BCF Elfic Fribourg']] }, 'Semi-finals': 'tree' },
+      dates: { 'Semi-finals': { from: '2027-03-05', to: '2027-03-07' }, Final: { from: '2027-04-10' } } },
   ];
   // a cup team is one of ours when all the words of its name are in exactly one of our team names
   // ("Elfic Fribourg" → "BCF Elfic Fribourg"; "BCF Elfic Fribourg II" or "Nyon U20" match nothing)
@@ -371,7 +372,7 @@ async function cupGames(TEAMS) {
         if (c.keep(txt(t))) await read(url.replace(/leagueHoldingId=\d+/, 'leagueHoldingId=' + id));
     };
     try { await read(c.url); } catch (e) { console.log(`  ! ${c.comp}: ${e.message}`); continue; }
-    for (const [rd, [d, venue]] of Object.entries(c.dates || {})) if (!rounds.has(rd)) rounds.set(rd, { rd, from: d, to: d, ...(venue ? { venue } : {}) });
+    for (const [rd, { from, to, venue }] of Object.entries(c.dates || {})) if (!rounds.has(rd)) rounds.set(rd, { rd, from, to: to || from, ...(venue ? { venue } : {}) });
     const gs = [], keys = new Set();
     for (const g of games) {
       const key = g.no || `${g.date}|${g.home}|${g.away}`; if (keys.has(key)) continue; keys.add(key);
