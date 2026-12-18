@@ -2291,12 +2291,15 @@ function nextGames(){
     // cup meetings carry their cup's name; every score opens the game details
     return M.length?'Meetings so far: '+M.map(([g,k])=>{const bw=(t,w)=>w?`<b>${esc(TCODE[t])}</b>`:esc(TCODE[t]),t=`${bw(g.h,g.hs>g.as)} ${g.hs}–${g.as} ${bw(g.a,g.as>g.hs)}`;   // the winner's name in bold
       return`<button type="button" class="nxg" data-k="${k}">${t}</button> (${fdate(pdate(g.date))}${g.comp?' · '+esc(g.comp):''})`}).join(', '):'First meeting this season.'};
+  // a game's day; an announced game with a window: "Fri 5 or Sat 6 Feb" (two days) or "5–7 Mar (day to be confirmed)"
+  function fdx(f,short){if(!f.d2)return dd(pdate(f.date));const a=pdate(f.date),b=pdate(f.d2);
+    return (b-a)<=864e5*1.5?`${d3.timeFormat('%a %-d')(a)} or ${dd(b)}`:`${a.getDate()}–${d3.timeFormat('%-d %b')(b)}${short?'':' (day to be confirmed)'}`}
   if(!G.length){const cn=LG?'':CUPS.find(c=>c.key===cm)?.comp||'cup';document.getElementById('nxH').textContent=TM?`Next games: ${TEAMS[sel]}`:'Next games';
     document.getElementById('nxS').textContent=TM?`No more ${cn?cn+' ':''}games scheduled for this team yet.`:`No ${cn} game between two teams of the league scheduled yet.`;document.getElementById('nxG').innerHTML='';card.hidden=false;return}
-  const ds=[...new Set(G.map(f=>dd(pdate(f.date))))];
+  const ds=[...new Set(G.map(f=>fdx(f,1)))];
   document.getElementById('nxH').textContent=TM?`Next games: ${TEAMS[sel]}`:'Next games';
   document.getElementById('nxS').textContent=`${G.length} game${G.length>1?'s':''}, ${TM?`${G.length>1?'from':'on'} ${ds[0]}${G.length>1?' to '+ds[ds.length-1]:''}`:ds.length>1?ds.slice(0,-1).join(', ')+' and '+ds[ds.length-1]:ds[0]}. Rank, record and last five results of each team, its top scorer (points per game) and the teams’ meetings so far.`;
-  document.getElementById('nxG').innerHTML=(TM?G:G.sort((a,b)=>mine(b)-mine(a)||tsort(a,b))).map(f=>`<div class="nxm${mine(f)&&!TM?' on':''}"${TSEL[TCODE[f.h]]&&!f.venue?` style="background:${NXT(f.h)}"`:''}><div class="nxw">${f.comp?CUPB(f)+(f.rd?' '+esc(f.lab?f.rd.replace(/s$/,'')+' '+f.lab:f.rd):'')+' · ':f.day?`<span class="cupb">${esc(f.day)}</span> `:''}${f.d2?`${pdate(f.date).getDate()}–${d3.timeFormat('%-d %b')(pdate(f.d2))} (day to be confirmed)`:dd(pdate(f.date))}${f.tm?' · '+f.tm:''} · ${f.venue?'in '+esc(f.venue):'at '+esc(TEAMS[f.h])}${GLKS(f)?' '+GLKS(f):''}</div>
+  document.getElementById('nxG').innerHTML=(TM?G:G.sort((a,b)=>mine(b)-mine(a)||tsort(a,b))).map(f=>`<div class="nxm${mine(f)&&!TM?' on':''}"${TSEL[TCODE[f.h]]&&!f.venue?` style="background:${NXT(f.h)}"`:''}><div class="nxw">${f.comp?CUPB(f)+(f.rd?' '+esc(f.lab?f.rd.replace(/s$/,'')+' '+f.lab:f.rd):'')+' · ':f.day?`<span class="cupb">${esc(f.day)}</span> `:''}${fdx(f)}${f.tm?' · '+f.tm:''} · ${f.venue?'in '+esc(f.venue):'at '+esc(TEAMS[f.h])}${GLKS(f)?' '+GLKS(f):''}</div>
     <div class="nxv">${side(f.h)}<span class="nxvs" aria-hidden="true">v</span>${side(f.a)}</div><div class="nxh">${h2h(f)}</div></div>`).join('');
   card.querySelectorAll('.nxt').forEach(b=>b.onclick=()=>pickTeam(+b.dataset.t));
   card.querySelectorAll('.nxpb').forEach(b=>b.onclick=()=>{PLZ=+b.dataset.pi;plOpen()});
