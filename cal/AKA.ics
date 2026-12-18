@@ -1,0 +1,213 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//sboue-digital-science//basketball dashboards//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:BC Alte Kanti Aarau – SB League Women 2026-27
+X-WR-TIMEZONE:Europe/Zurich
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VTIMEZONE
+TZID:Europe/Zurich
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:AKA-SB League Women-Day 1-TTT-AKA
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20260926T173000
+DURATION:PT2H
+SUMMARY:BBC Troistorrents-Chablais vs BC Alte Kanti Aarau 70–63 (SB Leag
+ ue Women\, Day 1)
+LOCATION:Monthey
+DESCRIPTION:SB League Women\, Day 1\nStats: https://sboue-digital-science.
+ github.io/swissbasket-sbl-women-2026-2027/?team=bc-alte-kanti-aarau
+END:VEVENT
+BEGIN:VEVENT
+UID:AKA-SB League Women-Day 4-AKA-BAD
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20260929T203000
+DURATION:PT2H
+SUMMARY:BC Alte Kanti Aarau vs Baden Basket 54 56–75 (SB League Women\, 
+ Day 4)
+LOCATION:Aarau
+DESCRIPTION:SB League Women\, Day 4\nStats: https://sboue-digital-science.
+ github.io/swissbasket-sbl-women-2026-2027/?team=bc-alte-kanti-aarau
+END:VEVENT
+BEGIN:VEVENT
+UID:AKA-SB League Women-Day 3-AKA-NBF
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261003T173000
+DURATION:PT2H
+SUMMARY:BC Alte Kanti Aarau vs Nyon Basket Féminin 60–92 (SB League Wom
+ en\, Day 3)
+LOCATION:Aarau
+DESCRIPTION:SB League Women\, Day 3\nStats: https://sboue-digital-science.
+ github.io/swissbasket-sbl-women-2026-2027/?team=bc-alte-kanti-aarau
+END:VEVENT
+BEGIN:VEVENT
+UID:AKA-SB League Women-Day 5-ESP-AKA
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261011T160000
+DURATION:PT2H
+SUMMARY:Espérance Sportive Pully vs BC Alte Kanti Aarau 52–80 (SB Leagu
+ e Women\, Day 5)
+LOCATION:Pully
+DESCRIPTION:SB League Women\, Day 5\nStats: https://sboue-digital-science.
+ github.io/swissbasket-sbl-women-2026-2027/?team=bc-alte-kanti-aarau
+END:VEVENT
+BEGIN:VEVENT
+UID:AKA-SB League Women-Day 8-GC-AKA
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261022T200000
+DURATION:PT2H
+SUMMARY:GC Zürich vs BC Alte Kanti Aarau 59–53 (SB League Women\, Day 8
+ )
+LOCATION:Zürich
+DESCRIPTION:SB League Women\, Day 8\nStats: https://sboue-digital-science.
+ github.io/swissbasket-sbl-women-2026-2027/?team=bc-alte-kanti-aarau
+END:VEVENT
+BEGIN:VEVENT
+UID:AKA-SB League Women-Day 7-AKA-GEN
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261025T160000
+DURATION:PT2H
+SUMMARY:BC Alte Kanti Aarau vs Ravens de Genève LPLO 50–75 (SB League W
+ omen\, Day 7)
+LOCATION:Aarau
+DESCRIPTION:SB League Women\, Day 7\nStats: https://sboue-digital-science.
+ github.io/swissbasket-sbl-women-2026-2027/?team=bc-alte-kanti-aarau
+END:VEVENT
+BEGIN:VEVENT
+UID:AKA-SB League Women-Day 2-ELF-AKA
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261101T170000
+DURATION:PT2H
+SUMMARY:BCF Elfic Fribourg vs BC Alte Kanti Aarau 95–72 (SB League Women
+ \, Day 2)
+LOCATION:Fribourg
+DESCRIPTION:SB League Women\, Day 2\nStats: https://sboue-digital-science.
+ github.io/swissbasket-sbl-women-2026-2027/?team=bc-alte-kanti-aarau
+END:VEVENT
+BEGIN:VEVENT
+UID:AKA-SB League Women-Day 9-AKA-HEL
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261107T170000
+DURATION:PT2H
+SUMMARY:BC Alte Kanti Aarau vs Hélios VS Basket 80–62 (SB League Women\
+ , Day 9)
+LOCATION:Aarau
+DESCRIPTION:SB League Women\, Day 9\nStats: https://sboue-digital-science.
+ github.io/swissbasket-sbl-women-2026-2027/?team=bc-alte-kanti-aarau
+END:VEVENT
+BEGIN:VEVENT
+UID:AKA-PBSC-Round of 16-Blonay Basket-AKA
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261121T160000
+DURATION:PT2H
+SUMMARY:Blonay Basket vs BC Alte Kanti Aarau 40–69 (PBSC\, Round of 16)
+DESCRIPTION:PBSC\, Round of 16\nStats: https://sboue-digital-science.githu
+ b.io/swissbasket-sbl-women-2026-2027/?team=bc-alte-kanti-aarau
+END:VEVENT
+BEGIN:VEVENT
+UID:AKA-SB League Women-Day 10-AKA-GC
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261126T203000
+DURATION:PT2H
+SUMMARY:BC Alte Kanti Aarau vs GC Zürich 75–82 (SB League Women\, Day 1
+ 0)
+LOCATION:Aarau
+DESCRIPTION:SB League Women\, Day 10\nStats: https://sboue-digital-science
+ .github.io/swissbasket-sbl-women-2026-2027/?team=bc-alte-kanti-aarau
+END:VEVENT
+BEGIN:VEVENT
+UID:AKA-SB League Women-Day 12-GEN-AKA
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261213T160000
+DURATION:PT2H
+SUMMARY:Ravens de Genève LPLO vs BC Alte Kanti Aarau 73–70 (SB League W
+ omen\, Day 12)
+LOCATION:Geneva
+DESCRIPTION:SB League Women\, Day 12\nStats: https://sboue-digital-science
+ .github.io/swissbasket-sbl-women-2026-2027/?team=bc-alte-kanti-aarau
+END:VEVENT
+BEGIN:VEVENT
+UID:AKA-SB League Women-Day 13-AKA-TTT
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261219T143000
+DURATION:PT2H
+SUMMARY:BC Alte Kanti Aarau vs BBC Troistorrents-Chablais (SB League Women
+ \, Day 13)
+LOCATION:Aarau
+DESCRIPTION:SB League Women\, Day 13\nStats: https://sboue-digital-science
+ .github.io/swissbasket-sbl-women-2026-2027/?team=bc-alte-kanti-aarau
+END:VEVENT
+BEGIN:VEVENT
+UID:AKA-SB League Women-Day 14-AKA-ELF
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20270105T203000
+DURATION:PT2H
+SUMMARY:BC Alte Kanti Aarau vs BCF Elfic Fribourg (SB League Women\, Day 1
+ 4)
+LOCATION:Aarau
+DESCRIPTION:SB League Women\, Day 14\nStats: https://sboue-digital-science
+ .github.io/swissbasket-sbl-women-2026-2027/?team=bc-alte-kanti-aarau
+END:VEVENT
+BEGIN:VEVENT
+UID:AKA-SB League Women-Day 15-NBF-AKA
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20270109T173000
+DURATION:PT2H
+SUMMARY:Nyon Basket Féminin vs BC Alte Kanti Aarau (SB League Women\, Day
+  15)
+LOCATION:Nyon
+DESCRIPTION:SB League Women\, Day 15\nStats: https://sboue-digital-science
+ .github.io/swissbasket-sbl-women-2026-2027/?team=bc-alte-kanti-aarau
+END:VEVENT
+BEGIN:VEVENT
+UID:AKA-SB League Women-Day 16-AKA-ESP
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20270116T173000
+DURATION:PT2H
+SUMMARY:BC Alte Kanti Aarau vs Espérance Sportive Pully (SB League Women\
+ , Day 16)
+LOCATION:Aarau
+DESCRIPTION:SB League Women\, Day 16\nStats: https://sboue-digital-science
+ .github.io/swissbasket-sbl-women-2026-2027/?team=bc-alte-kanti-aarau
+END:VEVENT
+BEGIN:VEVENT
+UID:AKA-SB League Women-Day 18-HEL-AKA
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20270130T170000
+DURATION:PT2H
+SUMMARY:Hélios VS Basket vs BC Alte Kanti Aarau (SB League Women\, Day 18
+ )
+LOCATION:Vétroz
+DESCRIPTION:SB League Women\, Day 18\nStats: https://sboue-digital-science
+ .github.io/swissbasket-sbl-women-2026-2027/?team=bc-alte-kanti-aarau
+END:VEVENT
+BEGIN:VEVENT
+UID:AKA-PBSC-Quarter-final A-GEN-AKA
+DTSTAMP:20261218T000000Z
+DTSTART;VALUE=DATE:20270205
+DTEND;VALUE=DATE:20270207
+SUMMARY:Ravens de Genève LPLO vs BC Alte Kanti Aarau (PBSC\, Quarter-fina
+ l A)
+LOCATION:Geneva
+DESCRIPTION:PBSC\, Quarter-final A\nDay to be confirmed within these dates
+ .\nStats: https://sboue-digital-science.github.io/swissbasket-sbl-women-2
+ 026-2027/?team=bc-alte-kanti-aarau
+END:VEVENT
+END:VCALENDAR

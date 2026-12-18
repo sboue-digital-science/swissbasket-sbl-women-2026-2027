@@ -1,0 +1,235 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//sboue-digital-science//basketball dashboards//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Ravens de Genève LPLO – SB League Women 2026-27
+X-WR-TIMEZONE:Europe/Zurich
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VTIMEZONE
+TZID:Europe/Zurich
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:GEN-SB League Women-Day 1-NBF-GEN
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20260927T170000
+DURATION:PT2H
+SUMMARY:Nyon Basket Féminin vs Ravens de Genève LPLO 85–70 (SB League 
+ Women\, Day 1)
+LOCATION:Nyon
+DESCRIPTION:SB League Women\, Day 1\nStats: https://sboue-digital-science.
+ github.io/swissbasket-sbl-women-2026-2027/?team=ravens-de-geneve-lplo
+END:VEVENT
+BEGIN:VEVENT
+UID:GEN-SB League Women-Day 3-TTT-GEN
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261004T160000
+DURATION:PT2H
+SUMMARY:BBC Troistorrents-Chablais vs Ravens de Genève LPLO 50–90 (SB L
+ eague Women\, Day 3)
+LOCATION:Monthey
+DESCRIPTION:SB League Women\, Day 3\nStats: https://sboue-digital-science.
+ github.io/swissbasket-sbl-women-2026-2027/?team=ravens-de-geneve-lplo
+END:VEVENT
+BEGIN:VEVENT
+UID:GEN-SB League Women-Day 4-GEN-HEL
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261007T203000
+DURATION:PT2H
+SUMMARY:Ravens de Genève LPLO vs Hélios VS Basket 102–81 (SB League Wo
+ men\, Day 4)
+LOCATION:Geneva
+DESCRIPTION:SB League Women\, Day 4\nStats: https://sboue-digital-science.
+ github.io/swissbasket-sbl-women-2026-2027/?team=ravens-de-geneve-lplo
+END:VEVENT
+BEGIN:VEVENT
+UID:GEN-SB League Women-Day 5-GC-GEN
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261011T160000
+DURATION:PT2H
+SUMMARY:GC Zürich vs Ravens de Genève LPLO 69–92 (SB League Women\, Da
+ y 5)
+LOCATION:Zürich
+DESCRIPTION:SB League Women\, Day 5\nStats: https://sboue-digital-science.
+ github.io/swissbasket-sbl-women-2026-2027/?team=ravens-de-geneve-lplo
+END:VEVENT
+BEGIN:VEVENT
+UID:GEN-SB League Women-Day 6-GEN-ELF
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261018T160000
+DURATION:PT2H
+SUMMARY:Ravens de Genève LPLO vs BCF Elfic Fribourg 87–94 (SB League Wo
+ men\, Day 6)
+LOCATION:Geneva
+DESCRIPTION:SB League Women\, Day 6\nStats: https://sboue-digital-science.
+ github.io/swissbasket-sbl-women-2026-2027/?team=ravens-de-geneve-lplo
+END:VEVENT
+BEGIN:VEVENT
+UID:GEN-SB League Women-Day 7-AKA-GEN
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261025T160000
+DURATION:PT2H
+SUMMARY:BC Alte Kanti Aarau vs Ravens de Genève LPLO 50–75 (SB League W
+ omen\, Day 7)
+LOCATION:Aarau
+DESCRIPTION:SB League Women\, Day 7\nStats: https://sboue-digital-science.
+ github.io/swissbasket-sbl-women-2026-2027/?team=ravens-de-geneve-lplo
+END:VEVENT
+BEGIN:VEVENT
+UID:GEN-SB League Women-Day 8-GEN-ESP
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261104T203000
+DURATION:PT2H
+SUMMARY:Ravens de Genève LPLO vs Espérance Sportive Pully 99–50 (SB Le
+ ague Women\, Day 8)
+LOCATION:Geneva
+DESCRIPTION:SB League Women\, Day 8\nStats: https://sboue-digital-science.
+ github.io/swissbasket-sbl-women-2026-2027/?team=ravens-de-geneve-lplo
+END:VEVENT
+BEGIN:VEVENT
+UID:GEN-SB League Women-Day 9-GEN-BAD
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261107T150000
+DURATION:PT2H
+SUMMARY:Ravens de Genève LPLO vs Baden Basket 54 73–80 (SB League Women
+ \, Day 9)
+LOCATION:Geneva
+DESCRIPTION:SB League Women\, Day 9\nStats: https://sboue-digital-science.
+ github.io/swissbasket-sbl-women-2026-2027/?team=ravens-de-geneve-lplo
+END:VEVENT
+BEGIN:VEVENT
+UID:GEN-PBSC-Round of 16-Villars Basket-GEN
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261122T160000
+DURATION:PT2H
+SUMMARY:Villars Basket vs Ravens de Genève LPLO 45–115 (PBSC\, Round of
+  16)
+DESCRIPTION:PBSC\, Round of 16\nStats: https://sboue-digital-science.githu
+ b.io/swissbasket-sbl-women-2026-2027/?team=ravens-de-geneve-lplo
+END:VEVENT
+BEGIN:VEVENT
+UID:GEN-SB League Women-Day 10-ELF-GEN
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261129T160000
+DURATION:PT2H
+SUMMARY:BCF Elfic Fribourg vs Ravens de Genève LPLO 73–70 (SB League Wo
+ men\, Day 10)
+LOCATION:Fribourg
+DESCRIPTION:SB League Women\, Day 10\nStats: https://sboue-digital-science
+ .github.io/swissbasket-sbl-women-2026-2027/?team=ravens-de-geneve-lplo
+END:VEVENT
+BEGIN:VEVENT
+UID:GEN-SB League Women-Day 11-GEN-NBF
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261206T150000
+DURATION:PT2H
+SUMMARY:Ravens de Genève LPLO vs Nyon Basket Féminin 57–100 (SB League
+  Women\, Day 11)
+LOCATION:Geneva
+DESCRIPTION:SB League Women\, Day 11\nStats: https://sboue-digital-science
+ .github.io/swissbasket-sbl-women-2026-2027/?team=ravens-de-geneve-lplo
+END:VEVENT
+BEGIN:VEVENT
+UID:GEN-SB League Women-Day 14-HEL-GEN
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261210T203000
+DURATION:PT2H
+SUMMARY:Hélios VS Basket vs Ravens de Genève LPLO 85–70 (SB League Wom
+ en\, Day 14)
+LOCATION:Vétroz
+DESCRIPTION:SB League Women\, Day 14\nStats: https://sboue-digital-science
+ .github.io/swissbasket-sbl-women-2026-2027/?team=ravens-de-geneve-lplo
+END:VEVENT
+BEGIN:VEVENT
+UID:GEN-SB League Women-Day 12-GEN-AKA
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261213T160000
+DURATION:PT2H
+SUMMARY:Ravens de Genève LPLO vs BC Alte Kanti Aarau 73–70 (SB League W
+ omen\, Day 12)
+LOCATION:Geneva
+DESCRIPTION:SB League Women\, Day 12\nStats: https://sboue-digital-science
+ .github.io/swissbasket-sbl-women-2026-2027/?team=ravens-de-geneve-lplo
+END:VEVENT
+BEGIN:VEVENT
+UID:GEN-SBL Cup-Semi-final-BAD-GEN
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261217T190000
+DURATION:PT2H
+SUMMARY:Baden Basket 54 vs Ravens de Genève LPLO 86–84 (SBL Cup\, Semi-
+ final)
+LOCATION:Baden
+DESCRIPTION:SBL Cup\, Semi-final\nStats: https://sboue-digital-science.git
+ hub.io/swissbasket-sbl-women-2026-2027/?team=ravens-de-geneve-lplo
+END:VEVENT
+BEGIN:VEVENT
+UID:GEN-SB League Women-Day 13-BAD-GEN
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261219T150000
+DURATION:PT2H
+SUMMARY:Baden Basket 54 vs Ravens de Genève LPLO (SB League Women\, Day 1
+ 3)
+LOCATION:Baden
+DESCRIPTION:SB League Women\, Day 13\nStats: https://sboue-digital-science
+ .github.io/swissbasket-sbl-women-2026-2027/?team=ravens-de-geneve-lplo
+END:VEVENT
+BEGIN:VEVENT
+UID:GEN-SB League Women-Day 15-GEN-GC
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20270110T160000
+DURATION:PT2H
+SUMMARY:Ravens de Genève LPLO vs GC Zürich (SB League Women\, Day 15)
+LOCATION:Geneva
+DESCRIPTION:SB League Women\, Day 15\nStats: https://sboue-digital-science
+ .github.io/swissbasket-sbl-women-2026-2027/?team=ravens-de-geneve-lplo
+END:VEVENT
+BEGIN:VEVENT
+UID:GEN-SB League Women-Day 17-ESP-GEN
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20270126T203000
+DURATION:PT2H
+SUMMARY:Espérance Sportive Pully vs Ravens de Genève LPLO (SB League Wom
+ en\, Day 17)
+LOCATION:Pully
+DESCRIPTION:SB League Women\, Day 17\nStats: https://sboue-digital-science
+ .github.io/swissbasket-sbl-women-2026-2027/?team=ravens-de-geneve-lplo
+END:VEVENT
+BEGIN:VEVENT
+UID:GEN-SB League Women-Day 18-GEN-TTT
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20270131T160000
+DURATION:PT2H
+SUMMARY:Ravens de Genève LPLO vs BBC Troistorrents-Chablais (SB League Wo
+ men\, Day 18)
+LOCATION:Geneva
+DESCRIPTION:SB League Women\, Day 18\nStats: https://sboue-digital-science
+ .github.io/swissbasket-sbl-women-2026-2027/?team=ravens-de-geneve-lplo
+END:VEVENT
+BEGIN:VEVENT
+UID:GEN-PBSC-Quarter-final A-GEN-AKA
+DTSTAMP:20261218T000000Z
+DTSTART;VALUE=DATE:20270205
+DTEND;VALUE=DATE:20270207
+SUMMARY:Ravens de Genève LPLO vs BC Alte Kanti Aarau (PBSC\, Quarter-fina
+ l A)
+LOCATION:Geneva
+DESCRIPTION:PBSC\, Quarter-final A\nDay to be confirmed within these dates
+ .\nStats: https://sboue-digital-science.github.io/swissbasket-sbl-women-2
+ 026-2027/?team=ravens-de-geneve-lplo
+END:VEVENT
+END:VCALENDAR

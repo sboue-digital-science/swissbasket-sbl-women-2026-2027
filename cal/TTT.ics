@@ -1,0 +1,242 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//sboue-digital-science//basketball dashboards//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:BBC Troistorrents-Chablais – SB League Women 2026-27
+X-WR-TIMEZONE:Europe/Zurich
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VTIMEZONE
+TZID:Europe/Zurich
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:TTT-SB League Women-Day 1-TTT-AKA
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20260926T173000
+DURATION:PT2H
+SUMMARY:BBC Troistorrents-Chablais vs BC Alte Kanti Aarau 70–63 (SB Leag
+ ue Women\, Day 1)
+LOCATION:Monthey
+DESCRIPTION:SB League Women\, Day 1\nStats: https://sboue-digital-science.
+ github.io/swissbasket-sbl-women-2026-2027/?team=bbc-troistorrents-chablai
+ s
+END:VEVENT
+BEGIN:VEVENT
+UID:TTT-SB League Women-Day 2-ESP-TTT
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20260929T204500
+DURATION:PT2H
+SUMMARY:Espérance Sportive Pully vs BBC Troistorrents-Chablais 60–81 (S
+ B League Women\, Day 2)
+LOCATION:Pully
+DESCRIPTION:SB League Women\, Day 2\nStats: https://sboue-digital-science.
+ github.io/swissbasket-sbl-women-2026-2027/?team=bbc-troistorrents-chablai
+ s
+END:VEVENT
+BEGIN:VEVENT
+UID:TTT-SB League Women-Day 3-TTT-GEN
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261004T160000
+DURATION:PT2H
+SUMMARY:BBC Troistorrents-Chablais vs Ravens de Genève LPLO 50–90 (SB L
+ eague Women\, Day 3)
+LOCATION:Monthey
+DESCRIPTION:SB League Women\, Day 3\nStats: https://sboue-digital-science.
+ github.io/swissbasket-sbl-women-2026-2027/?team=bbc-troistorrents-chablai
+ s
+END:VEVENT
+BEGIN:VEVENT
+UID:TTT-SB League Women-Day 4-ELF-TTT
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261007T200000
+DURATION:PT2H
+SUMMARY:BCF Elfic Fribourg vs BBC Troistorrents-Chablais 88–51 (SB Leagu
+ e Women\, Day 4)
+LOCATION:Fribourg
+DESCRIPTION:SB League Women\, Day 4\nStats: https://sboue-digital-science.
+ github.io/swissbasket-sbl-women-2026-2027/?team=bbc-troistorrents-chablai
+ s
+END:VEVENT
+BEGIN:VEVENT
+UID:TTT-SB League Women-Day 6-TTT-HEL
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261018T160000
+DURATION:PT2H
+SUMMARY:BBC Troistorrents-Chablais vs Hélios VS Basket 77–83 (SB League
+  Women\, Day 6)
+LOCATION:Monthey
+DESCRIPTION:SB League Women\, Day 6\nStats: https://sboue-digital-science.
+ github.io/swissbasket-sbl-women-2026-2027/?team=bbc-troistorrents-chablai
+ s
+END:VEVENT
+BEGIN:VEVENT
+UID:TTT-SB League Women-Day 7-TTT-BAD
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261024T173000
+DURATION:PT2H
+SUMMARY:BBC Troistorrents-Chablais vs Baden Basket 54 73–98 (SB League W
+ omen\, Day 7)
+LOCATION:Monthey
+DESCRIPTION:SB League Women\, Day 7\nStats: https://sboue-digital-science.
+ github.io/swissbasket-sbl-women-2026-2027/?team=bbc-troistorrents-chablai
+ s
+END:VEVENT
+BEGIN:VEVENT
+UID:TTT-SB League Women-Day 8-NBF-TTT
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261101T170000
+DURATION:PT2H
+SUMMARY:Nyon Basket Féminin vs BBC Troistorrents-Chablais 87–72 (SB Lea
+ gue Women\, Day 8)
+LOCATION:Nyon
+DESCRIPTION:SB League Women\, Day 8\nStats: https://sboue-digital-science.
+ github.io/swissbasket-sbl-women-2026-2027/?team=bbc-troistorrents-chablai
+ s
+END:VEVENT
+BEGIN:VEVENT
+UID:TTT-SB League Women-Day 9-GC-TTT
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261107T173000
+DURATION:PT2H
+SUMMARY:GC Zürich vs BBC Troistorrents-Chablais 77–60 (SB League Women\
+ , Day 9)
+LOCATION:Zürich
+DESCRIPTION:SB League Women\, Day 9\nStats: https://sboue-digital-science.
+ github.io/swissbasket-sbl-women-2026-2027/?team=bbc-troistorrents-chablai
+ s
+END:VEVENT
+BEGIN:VEVENT
+UID:TTT-PBSC-Round of 16-TTT-Lausanne Prilly Basket
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261122T151500
+DURATION:PT2H
+SUMMARY:BBC Troistorrents-Chablais vs Lausanne Prilly Basket 116–45 (PBS
+ C\, Round of 16)
+LOCATION:Monthey
+DESCRIPTION:PBSC\, Round of 16\nStats: https://sboue-digital-science.githu
+ b.io/swissbasket-sbl-women-2026-2027/?team=bbc-troistorrents-chablais
+END:VEVENT
+BEGIN:VEVENT
+UID:TTT-SB League Women-Day 10-TTT-NBF
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261129T160000
+DURATION:PT2H
+SUMMARY:BBC Troistorrents-Chablais vs Nyon Basket Féminin 64–85 (SB Lea
+ gue Women\, Day 10)
+LOCATION:Monthey
+DESCRIPTION:SB League Women\, Day 10\nStats: https://sboue-digital-science
+ .github.io/swissbasket-sbl-women-2026-2027/?team=bbc-troistorrents-chabla
+ is
+END:VEVENT
+BEGIN:VEVENT
+UID:TTT-SB League Women-Day 11-BAD-TTT
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261205T180000
+DURATION:PT2H
+SUMMARY:Baden Basket 54 vs BBC Troistorrents-Chablais 89–64 (SB League W
+ omen\, Day 11)
+LOCATION:Baden
+DESCRIPTION:SB League Women\, Day 11\nStats: https://sboue-digital-science
+ .github.io/swissbasket-sbl-women-2026-2027/?team=bbc-troistorrents-chabla
+ is
+END:VEVENT
+BEGIN:VEVENT
+UID:TTT-SB League Women-Day 12-TTT-GC
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261212T173000
+DURATION:PT2H
+SUMMARY:BBC Troistorrents-Chablais vs GC Zürich 73–82 (SB League Women\
+ , Day 12)
+LOCATION:Monthey
+DESCRIPTION:SB League Women\, Day 12\nStats: https://sboue-digital-science
+ .github.io/swissbasket-sbl-women-2026-2027/?team=bbc-troistorrents-chabla
+ is
+END:VEVENT
+BEGIN:VEVENT
+UID:TTT-SB League Women-Day 13-AKA-TTT
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261219T143000
+DURATION:PT2H
+SUMMARY:BC Alte Kanti Aarau vs BBC Troistorrents-Chablais (SB League Women
+ \, Day 13)
+LOCATION:Aarau
+DESCRIPTION:SB League Women\, Day 13\nStats: https://sboue-digital-science
+ .github.io/swissbasket-sbl-women-2026-2027/?team=bbc-troistorrents-chabla
+ is
+END:VEVENT
+BEGIN:VEVENT
+UID:TTT-SB League Women-Day 14-TTT-ESP
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20270106T203000
+DURATION:PT2H
+SUMMARY:BBC Troistorrents-Chablais vs Espérance Sportive Pully (SB League
+  Women\, Day 14)
+LOCATION:Monthey
+DESCRIPTION:SB League Women\, Day 14\nStats: https://sboue-digital-science
+ .github.io/swissbasket-sbl-women-2026-2027/?team=bbc-troistorrents-chabla
+ is
+END:VEVENT
+BEGIN:VEVENT
+UID:TTT-SB League Women-Day 16-HEL-TTT
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20270116T170000
+DURATION:PT2H
+SUMMARY:Hélios VS Basket vs BBC Troistorrents-Chablais (SB League Women\,
+  Day 16)
+LOCATION:Vétroz
+DESCRIPTION:SB League Women\, Day 16\nStats: https://sboue-digital-science
+ .github.io/swissbasket-sbl-women-2026-2027/?team=bbc-troistorrents-chabla
+ is
+END:VEVENT
+BEGIN:VEVENT
+UID:TTT-SB League Women-Day 17-TTT-ELF
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20270127T203000
+DURATION:PT2H
+SUMMARY:BBC Troistorrents-Chablais vs BCF Elfic Fribourg (SB League Women\
+ , Day 17)
+LOCATION:Monthey
+DESCRIPTION:SB League Women\, Day 17\nStats: https://sboue-digital-science
+ .github.io/swissbasket-sbl-women-2026-2027/?team=bbc-troistorrents-chabla
+ is
+END:VEVENT
+BEGIN:VEVENT
+UID:TTT-SB League Women-Day 18-GEN-TTT
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20270131T160000
+DURATION:PT2H
+SUMMARY:Ravens de Genève LPLO vs BBC Troistorrents-Chablais (SB League Wo
+ men\, Day 18)
+LOCATION:Geneva
+DESCRIPTION:SB League Women\, Day 18\nStats: https://sboue-digital-science
+ .github.io/swissbasket-sbl-women-2026-2027/?team=bbc-troistorrents-chabla
+ is
+END:VEVENT
+BEGIN:VEVENT
+UID:TTT-PBSC-Quarter-final B-TTT-BAD
+DTSTAMP:20261218T000000Z
+DTSTART;VALUE=DATE:20270205
+DTEND;VALUE=DATE:20270207
+SUMMARY:BBC Troistorrents-Chablais vs Baden Basket 54 (PBSC\, Quarter-fina
+ l B)
+LOCATION:Monthey
+DESCRIPTION:PBSC\, Quarter-final B\nDay to be confirmed within these dates
+ .\nStats: https://sboue-digital-science.github.io/swissbasket-sbl-women-2
+ 026-2027/?team=bbc-troistorrents-chablais
+END:VEVENT
+END:VCALENDAR

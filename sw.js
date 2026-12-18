@@ -1,5 +1,5 @@
 // Service worker of the SB League Women 2026-27 app.
-// - The page and the data files (dash*.json) are fetched from the network first, so the app always shows
+// - The page, the data files (dash*.json) and the team calendars (cal/*.ics) are fetched from the network first, so the app always shows
 //   the latest game day when online; the last copy seen is used offline.
 // - Everything else of the app (basemap, flags, logos, icons, D3, fonts) is served from the cache first.
 // When you change any of those cached-first files, raise SHELL_VERSION so every phone fetches them again.
@@ -60,7 +60,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   const scope = new URL(self.registration.scope);
   if (url.origin === scope.origin && url.pathname.startsWith(scope.pathname)) {
-    if (req.mode === 'navigate' || /\/(index\.html)?$/.test(url.pathname) || /\/dash(-\w+)?\.json$/.test(url.pathname)) e.respondWith(networkFirst(req));
+    if (req.mode === 'navigate' || /\/(index\.html)?$/.test(url.pathname) || /\/dash(-\w+)?\.json$/.test(url.pathname) || /\/cal\/\w+\.ics$/.test(url.pathname)) e.respondWith(networkFirst(req));
     else e.respondWith(cacheFirst(req));
   } else if (url.hostname === 'cdnjs.cloudflare.com' || url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
     e.respondWith(cacheFirst(req));

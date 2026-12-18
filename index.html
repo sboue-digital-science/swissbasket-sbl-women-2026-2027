@@ -314,12 +314,12 @@ html.teamsel .bar:not([style*="var(--lo)"]){box-shadow:0 0 0 .25px var(--hiLine)
 .rs thead th:not(.hc){border-radius:5px;padding:6px 2px!important}
 .rs .up{color:#1d1d1f;font-size:11.5px;background:light-dark(#d4d6db,#b9bcc3)}
 .rs .wc{font-weight:600}
-.rs .tw{background:var(--hi);color:var(--hiText,#fff);font-weight:600}
-.rs .tl{background:#fff;color:#111214;font-weight:600}.rs .vw{background:var(--vs);color:var(--vsText,#fff);font-weight:600}
+.rs .tw{background:var(--hiCell,var(--hi));color:var(--hiText,#fff);font-weight:600}
+.rs .tl{background:#fff;color:#111214;font-weight:600}.rs .vw{background:var(--vsCell,var(--vs));color:var(--vsText,#fff);font-weight:600}
 .rs tbody th.on2,.rs thead th.on2:not(.hc){font-weight:700;box-shadow:inset 0 0 0 2px var(--vs)}.rs tbody th.on2{box-shadow:inset 0 0 0 2px var(--vs),-4px 0 0 0 var(--bg),4px 0 0 0 var(--bg)}
 .rs td.mg{padding:0;background:none}.rs td.mg>div{padding:6px 2px;border-radius:5px}.rs td.mg>div+div{margin-top:3px}
 .rs td.x{background:repeating-linear-gradient(135deg,transparent 0 5px,var(--line) 5px 6px)}
-.rs .dim{opacity:.22}.rs tbody th.on,.rs thead th.on:not(.hc){font-weight:700;box-shadow:inset 0 0 0 2px var(--hi)}
+.rs .dim{opacity:1;background:var(--plane)!important;color:var(--ink2)!important;font-weight:400!important;box-shadow:none!important}.rs .dim .gsb,.rs .dim .rtime{color:inherit!important;font-weight:inherit!important}   /* games of other teams in a comparison: plain grey, still readable (was faded to 22%) */.rs tbody th.on,.rs thead th.on:not(.hc){font-weight:700;box-shadow:inset 0 0 0 2px var(--hi)}
 
 .gpl input[type=range]{width:100%;height:44px;accent-color:var(--hi);background:none;border:0;padding:0}.gpl b{color:var(--bandink)}   /* minimum seasons in the club */
 .trF{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;margin-top:12px}.trF.two{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:860px){.trF.two{grid-template-columns:minmax(0,1fr)}}
@@ -494,6 +494,17 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
 .cupb{display:inline-block;text-align:center;box-sizing:border-box;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:2px 8px;border-radius:999px;line-height:1.4;vertical-align:1px;background:var(--hint);color:light-dark(#fff,#111214)}.gmib{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}.gmib:hover{color:var(--ink)}.gmib:focus-visible{outline:2px solid var(--hint);outline-offset:2px;border-radius:3px}
 .gmib[aria-expanded=true]{color:var(--ink)}.gmib .gmi{font-size:12px}
 .gmdef td{width:auto!important;text-align:left!important;white-space:normal!important;max-width:0;font-size:12.5px;color:var(--ink2);background:color-mix(in srgb,var(--hint) 10%,transparent);padding:6px 10px!important}
+.nxcal{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:-4px 0 12px;font-size:13.5px;color:var(--ink2)}.nxcal a{display:inline-flex;align-items:center;gap:5px;color:var(--ink);font-weight:600;text-decoration:none;border:1px solid var(--line);border-radius:16px;padding:4px 12px}.nxcal a:hover{border-color:var(--ink2)}.nxcal a:focus-visible{outline:2px solid var(--hint);outline-offset:2px}.nxcal svg{flex:none}
+/* tablets and computers: once scrolled down, the filters fold into one line (the Filters button, the active filters as chips,
+   the section links); the button opens them again. Phones already work this way. */
+@media(min-width:701px){
+.fbar.mini{padding-top:6px;padding-bottom:6px}
+.fbar.mini .ftog{display:inline-flex;width:auto;gap:10px;align-items:center;height:34px;padding:0 12px;font:inherit;font-size:14px;font-weight:600;color:var(--bandink);background:#1f2025;border:1px solid #3a3b40;border-radius:8px;cursor:pointer;vertical-align:middle}
+.fbar.mini .ftog .chev{display:flex;transition:transform .2s}.fbar.mini.open .ftog .chev{transform:rotate(180deg)}.fbar.mini .ftog .chev svg{width:18px;height:18px}
+.fbar.mini:not(.open) .filters{display:none}.fbar.mini.open .filters{margin-top:10px;max-height:calc(100vh - 120px);overflow-y:auto}
+.fbar.mini:not(.open) .ftags:not([hidden]){display:inline-flex;flex-wrap:wrap;gap:6px;margin-left:10px;vertical-align:middle}
+.fbar.mini .snav{margin-top:6px;padding-top:6px}}
+.nxday{color:var(--ink);font-weight:700}
 </style>
 </head>
 <body>
@@ -539,6 +550,7 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
   <div class="card" id="nxCard" hidden>
     <h2 id="nxH">Next games</h2>
     <p class="sub" id="nxS"></p>
+    <p class="nxcal" id="nxCal" hidden></p>
     <div class="nxgs" id="nxG"></div>
     <div id="nxMo"></div>
   </div>
@@ -833,6 +845,14 @@ function init(){
   if(D.some(p=>p.p==='U'))document.getElementById('fPos').insertAdjacentHTML('beforeend','<option value="U">Not specified</option>');
   const fb=document.getElementById('fbar'),ft=document.getElementById('fTog');
   ft.onclick=()=>{const o=fb.classList.toggle('open');ft.setAttribute('aria-expanded',o)};
+  // tablets and computers: the filter bar folds to one line once the page is scrolled past the top (hysteresis: no flicker)
+  {let top0=null;
+    const chk=()=>{if(innerWidth<=700||TOUR){if(fb.classList.contains('mini'))fb.classList.remove('mini');return}
+      top0=fb.previousElementSibling.getBoundingClientRect().bottom+scrollY;   // where the bar starts, before it sticks
+      const y=scrollY,on=fb.classList.contains('mini');
+      if(!on&&y>top0+260){fb.classList.add('mini')}
+      else if(on&&y<top0+40){fb.classList.remove('mini','open');ft.setAttribute('aria-expanded',false)}};
+    addEventListener('scroll',chk,{passive:true});addEventListener('resize',chk);chk()}
   document.getElementById('fPos').onchange=e=>{S.pos=e.target.value;update()};
   // age ranges in 5-year steps (15–19, 20–24, …), listing only ranges that contain at least one player
   const ag=document.getElementById('fAge'),ar=[...new Set(D.filter(p=>p.age!=null).map(p=>Math.floor(p.age/5)*5))].sort((a,b)=>a-b);
@@ -896,7 +916,9 @@ function init(){
   howtoInit();update();
   if(URLPL!=null&&D[URLPL]){PLZ=URLPL;plOpen()}else if(URLGM!=null)gmOpen(URLGM);   // a link to a player opens her popup
   {const tw=()=>document.getElementById('news').style.setProperty('--tw',document.getElementById('title').getBoundingClientRect().width+'px');tw();addEventListener('resize',tw);}   // the note: at most the title's width
-  {const n=document.getElementById('news'),K='sbl-news-2026-12-18';let seen=false;try{seen=localStorage.getItem(K)==='1'}catch(e){}
+  // the "New" note: switched off for now (NEWS=false); set it to true, with a new key K and new text, to show it again
+  const NEWS=false;
+  if(NEWS){const n=document.getElementById('news'),K='sbl-news-2026-12-18';let seen=false;try{seen=localStorage.getItem(K)==='1'}catch(e){}
     if(!seen){n.hidden=false;n.querySelector('button').onclick=()=>{n.hidden=true;try{localStorage.setItem(K,'1')}catch(e){}}}}   // what's new: until closed
   scrollA11y();document.getElementById('tourB').onclick=tourStart;document.getElementById('instB').onclick=instOpen;instSync();tourInvite();
 }
@@ -985,6 +1007,7 @@ function headline(){
     let sub=(S.cit&&DEM[S.cit]?DEM[S.cit]+' ':'')+noun+(S.age?` aged ${S.age}–${S.age+4}`:'')+(S.pos==='U'?' with no listed position':'')+(S.cit&&!DEM[S.cit]?` with ${CN[S.cit]||S.cit} citizenship`:'')+(S.ch?(S.ch==='y'?' trained in Switzerland':' not trained in Switzerland'):'')+(S.yc?' '+ycTxt():'')+(S.q?` matching “${document.getElementById('fQ').value.trim()}”`:'');   // the name filter too
     if(!pl)sub=teams;else if(teams)sub+=' at '+teams;
     t=`See how ${sub} are doing in ${ev}`;
+    {const one=S.q?P.filter(p=>p.gp&&inScope(p)):[];if(one.length===1)t=`See how ${one[0].n} is doing in ${ev}`}   // the name filter leaves one player: her name
   }
   document.getElementById('title').textContent=t;
 }
@@ -1369,9 +1392,9 @@ function results(){
   T.querySelectorAll('thead th[title]').forEach((th,a)=>{th.style.cursor='pointer';th.onclick=()=>pickTeam(ix[a])});
   // text on the team colour: white or near-black, whichever reads better
   if(sel>=0){const pr=document.createElement('i');pr.style.color='var(--hi)';T.appendChild(pr);const m=getComputedStyle(pr).color.match(/\d+/g).map(Number);pr.remove();
-    const L=m.slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4}),lum=.2126*L[0]+.7152*L[1]+.0722*L[2];T.style.setProperty('--hiText',lum>.25?'#111214':'#fff');
+    const L=m.slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4}),lum=.2126*L[0]+.7152*L[1]+.0722*L[2];T.style.setProperty('--hiText',lum>.25?'#111214':'#fff');T.style.setProperty('--hiCell',lum<=.25&&lum>.17?'color-mix(in srgb,var(--hi) 80%,#000)':'var(--hi)');   // white text below 4.5:1 on the club colour: the cell a shade darker
     const pv=document.createElement('i');pv.style.color='var(--vs)';T.appendChild(pv);const mv=getComputedStyle(pv).color.match(/\d+/g).map(Number);pv.remove();
-    const Lv=mv.slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});T.style.setProperty('--vsText',.2126*Lv[0]+.7152*Lv[1]+.0722*Lv[2]>.25?'#111214':'#fff')}
+    const Lv=mv.slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});const lv=.2126*Lv[0]+.7152*Lv[1]+.0722*Lv[2];T.style.setProperty('--vsText',lv>.25?'#111214':'#fff');T.style.setProperty('--vsCell',lv<=.25&&lv>.17?'color-mix(in srgb,var(--vs) 80%,#000)':'var(--vs)')}
   const np=FP.filter(f=>f.hs!=null).length,sw=c=>`<i style="background:color-mix(in srgb,var(--${c}) ${c==='hi'?28:70}%,transparent)"></i>`;
   const fut=`<span><i style="background:light-dark(#d4d6db,#b9bcc3);box-shadow:inset 0 0 0 1px #9a9ca3"></i>Dates: games still to play</span>`;
   if(sel>=0)document.getElementById('rsK').innerHTML=`<span><i style="background:var(--hi)"></i>${esc(TEAMS[sel])} won</span>`+(vs>=0?`<span><i style="background:var(--vs)"></i>${esc(TEAMS[vs])} won</span><span><i style="background:#fff;box-shadow:inset 0 0 0 1px #9a9ca3"></i>Lost</span>`:`<span><i style="background:#fff;box-shadow:inset 0 0 0 1px #9a9ca3"></i>${esc(TEAMS[sel])} lost</span>`)+fut;
@@ -2036,7 +2059,15 @@ function mapDraw(o){   // o: {col(team) → its dot colour, bold(m) → true for
   svg.querySelectorAll('.ml').forEach(t=>{const d=cl[+t.dataset.k];t.onclick=()=>act(d)});
   return{cl,zoomed:!!MZT,groups:cl.filter(d=>d.grp).length};
 }
+// the map is the slowest chart to draw (about a third of a full redraw on a phone) and sits at the bottom of the page:
+// it is drawn when it comes near the screen, and redrawn after a filter change only then
+let MAPDIRTY=false;
 function map(){
+  if(!D||!GEO)return;
+  const c=document.getElementById('mapCard'),r=c.getBoundingClientRect();
+  if(r.top<innerHeight+800&&r.bottom>-800){MAPDIRTY=false;mapNow()}else MAPDIRTY=true}
+addEventListener('DOMContentLoaded',()=>{const c=document.getElementById('mapCard');if(c&&'IntersectionObserver' in window)new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)&&MAPDIRTY){MAPDIRTY=false;mapNow()}},{rootMargin:'800px 0px'}).observe(c)});
+function mapNow(){
   if(!D||!GEO)return;
   const on=filtOn(),cnt=d3.rollup(P.filter(inScope),v=>v.length,p=>p.t),vsOn=vsLine(),c=m=>d3.sum(m,i=>cnt.get(i)||0);
   // label sides: Aarau's name on the left (Zürich is just to its right); Monthey's under its dot (Vétroz to its right, Geneva to its left);
@@ -2337,6 +2368,9 @@ function plOpen(){
 // ---- next game day: its games, each with both teams' rank, record, last five results, top scorer and their meetings so far ----
 // a card's tint: the home team's colour (chart colour, so lighter in dark mode) at a fixed lightness, keeping its hue and saturation
 const NXT=t=>{const c=d3.hsl(d3.rgb(...rgbOf(TCOL(TCODE[t])))),dk=themeNow()==='dark';c.l=dk?.15:.94;if(!(c.s>0))c.s=0;if(dk)c.s=Math.min(c.s,.4);return c.formatHex()};
+// "Today" / "Tomorrow" for a game's date (the visitor's own clock); the Next games cards are redrawn just after midnight
+const RELDAY=s=>{const f=d3.timeFormat('%Y-%m-%d'),n=new Date();return s===f(n)?'Today':s===f(new Date(n.getFullYear(),n.getMonth(),n.getDate()+1))?'Tomorrow':null};
+(function atMidnight(){const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1,0,0,5);setTimeout(()=>{try{nextGames()}catch(e){}atMidnight()},m-n)})();
 let NXA=null;   // the team whose full list of coming games is open ("See all")
 const DNUM=f=>parseInt(String(f.day||'').replace(/\D/g,''))||0;
 function nextGames(){
@@ -2364,9 +2398,9 @@ function nextGames(){
     return M.length?'Meetings so far: '+M.map(([g,k])=>{const bw=(t,w)=>w?`<b>${esc(TCODE[t])}</b>`:esc(TCODE[t]),t=`${bw(g.h,g.hs>g.as)} ${g.hs}–${g.as} ${bw(g.a,g.as>g.hs)}`;   // the winner's name in bold
       return`<button type="button" class="nxg" data-k="${k}">${t}</button> (${fdate(pdate(g.date))}${g.comp?' · '+esc(g.comp):''})`}).join(', '):'First meeting this season.'};
   // a game's day; an announced game with a window: "Fri 5 or Sat 6 Feb" (two days) or "5–7 Mar (day to be confirmed)"
-  function fdx(f,short){if(!f.date)return'Date to be set';if(!f.d2)return dd(pdate(f.date));const a=pdate(f.date),b=pdate(f.d2);
+  function fdx(f,short){if(!f.date)return'Date to be set';if(!f.d2)return RELDAY(f.date)?(short?RELDAY(f.date).toLowerCase():`<b class="nxday">${RELDAY(f.date)}</b>`):dd(pdate(f.date));const a=pdate(f.date),b=pdate(f.d2);
     return (b-a)<=864e5*1.5?`${d3.timeFormat('%a %-d')(a)} or ${dd(b)}`:`${a.getDate()}–${d3.timeFormat('%-d %b')(b)}${short?'':' (day to be confirmed)'}`}
-  document.getElementById('nxMo').innerHTML='';
+  document.getElementById('nxMo').innerHTML='';document.getElementById('nxCal').hidden=true;
   if(!G.length){const cn=LG?'':CUPS.find(c=>c.key===cm)?.comp||'cup';document.getElementById('nxH').textContent=TM?`Next games: ${TEAMS[sel]}`:'Next games';
     document.getElementById('nxS').textContent=TM?`No more ${cn?cn+' ':''}games scheduled for this team yet.`:`No ${cn} game between two teams of the league scheduled yet.`;document.getElementById('nxG').innerHTML='';card.hidden=false;return}
   const Gd=G.filter(f=>f.date),nT=G.length-Gd.length,ds=[...new Set(Gd.map(f=>fdx(f,1)))];
@@ -2377,6 +2411,9 @@ function nextGames(){
   card.querySelectorAll('.nxt').forEach(b=>b.onclick=()=>pickTeam(+b.dataset.t));
   card.querySelectorAll('.nxpb').forEach(b=>b.onclick=()=>{PLZ=+b.dataset.pi;plOpen()});
   card.querySelectorAll('.nxg').forEach(b=>b.onclick=()=>gmOpen(GK(b.dataset.k)));
+  // a team selected: its calendar file (rebuilt by each refresh): subscribe in a calendar app (follows date changes) or download it
+  {const c=document.getElementById('nxCal');c.hidden=!TM;if(TM){const u=new URL('cal/'+TCODE[sel]+'.ics',location.href),ic='<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M1.5 6.5h13M5 1v3M11 1v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+    c.innerHTML=`<span>${esc(TEAMS[sel])}’s games in your calendar:</span><a href="${u.href.replace(/^https?:/,'webcal:')}" title="Your calendar app follows date and time changes">${ic}Subscribe</a><a href="${u.href}" download="${TCODE[sel]}.ics" title="A copy of the games as they are today">${ic}Download (.ics)</a>`}}
   // a team's next 4 games; "See all" opens every game still to play, those without a date at the end
   if(TM&&ALL.length>4){const mo=document.getElementById('nxMo'),op=NXA===sel;mo.innerHTML=`<button type="button" class="rsmore" aria-expanded="${op}">${op?'Show fewer':`See all ${ALL.length} games`}</button>`;
     mo.firstChild.onclick=()=>{NXA=op?null:sel;nextGames();if(op)card.scrollIntoView({block:'nearest'})}}
@@ -2408,7 +2445,7 @@ function highs(){
     // a team (or two) selected: one line per team in each record card, in its colour; the better team in bold
     const won=(f,t)=>(f.h===t)===(f.hs>f.as),mine=t=>FIX.filter(f=>f.hs!=null&&(f.h===t||f.a===t));
     const recT=(lab,fn)=>{const L=SELT.map(t=>({t,...(fn(t)||{v:null})})),bv=d3.max(L,x=>x.v);
-      return`<div class="hirc"><span class="hil">${lab}</span>${L.map(x=>`<div class="hitr${x.v!=null&&x.v===bv?' best':''}"${tint(x.t)}><span class="hitn">${LOGO(x.t)}${esc(TEAMS[x.t])}</span><b class="hiv">${x.v==null?'–':x.d}</b>${x.txt?`<span class="hid">${x.txt}</span>`:''}</div>`).join('')}</div>`};
+      return`<div class="hirc"><span class="hil">${lab}</span>${L.map(x=>`<div class="hitr${x.v!=null&&x.v===bv?' best':''}"${tint(x.t)}><span class="hitn" title="${esc(TEAMS[x.t])}">${LOGO(x.t)}${esc(TCODE[x.t])}</span><b class="hiv">${x.v==null?'–':x.d}</b>${x.txt?`<span class="hid">${x.txt}</span>`:''}</div>`).join('')}</div>`};
     const perT={
       big:t=>{const f=mine(t).filter(f=>won(f,t)).sort((a,b)=>Math.abs(b.hs-b.as)-Math.abs(a.hs-a.as))[0];return f&&{v:Math.abs(f.hs-f.as),d:'+'+Math.abs(f.hs-f.as),txt:gl(f)}},
       most:t=>{const f=mine(t).sort((a,b)=>(b.h===t?b.hs:b.as)-(a.h===t?a.hs:a.as))[0];return f&&{v:f.h===t?f.hs:f.as,d:f.h===t?f.hs:f.as,txt:gl(f)}},
@@ -2418,10 +2455,10 @@ function highs(){
     if(SELT.length)h+=`<h3 class="gmhd">Teams: season records</h3><div class="hirs">`+recT('Biggest win',perT.big)+recT('Most points in a game',perT.most)+recT('Best quarter',perT.qs)+recT('Best shooting game',perT.fg)+recT('Longest winning streak',perT.st)+'</div>';
     else h+=`<h3 class="gmhd">Teams: season records</h3><div class="hirs">`+
       (big?rec('Biggest win',`+${Math.abs(big.hs-big.as)}`,gl(big)):'')+
-      (most?rec('Most points in a game',most[2],`${LOGO(most[1])}${esc(TEAMS[most[1]])}: ${gl(most[0])}`):'')+
-      (qs?rec('Best quarter',qs.v,`${LOGO(qs.t)}${esc(TEAMS[qs.t])}, ${qs.i<4?'Q'+(qs.i+1):'overtime'}: ${gl(qs.f)}`):'')+
-      (fg&&fgf?rec('Best shooting game',f1(fg.fg[0]/fg.fg[1]*100)+'%',`${LOGO(fg.t)}${esc(TEAMS[fg.t])}, ${fg.fg[0]}/${fg.fg[1]}: ${gl(fgf)}`):'')+
-      (st&&st.best?rec('Longest winning streak',st.best,`${LOGO(st.t)}${esc(TEAMS[st.t])}${st.on?' (still going)':''}`):'')+'</div>';
+      (most?rec('Most points in a game',most[2],`${LOGO(most[1])}${esc(TCODE[most[1]])}: ${gl(most[0])}`):'')+
+      (qs?rec('Best quarter',qs.v,`${LOGO(qs.t)}${esc(TCODE[qs.t])}, ${qs.i<4?'Q'+(qs.i+1):'overtime'}: ${gl(qs.f)}`):'')+
+      (fg&&fgf?rec('Best shooting game',f1(fg.fg[0]/fg.fg[1]*100)+'%',`${LOGO(fg.t)}${esc(TCODE[fg.t])}, ${fg.fg[0]}/${fg.fg[1]}: ${gl(fgf)}`):'')+
+      (st&&st.best?rec('Longest winning streak',st.best,`${LOGO(st.t)}${esc(TCODE[st.t])}${st.on?' (still going)':''}`):'')+'</div>';
   }
   document.getElementById('hiS').textContent=`${plMode()?flabel():sel>=0?TEAMS[sel]+(vs>=0?' and '+TEAMS[vs]:''):'All teams'}: the best single-game figures so far this season.`;
   document.getElementById('hiC').innerHTML=h;

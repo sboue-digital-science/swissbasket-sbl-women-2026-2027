@@ -1,0 +1,215 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//sboue-digital-science//basketball dashboards//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:GC Zürich – SB League Women 2026-27
+X-WR-TIMEZONE:Europe/Zurich
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VTIMEZONE
+TZID:Europe/Zurich
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+TZNAME:CEST
+DTSTART:19700329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+TZNAME:CET
+DTSTART:19701025T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:GC-SB League Women-Day 1-ELF-GC
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20260927T130000
+DURATION:PT2H
+SUMMARY:BCF Elfic Fribourg vs GC Zürich 86–60 (SB League Women\, Day 1)
+LOCATION:Fribourg
+DESCRIPTION:SB League Women\, Day 1\nStats: https://sboue-digital-science.
+ github.io/swissbasket-sbl-women-2026-2027/?team=gc-zurich
+END:VEVENT
+BEGIN:VEVENT
+UID:GC-SB League Women-Day 3-ESP-GC
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261003T173000
+DURATION:PT2H
+SUMMARY:Espérance Sportive Pully vs GC Zürich 80–100 (SB League Women\
+ , Day 3)
+LOCATION:Pully
+DESCRIPTION:SB League Women\, Day 3\nStats: https://sboue-digital-science.
+ github.io/swissbasket-sbl-women-2026-2027/?team=gc-zurich
+END:VEVENT
+BEGIN:VEVENT
+UID:GC-SB League Women-Day 2-GC-BAD
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261006T200000
+DURATION:PT2H
+SUMMARY:GC Zürich vs Baden Basket 54 56–98 (SB League Women\, Day 2)
+LOCATION:Zürich
+DESCRIPTION:SB League Women\, Day 2\nStats: https://sboue-digital-science.
+ github.io/swissbasket-sbl-women-2026-2027/?team=gc-zurich
+END:VEVENT
+BEGIN:VEVENT
+UID:GC-SB League Women-Day 5-GC-GEN
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261011T160000
+DURATION:PT2H
+SUMMARY:GC Zürich vs Ravens de Genève LPLO 69–92 (SB League Women\, Da
+ y 5)
+LOCATION:Zürich
+DESCRIPTION:SB League Women\, Day 5\nStats: https://sboue-digital-science.
+ github.io/swissbasket-sbl-women-2026-2027/?team=gc-zurich
+END:VEVENT
+BEGIN:VEVENT
+UID:GC-SB League Women-Day 6-NBF-GC
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261018T160000
+DURATION:PT2H
+SUMMARY:Nyon Basket Féminin vs GC Zürich 87–72 (SB League Women\, Day 
+ 6)
+LOCATION:Nyon
+DESCRIPTION:SB League Women\, Day 6\nStats: https://sboue-digital-science.
+ github.io/swissbasket-sbl-women-2026-2027/?team=gc-zurich
+END:VEVENT
+BEGIN:VEVENT
+UID:GC-SB League Women-Day 8-GC-AKA
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261022T200000
+DURATION:PT2H
+SUMMARY:GC Zürich vs BC Alte Kanti Aarau 59–53 (SB League Women\, Day 8
+ )
+LOCATION:Zürich
+DESCRIPTION:SB League Women\, Day 8\nStats: https://sboue-digital-science.
+ github.io/swissbasket-sbl-women-2026-2027/?team=gc-zurich
+END:VEVENT
+BEGIN:VEVENT
+UID:GC-SB League Women-Day 7-HEL-GC
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261025T160000
+DURATION:PT2H
+SUMMARY:Hélios VS Basket vs GC Zürich 74–82 (SB League Women\, Day 7)
+LOCATION:Vétroz
+DESCRIPTION:SB League Women\, Day 7\nStats: https://sboue-digital-science.
+ github.io/swissbasket-sbl-women-2026-2027/?team=gc-zurich
+END:VEVENT
+BEGIN:VEVENT
+UID:GC-SB League Women-Day 9-GC-TTT
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261107T173000
+DURATION:PT2H
+SUMMARY:GC Zürich vs BBC Troistorrents-Chablais 77–60 (SB League Women\
+ , Day 9)
+LOCATION:Zürich
+DESCRIPTION:SB League Women\, Day 9\nStats: https://sboue-digital-science.
+ github.io/swissbasket-sbl-women-2026-2027/?team=gc-zurich
+END:VEVENT
+BEGIN:VEVENT
+UID:GC-PBSC-Round of 16-BC Arlesheim-GC
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261118T203000
+DURATION:PT2H
+SUMMARY:BC Arlesheim vs GC Zürich 58–68 (PBSC\, Round of 16)
+DESCRIPTION:PBSC\, Round of 16\nStats: https://sboue-digital-science.githu
+ b.io/swissbasket-sbl-women-2026-2027/?team=gc-zurich
+END:VEVENT
+BEGIN:VEVENT
+UID:GC-SB League Women-Day 10-AKA-GC
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261126T203000
+DURATION:PT2H
+SUMMARY:BC Alte Kanti Aarau vs GC Zürich 75–82 (SB League Women\, Day 1
+ 0)
+LOCATION:Aarau
+DESCRIPTION:SB League Women\, Day 10\nStats: https://sboue-digital-science
+ .github.io/swissbasket-sbl-women-2026-2027/?team=gc-zurich
+END:VEVENT
+BEGIN:VEVENT
+UID:GC-SB League Women-Day 11-GC-ELF
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261206T130000
+DURATION:PT2H
+SUMMARY:GC Zürich vs BCF Elfic Fribourg 66–75 (SB League Women\, Day 11
+ )
+LOCATION:Zürich
+DESCRIPTION:SB League Women\, Day 11\nStats: https://sboue-digital-science
+ .github.io/swissbasket-sbl-women-2026-2027/?team=gc-zurich
+END:VEVENT
+BEGIN:VEVENT
+UID:GC-SB League Women-Day 12-TTT-GC
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261212T173000
+DURATION:PT2H
+SUMMARY:BBC Troistorrents-Chablais vs GC Zürich 73–82 (SB League Women\
+ , Day 12)
+LOCATION:Monthey
+DESCRIPTION:SB League Women\, Day 12\nStats: https://sboue-digital-science
+ .github.io/swissbasket-sbl-women-2026-2027/?team=gc-zurich
+END:VEVENT
+BEGIN:VEVENT
+UID:GC-SB League Women-Day 13-GC-HEL
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20261220T130000
+DURATION:PT2H
+SUMMARY:GC Zürich vs Hélios VS Basket (SB League Women\, Day 13)
+LOCATION:Zürich
+DESCRIPTION:SB League Women\, Day 13\nStats: https://sboue-digital-science
+ .github.io/swissbasket-sbl-women-2026-2027/?team=gc-zurich
+END:VEVENT
+BEGIN:VEVENT
+UID:GC-SB League Women-Day 14-BAD-GC
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20270108T203000
+DURATION:PT2H
+SUMMARY:Baden Basket 54 vs GC Zürich (SB League Women\, Day 14)
+LOCATION:Baden
+DESCRIPTION:SB League Women\, Day 14\nStats: https://sboue-digital-science
+ .github.io/swissbasket-sbl-women-2026-2027/?team=gc-zurich
+END:VEVENT
+BEGIN:VEVENT
+UID:GC-SB League Women-Day 15-GEN-GC
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20270110T160000
+DURATION:PT2H
+SUMMARY:Ravens de Genève LPLO vs GC Zürich (SB League Women\, Day 15)
+LOCATION:Geneva
+DESCRIPTION:SB League Women\, Day 15\nStats: https://sboue-digital-science
+ .github.io/swissbasket-sbl-women-2026-2027/?team=gc-zurich
+END:VEVENT
+BEGIN:VEVENT
+UID:GC-SB League Women-Day 16-GC-NBF
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20270117T160000
+DURATION:PT2H
+SUMMARY:GC Zürich vs Nyon Basket Féminin (SB League Women\, Day 16)
+LOCATION:Zürich
+DESCRIPTION:SB League Women\, Day 16\nStats: https://sboue-digital-science
+ .github.io/swissbasket-sbl-women-2026-2027/?team=gc-zurich
+END:VEVENT
+BEGIN:VEVENT
+UID:GC-SB League Women-Day 18-GC-ESP
+DTSTAMP:20261218T000000Z
+DTSTART;TZID=Europe/Zurich:20270130T173000
+DURATION:PT2H
+SUMMARY:GC Zürich vs Espérance Sportive Pully (SB League Women\, Day 18)
+LOCATION:Zürich
+DESCRIPTION:SB League Women\, Day 18\nStats: https://sboue-digital-science
+ .github.io/swissbasket-sbl-women-2026-2027/?team=gc-zurich
+END:VEVENT
+BEGIN:VEVENT
+UID:GC-PBSC-Quarter-final D-GC-HEL
+DTSTAMP:20261218T000000Z
+DTSTART;VALUE=DATE:20270205
+DTEND;VALUE=DATE:20270207
+SUMMARY:GC Zürich vs Hélios VS Basket (PBSC\, Quarter-final D)
+LOCATION:Zürich
+DESCRIPTION:PBSC\, Quarter-final D\nDay to be confirmed within these dates
+ .\nStats: https://sboue-digital-science.github.io/swissbasket-sbl-women-2
+ 026-2027/?team=gc-zurich
+END:VEVENT
+END:VCALENDAR
