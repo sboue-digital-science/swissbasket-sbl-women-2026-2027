@@ -1558,6 +1558,7 @@ function playoffs(){
 // Rounds as columns; each round's games are ordered so the two feeding the same next game sit together (the draw is made
 // round by round, so this is known only once the next game is scheduled). Rounds not drawn yet: empty slots with their dates.
 // Clubs from other leagues: name only, in grey. A score opens the game details; a team of the league, a click selects it.
+const CUPALL={};   // cups whose full bracket was asked for ("View all games"), for the current team selection
 function cups(){
   for(const [key,cid,sid,lid] of [['sbl','cupSCard','cupSS','cupSL'],['pbsc','cupPCard','cupPS','cupPL']]){
     const card=document.getElementById(cid),c=CUPS.find(x=>x.key===key);
@@ -1577,7 +1578,7 @@ function cups(){
     cols.forEach((x,i)=>{while(x.length<R[i].n)x.push(null)});
     // a team (or two) selected: only the games on its way are shown, the others folded to "…"; only its rows in colour.
     // A slot still to be played stays when a selected team can still reach it. Teams not in this cup: the full bracket, without colours.
-    const SELT=[S.team,S.vs].filter(t=>t>=0),has=f=>!!f&&SELT.some(t=>f.h===t||f.a===t),SM=SELT.length>0,IN=SM&&G.some(has);
+    const SELT=[S.team,S.vs].filter(t=>t>=0),has=f=>!!f&&SELT.some(t=>f.h===t||f.a===t),SM=SELT.length>0,SK=SELT.join('-'),IN0=SM&&G.some(has),IN=IN0&&CUPALL[key]!==SK;   // IN: games folded
     const rel=cols.map(c=>c.map(()=>false));
     if(IN)cols.forEach((c,i)=>c.forEach((f,k)=>{if(f){rel[i][k]=has(f);return}if(!i)return;
       rel[i][k]=[0,1].some(j=>{const g=cols[i-1][2*k+j];if(!rel[i-1][2*k+j])return false;if(!g||win(g)==null)return true;const wt=win(g)?g.a:g.h;return SELT.includes(wt)})}));
@@ -1606,11 +1607,13 @@ function cups(){
       return`<div class="bkcol${i&&drawn(i)?' bkin':''}${last?'':' bkout'}"><div class="bkh">${esc(R[i].rd)}</div><div class="bkrd">`+
         (i===n-1?items.join(''):d3.range(0,items.length,2).map(j=>`<div class="bkpair">${items.slice(j,j+2).join('')}</div>`).join(''))+`</div></div>`};
     const el=document.getElementById(lid);
-    el.innerHTML=`<div class="bk${SM?' bksel':''}" style="--bkn:${n+(champ?1:0)}">${R.map((_,i)=>col(i)).join('')}${champ}</div>`;
+    el.innerHTML=`<div class="bk${SM?' bksel':''}" style="--bkn:${n+(champ?1:0)}">${R.map((_,i)=>col(i)).join('')}${champ}</div>`+
+      (IN0?`<button type="button" class="rsmore cupall" aria-expanded="${!IN}">${IN?'View all games':`Show only ${SELT.length>1?'their':TEAMS[SELT[0]]+'’s'} games`}</button>`:'');
+    {const b=el.querySelector('.cupall');if(b)b.onclick=()=>{CUPALL[key]=IN?SK:null;cups();if(!IN)card.scrollIntoView({block:'nearest'})}}
     el.querySelectorAll('.bkt[data-t]').forEach(r=>{r.style.cursor='pointer';r.onclick=()=>pickTeam(+r.dataset.t)});
     el.querySelectorAll('.nxg').forEach(b=>b.onclick=()=>gmOpen(GK(b.dataset.k)));
     const nt=new Set(G.flatMap(f=>[tk(f,0),tk(f,1)])).size,ours=new Set(G.flatMap(f=>[f.h,f.a]).filter(t=>t>=0)).size;
-    document.getElementById(sid).textContent=`${key==='pbsc'?`Main phase: ${nt} teams, ${ours} of them from the SB League Women (clubs from other leagues in grey). `:''}${R.map(r=>r.rd).join(', then ')}. ${IN?`Only the games on ${SELT.length>1?'the way of '+TEAMS[SELT[0]]+' and '+TEAMS[SELT[1]]:TEAMS[SELT[0]]+'’s way'}; the others are folded (…). `:SM?`${SELT.map(t=>TEAMS[t]).join(' and ')} ${SELT.length>1?'are':'is'} not in this cup. `:''}${TAPC()} a score for the game details, a team of the league to select it.`;
+    document.getElementById(sid).textContent=`${key==='pbsc'?`Main phase: ${nt} teams, ${ours} of them from the SB League Women (clubs from other leagues in grey). `:''}${R.map(r=>r.rd).join(', then ')}. ${IN0&&!IN?`All the games, ${SELT.map(t=>TEAMS[t]).join(' and ')} in colour. `:IN?`Only the games on ${SELT.length>1?'the way of '+TEAMS[SELT[0]]+' and '+TEAMS[SELT[1]]:TEAMS[SELT[0]]+'’s way'}; the others are folded (…). `:SM?`${SELT.map(t=>TEAMS[t]).join(' and ')} ${SELT.length>1?'are':'is'} not in this cup. `:''}${TAPC()} a score for the game details, a team of the league to select it.`;
   }
 }
 // ---- head-to-head record: shown only in comparison view (team and "Compare with" both chosen in the filters) ----
