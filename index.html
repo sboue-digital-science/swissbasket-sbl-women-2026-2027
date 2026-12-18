@@ -972,7 +972,7 @@ function initShare(){
 const DEM={ANG:'Angolan',CUB:'Cuban',RUS:'Russian',TAN:'Tanzanian',ALB:'Albanian',ALG:'Algerian',ARG:'Argentine',AUS:'Australian',AUT:'Austrian',AZE:'Azerbaijani',BEL:'Belgian',BEN:'Beninese',BIH:'Bosnian',BLR:'Belarusian',BRA:'Brazilian',BUL:'Bulgarian',CAN:'Canadian',CGO:'Congolese',CIV:'Ivorian',CMR:'Cameroonian',COD:'Congolese (DR Congo)',CRO:'Croatian',CYP:'Cypriot',CZE:'Czech',DEN:'Danish',DOM:'Dominican',EGY:'Egyptian',ENG:'English',ESP:'Spanish',EST:'Estonian',FIN:'Finnish',FRA:'French',GBR:'British',GBS:'Bissau-Guinean',GER:'German',GHA:'Ghanaian',GRE:'Greek',GUI:'Guinean',HUN:'Hungarian',IRL:'Irish',ISR:'Israeli',ITA:'Italian',JPN:'Japanese',KOS:'Kosovar',LAT:'Latvian',LTU:'Lithuanian',LUX:'Luxembourgish',MAR:'Moroccan',MEX:'Mexican',MLI:'Malian',MNE:'Montenegrin',NED:'Dutch',NGR:'Nigerian',NZL:'New Zealand',POL:'Polish',POR:'Portuguese',ROU:'Romanian',SEN:'Senegalese',SLO:'Slovenian',SRB:'Serbian',SSD:'South Sudanese',SUD:'Sudanese',SUI:'Swiss',SVK:'Slovak',SWE:'Swedish',TUR:'Turkish',UKR:'Ukrainian',USA:'American',VEN:'Venezuelan'};
 let HDEF='';
 function headline(){
-  const ev='SB League Women 2026-27'+(S.part!=='all'?' '+PNAME[S.part]:''),pl=S.cit||S.pos!=='A'||S.age||S.ch||S.yc,stgA={1:'qualifier-only ',2:PO?'main-stage-only ':'main-stage ',3:'play-off '}[S.stg]||'';
+  const ev='SB League Women 2026-27'+(S.part!=='all'?' '+PNAME[S.part]:''),pl=S.cit||S.pos!=='A'||S.age||S.ch||S.yc||S.q,stgA={1:'qualifier-only ',2:PO?'main-stage-only ':'main-stage ',3:'play-off '}[S.stg]||'';
   // comparison mode: "BCF Elfic Fribourg vs Baden Basket 54"
   const teams=S.team>=0?TEAMS[S.team]+(vsLine()?' vs '+TEAMS[S.vs]:''):(S.stg||S.lc)?`${stgA}teams${S.lc?' in '+(CN[S.lc]||S.lc):''}`:'';
   let t;
@@ -982,7 +982,7 @@ function headline(){
   else if(!pl&&S.team>=0)t=`See how ${teams} ${vsLine()?'are':'is'} doing in ${ev}`;
   else{
     const noun={A:'players',G:'guards',F:'forwards',C:'centers',U:'players'}[S.pos];
-    let sub=(S.cit&&DEM[S.cit]?DEM[S.cit]+' ':'')+noun+(S.age?` aged ${S.age}–${S.age+4}`:'')+(S.pos==='U'?' with no listed position':'')+(S.cit&&!DEM[S.cit]?` with ${CN[S.cit]||S.cit} citizenship`:'')+(S.ch?(S.ch==='y'?' trained in Switzerland':' not trained in Switzerland'):'')+(S.yc?' '+ycTxt():'');
+    let sub=(S.cit&&DEM[S.cit]?DEM[S.cit]+' ':'')+noun+(S.age?` aged ${S.age}–${S.age+4}`:'')+(S.pos==='U'?' with no listed position':'')+(S.cit&&!DEM[S.cit]?` with ${CN[S.cit]||S.cit} citizenship`:'')+(S.ch?(S.ch==='y'?' trained in Switzerland':' not trained in Switzerland'):'')+(S.yc?' '+ycTxt():'')+(S.q?` matching “${document.getElementById('fQ').value.trim()}”`:'');   // the name filter too
     if(!pl)sub=teams;else if(teams)sub+=' at '+teams;
     t=`See how ${sub} are doing in ${ev}`;
   }
@@ -2364,14 +2364,14 @@ function nextGames(){
     return M.length?'Meetings so far: '+M.map(([g,k])=>{const bw=(t,w)=>w?`<b>${esc(TCODE[t])}</b>`:esc(TCODE[t]),t=`${bw(g.h,g.hs>g.as)} ${g.hs}–${g.as} ${bw(g.a,g.as>g.hs)}`;   // the winner's name in bold
       return`<button type="button" class="nxg" data-k="${k}">${t}</button> (${fdate(pdate(g.date))}${g.comp?' · '+esc(g.comp):''})`}).join(', '):'First meeting this season.'};
   // a game's day; an announced game with a window: "Fri 5 or Sat 6 Feb" (two days) or "5–7 Mar (day to be confirmed)"
-  function fdx(f,short){if(!f.date)return'Date TBC';if(!f.d2)return dd(pdate(f.date));const a=pdate(f.date),b=pdate(f.d2);
+  function fdx(f,short){if(!f.date)return'Date to be set';if(!f.d2)return dd(pdate(f.date));const a=pdate(f.date),b=pdate(f.d2);
     return (b-a)<=864e5*1.5?`${d3.timeFormat('%a %-d')(a)} or ${dd(b)}`:`${a.getDate()}–${d3.timeFormat('%-d %b')(b)}${short?'':' (day to be confirmed)'}`}
   document.getElementById('nxMo').innerHTML='';
   if(!G.length){const cn=LG?'':CUPS.find(c=>c.key===cm)?.comp||'cup';document.getElementById('nxH').textContent=TM?`Next games: ${TEAMS[sel]}`:'Next games';
     document.getElementById('nxS').textContent=TM?`No more ${cn?cn+' ':''}games scheduled for this team yet.`:`No ${cn} game between two teams of the league scheduled yet.`;document.getElementById('nxG').innerHTML='';card.hidden=false;return}
   const Gd=G.filter(f=>f.date),nT=G.length-Gd.length,ds=[...new Set(Gd.map(f=>fdx(f,1)))];
   document.getElementById('nxH').textContent=TM?`Next games: ${TEAMS[sel]}`:'Next games';
-  document.getElementById('nxS').textContent=`${G.length} game${G.length>1?'s':''}, ${TM?(Gd.length?`${Gd.length>1?'from':'on'} ${ds[0]}${Gd.length>1?' to '+ds[ds.length-1]:''}`:'')+(nT?`${Gd.length?', and ':''}${nT} with the date to be confirmed`:''):ds.length>1?ds.slice(0,-1).join(', ')+' and '+ds[ds.length-1]:ds[0]}. Rank, record and last five results of each team, its top scorer (points per game) and the teams’ meetings so far.`;
+  document.getElementById('nxS').textContent=`${G.length} game${G.length>1?'s':''}, ${TM?(Gd.length?`${Gd.length>1?'from':'on'} ${ds[0]}${Gd.length>1?' to '+ds[ds.length-1]:''}`:'')+(nT?`${Gd.length?', and ':''}${nT} with the date to be set`:''):ds.length>1?ds.slice(0,-1).join(', ')+' and '+ds[ds.length-1]:ds[0]}. Rank, record and last five results of each team, its top scorer (points per game) and the teams’ meetings so far.`;
   document.getElementById('nxG').innerHTML=(TM?G:G.sort((a,b)=>mine(b)-mine(a)||tsort(a,b))).map(f=>`<div class="nxm${mine(f)&&!TM?' on':''}"${TSEL[TCODE[f.h]]&&!f.venue?` style="background:${NXT(f.h)}"`:''}><div class="nxw">${f.comp?CUPB(f)+(f.rd?' '+esc(f.lab?f.rd.replace(/s$/,'')+' '+f.lab:f.rd):'')+' · ':f.day?`<span class="cupb">${esc(f.day)}</span> `:''}${fdx(f)}${f.tm?' · '+f.tm:''} · ${f.venue?'in '+esc(f.venue):'at '+esc(TEAMS[f.h])}${GLKS(f)?' '+GLKS(f):''}</div>
     <div class="nxv">${side(f.h)}<span class="nxvs" aria-hidden="true">vs</span>${side(f.a)}</div><div class="nxh">${h2h(f)}</div></div>`).join('');
   card.querySelectorAll('.nxt').forEach(b=>b.onclick=()=>pickTeam(+b.dataset.t));
