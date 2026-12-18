@@ -28,7 +28,7 @@ const roster = [...list.matchAll(/<PlayerTeam ([^>]*)>([\s\S]*?)<\/PlayerTeam>/g
 }).filter(p => p.id);
 if (!roster.length) throw new Error('Player list is empty — the feed may have changed.');
 // Players missing from the site's list but playing in SBL (profile id from their swiss.basketball page, ?pid=…)
-const EXTRA_IDS = ['112234' /* Louise Forsyth, Hélios VS Basket */, ...(process.env.SBL_EXTRA_IDS || '').split(',').map(s => s.trim()).filter(Boolean)];
+const EXTRA_IDS = ['112234' /* Louise Forsyth, Hélios VS Basket */, '130561' /* Alexis Whitfield, BCF Elfic Fribourg (from Dec 2026) */, ...(process.env.SBL_EXTRA_IDS || '').split(',').map(s => s.trim()).filter(Boolean)];
 for (const id of EXTRA_IDS) if (!roster.some(p => p.id === id)) roster.push({ id, teams: [], extra: true });
 console.log(`Player list: ${roster.length} players`);
 
