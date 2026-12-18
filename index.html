@@ -1020,7 +1020,12 @@ document.querySelectorAll('#snav a').forEach(a=>a.onclick=e=>{e.preventDefault()
   const y=t.getBoundingClientRect().top+scrollY-document.getElementById('fbar').offsetHeight-10;scrollTo({top:y,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
 addEventListener('scroll',()=>{const off=document.getElementById('fbar').offsetHeight+40;let cur=null;
   document.querySelectorAll('#snav a:not([hidden])').forEach(a=>{const t=document.querySelector(a.getAttribute('href'));if(t&&t.getBoundingClientRect().top<=off)cur=a});
-  document.querySelectorAll('#snav a').forEach(a=>a.classList.toggle('cur',a===cur))},{passive:true});
+  document.querySelectorAll('#snav a').forEach(a=>a.classList.toggle('cur',a===cur));
+  // the bar follows the page: when the highlighted section is out of sight in the bar (phones, narrow windows), slide it into view
+  {const n=document.getElementById('snav');if(cur&&cur!==SNAVCUR&&!SNAVTOUCH){const l=cur.offsetLeft-n.offsetLeft,r=l+cur.offsetWidth;if(l<n.scrollLeft||r>n.scrollLeft+n.clientWidth)n.scrollTo({left:Math.max(0,l-(n.clientWidth-cur.offsetWidth)/2),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}SNAVCUR=cur}
+},{passive:true});
+// while a finger is on the section bar, it is not moved for the visitor
+let SNAVCUR=null,SNAVTOUCH=false;{const n=document.getElementById('snav');n.addEventListener('touchstart',()=>SNAVTOUCH=true,{passive:true});n.addEventListener('touchend',()=>setTimeout(()=>SNAVTOUCH=false,600),{passive:true})}
 // text under the chart titles. Each chart writes one paragraph (kept hidden as the source); it is shown in three parts:
 // the description (first sentence, one line), the instructions (sentences starting with Click, Hover, Select …; in ochre with a pointer)
 // and the explanations (everything else; in a tinted panel opened by "How to read this", which hides when there is nothing more to read)
