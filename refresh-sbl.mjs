@@ -337,7 +337,7 @@ async function cupGames(TEAMS) {
   const CUPS = [
     { key: 'sbl', comp: 'SBL Cup', url: 'https://basketplan.ch/showLeagueSchedule.do?federationId=12&seasonId=31&cateCode=L14&sex=F&leagueHoldingId=11675&runde=&matchDays=', keep: t => /\bcup\b/i.test(t) && !/friendl/i.test(t),
       dates: { Final: { from: '2027-01-24', venue: 'Montreux' } } },   // rounds announced before basketplan lists them: dates and venue
-    { key: 'pbsc', comp: 'Swiss Cup', url: 'https://basketplan.ch/showLeagueSchedule.do?federationId=11&seasonId=31&cateCode=C&sex=F&leagueHoldingId=11650&runde=&matchDays=', keep: t => /swiss cup/i.test(t) && !/prelim|friendl/i.test(t),
+    { key: 'pbsc', comp: 'PBSC', url: 'https://basketplan.ch/showLeagueSchedule.do?federationId=11&seasonId=31&cateCode=C&sex=F&leagueHoldingId=11650&runde=&matchDays=', keep: t => /swiss cup/i.test(t) && !/prelim|friendl/i.test(t),
       // the draw, when announced before basketplan lists the games: each round's games in bracket order (with their letter),
       // 'tree' = that round pairs the winners of consecutive games of the round before (here A v B, then D v C)
       draw: { 'Quarter-finals': { labels: ['A', 'B', 'D', 'C'], games: [['Ravens de Genève LPLO', 'BC Alte Kanti Aarau'], ['BBC Troistorrents-Chablais', 'Baden Basket 54'],

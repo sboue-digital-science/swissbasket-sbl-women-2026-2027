@@ -495,7 +495,7 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
     <span class="fgh" id="fghT">Teams</span>
     <label>Team<select id="fTeam"><option value="-1">All teams</option></select></label>
     <label id="fVsL" hidden>Compare with<select id="fVsF"></select></label>
-    <label id="fCompL">Competition<select id="fComp"><option value="all">All competitions</option><option value="league">SB League Women</option><option value="sbl">SBL Cup</option><option value="pbsc">Swiss Cup</option></select></label>
+    <label id="fCompL">Competition<select id="fComp"><option value="all">All competitions</option><option value="league">SB League Women</option><option value="sbl">SBL Cup</option><option value="pbsc">PBSC</option></select></label>
     <label id="fPartL">Season part<select id="fPart"><option value="all">All</option><option value="pre">Preliminary phase</option><option value="po">Play-offs</option></select></label>
     <label hidden>Competition stage<select id="fStg"><option value="">All stages</option><option value="1">Qualifiers only</option><option value="2">Main stage</option><option value="3">Play-offs</option></select></label>
     <label hidden>League country<select id="fLc"><option value="">All countries</option></select></label>
@@ -509,7 +509,7 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
     <label class="gpl"><span>Minimum games: <b id="fGpV">0</b></span><input type="range" id="fGp" min="0" max="10" step="1" value="0" aria-label="Minimum number of games played (0 includes players listed for a game who have not played yet)"></label>
 
     <button id="fClr" class="clr" type="button">Clear filters</button>
-</div><nav class="wrap snav" id="snav" aria-label="Sections"><a href="#nxCard">Next games</a><a href="#raceCard">Standings</a><a href="#resCard">Results</a><a href="#poCard">Play-offs</a><a href="#cupSCard">SBL Cup</a><a href="#cupPCard">Swiss Cup</a><a href="#teamCards">Teams</a><a href="#sitCard">Situations</a><a href="#qCard">Quarters</a><a href="#fmCard">Form</a><a href="#szCard">Shooting</a><a href="#profCard">Profile</a><a href="#trCard">Share of team</a><a href="#stCard">Players</a><a href="#hiCard">Highs</a><a href="#mapCard">Map</a></nav></div>
+</div><nav class="wrap snav" id="snav" aria-label="Sections"><a href="#nxCard">Next games</a><a href="#raceCard">Standings</a><a href="#resCard">Results</a><a href="#poCard">Play-offs</a><a href="#cupSCard">SBL Cup</a><a href="#cupPCard">PBSC</a><a href="#teamCards">Teams</a><a href="#sitCard">Situations</a><a href="#qCard">Quarters</a><a href="#fmCard">Form</a><a href="#szCard">Shooting</a><a href="#profCard">Profile</a><a href="#trCard">Share of team</a><a href="#stCard">Players</a><a href="#hiCard">Highs</a><a href="#mapCard">Map</a></nav></div>
 
 <!-- key figures row: hidden for now (remove "hidden" to bring it back) -->
 <section class="figband" hidden><div class="wrap figs" id="figs"></div></section>
@@ -554,7 +554,7 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
     <div id="cupSL"></div>
   </div>
   <div class="card cupc" id="cupPCard" hidden>
-    <h2>Patrick Baumann Swiss Cup</h2>
+    <h2>PBSC</h2>
     <p class="sub" id="cupPS"></p>
     <div id="cupPL"></div>
   </div>
@@ -864,7 +864,7 @@ let URLPL=null,URLGM=null,WCB=[];   // a player popup to open from the link, onc
 function fromURL(){
   const q=new URLSearchParams(location.search),g=k=>(q.get(k)||'').trim().toLowerCase(),opt=(id,v)=>[...document.getElementById(id).options].some(o=>o.value===String(v)&&!o.disabled);
   const pt={preliminary:'pre','play-offs':'po',playoffs:'po'}[g('part')];if(pt&&HASPO)S.part=pt;
-  const cp={league:'league','sbl-cup':'sbl','swiss-cup':'pbsc'}[g('competition')];if(cp){S.comp=cp;document.getElementById('fComp').value=cp}
+  const cp={league:'league','sbl-cup':'sbl',pbsc:'pbsc','swiss-cup':'pbsc'}[g('competition')];if(cp){S.comp=cp;document.getElementById('fComp').value=cp}   // swiss-cup: older links
   const gp=g('games');if(/^\d+$/.test(gp))S.gp=+gp;
   const st=+key(STGK,g('stage'));if(st&&(st!==3||PO))S.stg=st;
   const lc=g('league').toUpperCase();if(lc&&TC.includes(lc))S.lc=lc;
@@ -891,7 +891,7 @@ function fromURL(){
 }
 function toURL(){
   const q=new URLSearchParams();
-  if(S.comp!=='all')q.set('competition',{league:'league',sbl:'sbl-cup',pbsc:'swiss-cup'}[S.comp]);
+  if(S.comp!=='all')q.set('competition',{league:'league',sbl:'sbl-cup',pbsc:'pbsc'}[S.comp]);
   if(S.part!=='all')q.set('part',S.part==='po'?'play-offs':'preliminary');
   if(S.team>=0)q.set('team',slug(TEAMS[S.team]));if(S.team>=0&&S.vs>=0)q.set('vs',slug(TEAMS[S.vs]));
   if(S.stg)q.set('stage',STGK[S.stg]);if(S.lc)q.set('league',S.lc);if(S.cit)q.set('citizenship',S.cit);if(S.ch)q.set('trained-in-ch',S.ch==='y'?'yes':'no');if(S.yc)q.set('years-in-club',S.yc);
@@ -1574,7 +1574,7 @@ function compare(){
   document.getElementById('h2S').textContent=`${TEAMS[a]} against ${TEAMS[b]} ${S.part==='all'?'this season':'in the '+PNAME[S.part]}: `+(pl.length?`${w} won, ${pl.length-w} lost`:'not played yet')+(nc?` (cup games included)`:'')+(gs.length>pl.length?`, ${gs.length-pl.length} still to play`:'')+'. Home team first; icons open the box score and the video in a new tab.';
   const tm=(t,c)=>{const n=`<span class="fn">${esc(TEAMS[t])}</span><span class="cd">${esc(TCODE[t])}</span>`;return`<td class="${c}${t===a?' on':''}" title="${esc(TEAMS[t])}">${c==='tA'?n+LOGO(t):LOGO(t)+n}</td>`};
   document.getElementById('h2h').innerHTML=gs.length?gs.map(f=>{const played=f.hs!=null,won=played&&(f.h===a?f.hs>f.as:f.as>f.hs);
-    return`<tr>${HASPO?`<td class="phz"><span class="fn">${f.po?'Playoffs':'Preliminary'}</span><span class="cd">${f.po?'PO':'Prel.'}</span></td>`:''}<td class="hd">${f.d2?`${pdate(f.date).getDate()} or ${fdate(pdate(f.d2))}`:dm(f.date)}${f.comp?` <span class="h2c">${CUPB(f)}</span>`:f.day&&!f.po?` <span class="h2c"><span class="cupb">${esc(f.day)}</span></span>`:''}</td><td class="hm">${f.venue?'Neutral':f.h===a?'Home':'Away'}${f.po?' · '+esc(f.day.replace(/^semi.?finals?$/i,'Semi-final')):''}${f.comp?` · ${CUPB(f)} ${esc(f.rd.replace(/s$/,'')+(f.lab?' '+f.lab:''))}`:f.day&&!f.po?` · <span class="cupb">${esc(f.day)}</span>`:''}</td>${tm(f.h,'tA')}<td class="sc">${played?f.hs+'–'+f.as:'vs'}</td>${tm(f.a,'tB')}<td class="wl">${played?(won?'Won':'Lost'):'To play'}</td><td>${GLKS(f)}</td></tr>`}).join(''):'<tr><td class="empty">No game scheduled between these teams.</td></tr>';
+    return`<tr>${HASPO?`<td class="phz"><span class="fn">${f.po?'Playoffs':'Preliminary'}</span><span class="cd">${f.po?'PO':'Prel.'}</span></td>`:''}<td class="hd">${f.d2?`${pdate(f.date).getDate()} or ${fdate(pdate(f.d2))}`:dm(f.date)}${f.comp?` <span class="h2c">${CUPB(f)}</span>`:f.day&&!f.po?` <span class="h2c"><span class="cupb">${esc(f.day)}</span></span>`:''}</td><td class="hm">${f.venue?'Neutral':f.h===a?'Home':'Away'}${f.po?' · '+esc(f.day.replace(/^semi.?finals?$/i,'Semi-final')):''}${f.comp?` · ${CUPB(f)} ${esc(({'Semi-finals':'1/2','Quarter-finals':'1/4','Round of 16':'1/8','Round of 32':'1/16'}[f.rd]||f.rd)+(f.lab?' '+f.lab:''))}`:f.day&&!f.po?` · <span class="cupb">${esc(f.day)}</span>`:''}</td>${tm(f.h,'tA')}<td class="sc">${played?f.hs+'–'+f.as:'vs'}</td>${tm(f.a,'tB')}<td class="wl">${played?(won?'Won':'Lost'):'To play'}</td><td>${GLKS(f)}</td></tr>`}).join(''):'<tr><td class="empty">No game scheduled between these teams.</td></tr>';
 }
 // ---- team colours (from the clubs' logos and websites; Nyon and Ravens as chosen) ----
 // team values: bench minutes as a %, rotation as a whole number, the rest with one decimal
