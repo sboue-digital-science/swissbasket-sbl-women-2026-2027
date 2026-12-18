@@ -178,7 +178,7 @@ header .tourb{color:#d9a95b}
 .teams{max-height:460px;overflow-y:auto;padding-right:4px}
 /* team cards: radar first, then the tabs and bar list (full row on desktop, stacked on phones) */
 .h2h{border-collapse:collapse;font-size:14.5px;width:auto;max-width:100%;justify-self:start;align-self:start}.h2h td{padding:8px 10px;border-top:1px solid var(--grid);white-space:nowrap;vertical-align:middle}.h2h tr:first-child td{border-top:0}.h2h td:first-child{padding-left:0}
-.h2h .hd,.h2h .hm,.h2h .phz{color:var(--ink2)}.h2h .phz{font-size:12.5px}.h2h .hm{font-size:12.5px}.h2h .tA{text-align:right}.h2h .sc{font-weight:700;text-align:center;font-variant-numeric:tabular-nums}.h2h .on{font-weight:700}.h2h .wl{font-size:12.5px;font-weight:600}
+.h2h .hd,.h2h .hm,.h2h .phz{color:var(--ink2)}.h2h .phz{font-size:12.5px}.h2h .h2c{display:none}.h2h .hm{font-size:12.5px}.h2h .tA{text-align:right}.h2h .sc{font-weight:700;text-align:center;font-variant-numeric:tabular-nums}.h2h .on{font-weight:700}.h2h .wl{font-size:12.5px;font-weight:600}
 .h2h .rgls{margin:0;justify-content:flex-start}/* play-off bracket: one column per round (+ champions), matches spread evenly, lines joining each pair to the next match */
 .bk{display:grid;grid-template-columns:repeat(var(--bkn),minmax(0,1fr));gap:0 40px;align-items:stretch}
 .bkcol{display:flex;flex-direction:column}.bkh{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin-bottom:8px}
@@ -206,7 +206,7 @@ header .tourb{color:#d9a95b}
 .poh~.h2h td.tA,.poh~.h2h td.tB{width:230px}@media(max-width:700px){.poh~.h2h td.tA,.poh~.h2h td.tB{width:auto}}
 .poh{font-size:15px;margin:16px 0 4px}.poh:first-child{margin-top:4px}.poh span{font-weight:600;color:var(--ink2)}
 .h2h .lg{width:18px;height:18px;vertical-align:-4px;margin:0 6px}.h2h .cd{display:none}
-@media(max-width:700px){.h2h{font-size:13.5px}.h2h td{padding:8px 4px}.h2h .hm,.h2h .wl{display:none}.h2h .fn{display:none}.h2h .cd{display:inline}.h2h .lg{margin:0 4px}}
+@media(max-width:700px){.h2h{font-size:13.5px}.h2h td{padding:8px 4px}.h2h .hm,.h2h .wl{display:none}.h2h .h2c{display:block;margin-top:2px}.h2h .fn{display:none}.h2h .cd{display:inline}.h2h .lg{margin:0 4px}}
 .tcw{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:28px;align-items:start}
 @media(max-width:860px){.tcw{grid-template-columns:minmax(0,1fr);gap:8px}}
 .rad svg{display:block;width:100%;max-width:440px;margin:0 auto;overflow:visible}
@@ -1563,12 +1563,15 @@ function cups(){
 // ---- head-to-head record: shown only in comparison view (team and "Compare with" both chosen in the filters) ----
 function compare(){
   const card=document.getElementById('cmpCard'),a=S.team,b=S.vs,on=a>=0&&b>=0&&!plMode();card.hidden=!on;if(!on)return;
-  const gs=FIX.filter(f=>partOk(f)&&((f.h===a&&f.a===b)||(f.h===b&&f.a===a))).sort((x,y)=>(x.date||'9').localeCompare(y.date||'9'));
+  // league games, plus cup games between the two (whole season and not "league only" in the competition filter)
+  const pair=f=>(f.h===a&&f.a===b)||(f.h===b&&f.a===a),cupOn=S.part==='all'&&S.comp!=='league';
+  const gs=[...FIX.filter(f=>partOk(f)&&pair(f)),...(cupOn?CUP.filter(pair):[])].sort((x,y)=>(x.date||'9').localeCompare(y.date||'9'));
+  const nc=gs.filter(f=>f.comp&&f.hs!=null).length;
   const dm=d=>d?fdate(pdate(d)):'Date to be set',pl=gs.filter(f=>f.hs!=null),w=pl.filter(f=>(f.h===a?f.hs>f.as:f.as>f.hs)).length;
-  document.getElementById('h2S').textContent=`${TEAMS[a]} against ${TEAMS[b]} ${S.part==='all'?'this season':'in the '+PNAME[S.part]}: `+(pl.length?`${w} won, ${pl.length-w} lost`:'not played yet')+(gs.length>pl.length?`, ${gs.length-pl.length} still to play`:'')+'. Home team first; icons open the box score and the video in a new tab.';
+  document.getElementById('h2S').textContent=`${TEAMS[a]} against ${TEAMS[b]} ${S.part==='all'?'this season':'in the '+PNAME[S.part]}: `+(pl.length?`${w} won, ${pl.length-w} lost`:'not played yet')+(nc?` (cup games included)`:'')+(gs.length>pl.length?`, ${gs.length-pl.length} still to play`:'')+'. Home team first; icons open the box score and the video in a new tab.';
   const tm=(t,c)=>{const n=`<span class="fn">${esc(TEAMS[t])}</span><span class="cd">${esc(TCODE[t])}</span>`;return`<td class="${c}${t===a?' on':''}" title="${esc(TEAMS[t])}">${c==='tA'?n+LOGO(t):LOGO(t)+n}</td>`};
   document.getElementById('h2h').innerHTML=gs.length?gs.map(f=>{const played=f.hs!=null,won=played&&(f.h===a?f.hs>f.as:f.as>f.hs);
-    return`<tr>${HASPO?`<td class="phz"><span class="fn">${f.po?'Playoffs':'Preliminary'}</span><span class="cd">${f.po?'PO':'Prel.'}</span></td>`:''}<td class="hd">${dm(f.date)}</td><td class="hm">${f.h===a?'Home':'Away'}${f.po?' · '+esc(f.day.replace(/^semi.?finals?$/i,'Semi-final')):''}</td>${tm(f.h,'tA')}<td class="sc">${played?f.hs+'–'+f.as:'vs'}</td>${tm(f.a,'tB')}<td class="wl">${played?(won?'Won':'Lost'):'To play'}</td><td>${GLKS(f)}</td></tr>`}).join(''):'<tr><td class="empty">No game scheduled between these teams.</td></tr>';
+    return`<tr>${HASPO?`<td class="phz"><span class="fn">${f.po?'Playoffs':'Preliminary'}</span><span class="cd">${f.po?'PO':'Prel.'}</span></td>`:''}<td class="hd">${f.d2?`${pdate(f.date).getDate()} or ${fdate(pdate(f.d2))}`:dm(f.date)}${f.comp?` <span class="h2c">${CUPB(f)}</span>`:''}</td><td class="hm">${f.venue?'Neutral':f.h===a?'Home':'Away'}${f.po?' · '+esc(f.day.replace(/^semi.?finals?$/i,'Semi-final')):''}${f.comp?` · ${CUPB(f)} ${esc(f.rd.replace(/s$/,'')+(f.lab?' '+f.lab:''))}`:''}</td>${tm(f.h,'tA')}<td class="sc">${played?f.hs+'–'+f.as:'vs'}</td>${tm(f.a,'tB')}<td class="wl">${played?(won?'Won':'Lost'):'To play'}</td><td>${GLKS(f)}</td></tr>`}).join(''):'<tr><td class="empty">No game scheduled between these teams.</td></tr>';
 }
 // ---- team colours (from the clubs' logos and websites; Nyon and Ravens as chosen) ----
 // team values: bench minutes as a %, rotation as a whole number, the rest with one decimal
