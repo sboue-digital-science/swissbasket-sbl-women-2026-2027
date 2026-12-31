@@ -108,7 +108,7 @@ if (PART) {   // season part: the schedule as saved in dash.json by the full run
   if (PART === 'im' && !B.fixtures.some(f => f.im)) { console.log('SBL_PART=im: no intermediate phase this season.'); process.exit(0); }
   // play-offs not under way yet: no part files (the dashboard then hides the season-part filter)
   if (!B.fixtures.some(f => f.po && f.hs != null)) {
-    for (const f of ['dash-pre.json', 'dash-po.json']) if (existsSync(f)) unlinkSync(f);
+    for (const f of ['dash-pre.json', 'dash-im.json', 'dash-po.json']) if (existsSync(f)) unlinkSync(f);
     console.log(`SBL_PART=${PART}: no play-off game played yet, nothing to build.`); process.exit(0);
   }
 } else if (PAST) { for (const h of PAST.phases) { const u = SCHED_URL(h).replace('seasonId=31', 'seasonId=' + PAST.id); sched.push(...parseSchedule(await get(u))); USED.push(u); } }

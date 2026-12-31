@@ -37,7 +37,7 @@ jobs:
             if [ -s missing_profiles.txt ]; then while IFS= read -r l; do echo "::warning::No Swiss Basketball profile found for $l. Send the profile link so it can be added by hand."; done < missing_profiles.txt; fi
           fi
       - name: Season parts for the dashboard filter (only once play-off games have been played)
-        run: SBL_PART=pre node refresh-sbl.mjs && SBL_PART=po node refresh-sbl.mjs
+        run: SBL_PART=pre node refresh-sbl.mjs && SBL_PART=im node refresh-sbl.mjs && SBL_PART=po node refresh-sbl.mjs   # im: only when the season has an intermediate phase
       - name: Team calendars (cal/<code>.ics, for calendar apps subscribed to a team)
         run: CAL_SITE=https://sboue-digital-science.github.io/swissbasket-sbl-women-2026-2027/ node calendar.mjs
       - name: Refresh the link-preview picture (preview.png)
