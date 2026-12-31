@@ -1,0 +1,49 @@
+name: Build a past season (run by hand)
+
+# Rebuilds seasons/<season>/ (dash.json and its season parts) for the Season menu: box scores already saved are not
+# downloaded again. Finished seasons do not change, so this is only needed after a change to the scripts.
+on:
+  workflow_dispatch:
+    inputs:
+      season:
+        description: 'Season to rebuild'
+        type: choice
+        options: ['2024-25', '2025-26']
+        default: '2024-25'
+  push:
+    branches: [seasons]
+    paths: ['refresh-sbl.mjs', 'players-sbl.mjs', '.github/workflows/build-season.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      max-parallel: 1
+      matrix:
+        season: ${{ fromJSON(github.event_name == 'push' && '["2025-26","2024-25"]' || format('["{0}"]', github.event.inputs.season)) }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Player profiles, box scores, season parts
+        env:
+          SBL_PAST: ${{ matrix.season }}
+          SBL_KNOWN: ../../players_info.csv,../2025-26/players_info.csv
+        run: |
+          mkdir -p seasons/$SBL_PAST && cd seasons/$SBL_PAST
+          if [ ! -s players_info.csv ]; then SBL_SEASON=$([ "$SBL_PAST" = 2025-26 ] && echo 30 || echo 29) node ../../players-sbl.mjs; fi
+          node ../../refresh-sbl.mjs
+          for p in pre im po; do SBL_PART=$p node ../../refresh-sbl.mjs; done
+          echo "Players without a profile:"; cat missing_profiles.txt; rm -f missing_profiles.txt
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add seasons
+          if git diff --cached --quiet; then echo "No change."; else git commit -m "Season ${{ matrix.season }} rebuilt" && git pull --rebase && git push; fi
