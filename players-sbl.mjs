@@ -1,11 +1,12 @@
 // One-off (re-runnable) collection of SB League Women player profiles from swiss.basketball (Node 18+, no dependencies).
 // Reads the season's player list, then each player's profile, and writes players_info.csv (one row per player).
-// Env: SBL_LEAGUE (default 6 = SB League Women), SBL_SEASON (default 31 = 2026/2027).
+// Env: SBL_LEAGUE (default 6 = SB League Women), SBL_SEASON (default 31 = 2026/2027; 30 = 2025/2026, 29 = 2024/2025).
+// For a past season, later seasons are left out of the history and of the counts (seasons in the league, years in the club).
 
 import { writeFileSync, readFileSync, existsSync } from 'node:fs';
 
 const BASE = 'https://swiss.basketball/basketplan/';
-const LEAGUE = process.env.SBL_LEAGUE || '6', SEASON = process.env.SBL_SEASON || '31';
+const LEAGUE = process.env.SBL_LEAGUE || '6', SEASON = process.env.SBL_SEASON || '31', SEASON_NAME = `${1995 + +SEASON}/${1996 + +SEASON}`;
 const UA = { 'user-agent': 'Mozilla/5.0 (player list refresh; sboue-digital-science)' };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function get(url) {
@@ -28,7 +29,7 @@ const roster = [...list.matchAll(/<PlayerTeam ([^>]*)>([\s\S]*?)<\/PlayerTeam>/g
 }).filter(p => p.id);
 if (!roster.length) throw new Error('Player list is empty — the feed may have changed.');
 // Players missing from the site's list but playing in SBL (profile id from their swiss.basketball page, ?pid=…)
-const EXTRA_IDS = ['112234' /* Louise Forsyth, Hélios VS Basket */, '130561' /* Alexis Whitfield, BCF Elfic Fribourg (from Dec 2026) */, ...(process.env.SBL_EXTRA_IDS || '').split(',').map(s => s.trim()).filter(Boolean)];
+const EXTRA_IDS = [...({ 31: ['112234' /* Louise Forsyth, Hélios VS Basket */, '130561' /* Alexis Whitfield, BCF Elfic Fribourg (from Dec 2026) */], 30: ['112234'] }[SEASON] || []), ...(process.env.SBL_EXTRA_IDS || '').split(',').map(s => s.trim()).filter(Boolean)];
 for (const id of EXTRA_IDS) if (!roster.some(p => p.id === id)) roster.push({ id, teams: [], extra: true });
 console.log(`Player list: ${roster.length} players`);
 
@@ -46,7 +47,11 @@ for (const tid of [...new Set(roster.flatMap(p => p.teams.map(t => t.teamId)).fi
   } catch (e) { console.log(`  ! team roster ${tid}: ${e.message}`); }
 }
 console.log(`Team rosters: ${TRAINED.size} players with "trained in Switzerland"`);
-const trainedOf = p => { const v = p.teams.map(t => TRAINED.get(`${p.id}|${t.teamId}`)).find(v => v != null); return v == null ? '' : String(v); };
+// a past season: today's rosters miss the players who left, so also take what another season's file already says about the same person
+const KNOWN = new Map();
+for (const f of (process.env.SBL_KNOWN || '').split(',').filter(x => x && existsSync(x))) { const L = readFileSync(f, 'utf8').split('\n'), k = L[0].split(',').indexOf('trained_in_switzerland'), H = L[0].split(',').length;
+  if (k >= 0) for (const l of L.slice(1)) { const c = [...l.matchAll(/("(?:[^"]|"")*"|[^,]*)(,|$)/g)].map(m => m[1]).slice(0, H); if (/^(true|false)$/.test(c[k] || '')) KNOWN.set(c[0], c[k] === 'true'); } }
+const trainedOf = p => { if (KNOWN.has(p.id)) return String(KNOWN.get(p.id)); const v = p.teams.map(t => TRAINED.get(`${p.id}|${t.teamId}`)).find(v => v != null); return v == null ? '' : String(v); };
 
 // "years in the club": the profile lists team names, so each SBL team's club is matched by these patterns
 // (youth, reserve and sponsor names included; Ravens de Genève LPLO = Lancy PLO, whose senior team was Genève Elite Basket / Genève LPLO)
@@ -58,6 +63,7 @@ const CLUBS = [
   [/^GC Z[üu]rich/, /^GC[Z -]|^GC Z[üu]rich|^GC-Divac/],
   [/^H[ée]lios/, /^H[ée]lios/],
   [/^Nyon Basket F[ée]minin/, /^Nyon Basket F[ée]minin/],
+  [/^Riva Basket/, /^Riva/],
   [/Troistorrents/, /Troistorrents|^Monthey-Chablais/],
   [/Ravens|LPLO|Lancy/, /Lancy|LPLO|^Ravens|^Gen[eè]ve Elite Basket/i],
 ];
@@ -66,7 +72,7 @@ const seasonBefore = s => { const y = +s.slice(0, 4) - 1; return `${y}/${y + 1}`
 function yearsInClub(teamName, H) {
   const c = CLUBS.find(([cur]) => cur.test(teamName)); if (!c) return '';
   const at = new Set(H.filter(h => c[1].test(h.team)).map(h => h.season));
-  let n = 1, s = seasonBefore('2026/2027');
+  let n = 1, s = seasonBefore(SEASON_NAME);
   while (at.has(s)) { n++; s = seasonBefore(s); }
   return n;
 }
@@ -86,7 +92,7 @@ for (const p of roster) {
       }
     }
     const H = [...hist].map(([k, g]) => { const [season, league, team] = k.split('|'); return { season, league, team, g }; });
-    const cur = H.filter(h => h.season === '2026/2027'), past = H.filter(h => h.season !== '2026/2027');
+    const cur = H.filter(h => h.season === SEASON_NAME), past = H.filter(h => h.season < SEASON_NAME);
     const sbl = cur.filter(h => h.league === 'SB League Women').reduce((s, h) => s + h.g, 0);
     if (p.extra) {   // team and club from the profile itself
       const lg = [...x.matchAll(/<LLHSTLeague leagueName="([^"]*)"[^>]*>([\s\S]*?)<\/LLHSTLeague>/g)].find(m => m[1] === 'SB League Women' && m[2].includes(`seasonId id="${SEASON}"`));
@@ -110,9 +116,9 @@ for (const p of roster) {
       nationality_2: fixc(o.nationality_2),
       nationality_1_iso2: o.nat1Iso2 || '',
       nationality_2_iso2: o.nat2Iso2 || '',
-      sbl_games_2026_27: sbl,
-      other_competitions_2026_27: cur.filter(h => h.league !== 'SB League Women').map(h => `${h.league} – ${h.team} (${h.g})`).join('; '),
-      seasons_in_sbl: new Set(H.filter(h => h.league === 'SB League Women').map(h => h.season)).size,
+      [`sbl_games_${1995 + +SEASON}_${(1996 + +SEASON) % 100}`]: sbl,
+      [`other_competitions_${1995 + +SEASON}_${(1996 + +SEASON) % 100}`]: cur.filter(h => h.league !== 'SB League Women').map(h => `${h.league} – ${h.team} (${h.g})`).join('; '),
+      seasons_in_sbl: new Set(H.filter(h => h.league === 'SB League Women' && h.season <= SEASON_NAME).map(h => h.season)).size,
       history: past.sort((a, b) => b.season.localeCompare(a.season)).map(h => `${h.season} ${h.league} – ${h.team} (${h.g})`).join('; '),
       photo_url: pic ? 'https://www.basketplan.ch/' + pic : '',
       profile_url: `https://swiss.basketball/national-competitions/sbl/women/players?pid=${p.id}&league=LNAF`,
