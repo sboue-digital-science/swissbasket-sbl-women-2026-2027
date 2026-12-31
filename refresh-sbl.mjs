@@ -435,6 +435,9 @@ function cupBox(b, g) {
       const n0 = ([p.firstName, p.familyName].filter(Boolean).join(' ') || p.name || '').replace(/\s+/g, ' ').trim();
       return [NAME_FIX[team + '|' + n0] || n0, s.pts, s.reb, s.ast, eff(s), s.sec]; })
     .filter(r => r[5] > 0).sort((x, y) => y[4] - x[4] || y[1] - x[1]).slice(0, 5).map(r => r.slice(0, 5));
-  const q = b.tm[0].q?.length >= 4 && b.tm[1].q?.length >= 4 ? { q: [b.tm[0].q, b.tm[1].q] } : {};
+  // no quarters when they do not add up to the official score (Bellinzona–Nyon 2025: 62 on LiveStats, 60 officially);
+  // level after four quarters: overtime (2025 Swiss Cup final, 64–64, then 78–72)
+  const Q = b.tm.map(t => (t.q || []).reduce((x, y) => x + y, 0)), fits = Q[0] === g.hs && Q[1] === g.as || Q[0] === Q[1] && Q[0] <= Math.min(g.hs, g.as);
+  const q = b.tm[0].q?.length >= 4 && b.tm[1].q?.length >= 4 && fits ? { q: [b.tm[0].q, b.tm[1].q] } : {};
   return { x: [line(b.tm[0], b.tm[1]), line(b.tm[1], b.tm[0])], tp: [top(b.tm[0], g.home), top(b.tm[1], g.away)], ...q };
 }
