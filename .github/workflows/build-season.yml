@@ -38,6 +38,7 @@ jobs:
           node ../../refresh-sbl.mjs
           for p in pre im po; do SBL_PART=$p node ../../refresh-sbl.mjs; done
           echo "Players without a profile:"; cat missing_profiles.txt; rm -f missing_profiles.txt
+          cd ../.. && node past-players.mjs   # averages and best games for the player popup
       - name: Commit changes
         run: |
           git config user.name "github-actions[bot]"
