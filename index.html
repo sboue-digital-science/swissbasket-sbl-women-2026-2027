@@ -2393,14 +2393,15 @@ function nextGames(){
   const tsort=(a,b)=>(a.date+(a.tm||'')).localeCompare(b.date+(b.tm||''));
   // the competition filter: the league's games, a cup's games between two teams of the league, or both
   const cm=S.comp,LG=cm==='all'||cm==='league',CK=f=>f.h>=0&&f.a>=0&&(cm==='all'||cm===f.ck);
-  const up=LG?FIX.filter(f=>f.hs==null&&f.date).sort(tsort):[],today=d3.timeFormat('%Y-%m-%d')(new Date()),cupUp=cm==='league'?[]:CUP.filter(f=>f.hs==null&&f.date&&f.date>=today&&CK(f)).sort(tsort),
+  const today=d3.timeFormat('%Y-%m-%d')(new Date()),up=LG?FIX.filter(f=>f.hs==null&&f.date&&f.date>=today).sort(tsort):[],cupUp=cm==='league'?[]:CUP.filter(f=>f.hs==null&&f.date&&f.date>=today&&CK(f)).sort(tsort),
     tbc=[...(LG?FIX.filter(f=>f.hs==null&&!f.date).sort((a,b)=>DNUM(a)-DNUM(b)):[]),...(cm==='league'?[]:CUP.filter(f=>f.hs==null&&!f.date&&CK(f)))];   // tbc: games without a date yet   // cup games from today on (a game played but not yet refreshed drops off the next day)
   if(plMode()||(S.team>=0&&S.vs>=0&&S.vs!==S.team)||(!up.length&&!cupUp.length&&LG)){card.hidden=true;return}   // hidden in the team comparison too
   const sel=S.team,mine=f=>sel>=0&&(f.h===sel||f.a===sel),TM=sel>=0;   // a team chosen: its next games (at most 4) instead of the next round
-  // cup games between two of the teams: with a team chosen, among its next games; otherwise those up to the end of the next game day
-  const day=up[0]?.day,G0=up.filter(f=>f.day===day),last=G0.map(f=>f.date).sort().pop(),
+  // no team chosen: every game (league, and cups between two of the teams) from the next one to the Sunday of its week, by date
+  // (a postponed game keeps its old "Day" number, so the number is not used); a cup alone: its next 4 games
+  const AU=[...up,...cupUp].sort(tsort),d0=AU.length?pdate(AU[0].date):null,wkEnd=d0?d3.timeFormat('%Y-%m-%d')(new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+(7-d0.getDay())%7)):'',
     ALL=TM?[...[...up,...cupUp].filter(mine).sort(tsort),...tbc.filter(mine)]:[],
-    G=TM?(NXA===sel?ALL:ALL.slice(0,4)):up.length?[...cupUp.filter(f=>f.date<=last),...G0]:cupUp.slice(0,4),dd=d3.timeFormat('%a %-d %b'),LST=RF.length?RF[RF.length-1].st:[],RK=new Map(LST.map(t=>[t.i,t.rk+1]));
+    G=TM?(NXA===sel?ALL:ALL.slice(0,4)):LG?AU.filter(f=>f.date<=wkEnd):cupUp.slice(0,4),dd=d3.timeFormat('%a %-d %b'),LST=RF.length?RF[RF.length-1].st:[],RK=new Map(LST.map(t=>[t.i,t.rk+1]));
   const played=t=>FIX.filter(f=>f.hs!=null&&(f.h===t||f.a===t)).sort((a,b)=>a.date.localeCompare(b.date)),won=(f,t)=>(f.h===t)===(f.hs>f.as);
   const side=t=>{const P=played(t),w=P.filter(f=>won(f,t)).length,l5=P.slice(-5);
     const tops=D.filter(p=>p.t===t&&p.gp>=Math.max(1,Math.ceil(P.length/2))).sort((a,b)=>b.pts/b.gp-a.pts/a.gp)[0];
