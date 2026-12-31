@@ -409,6 +409,9 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
 #plz .plib{width:26px;height:26px}
 .plps{flex:none}.evs:has(.plgg){position:relative}.plgg{position:sticky;left:0;display:block;width:max-content;height:0;overflow:visible;padding-left:10px;font-size:12px;font-weight:600;line-height:18px;color:var(--ink2);white-space:nowrap}
 .plnew{flex:none;margin-right:8px;box-sizing:border-box;border:1.5px dashed var(--ink2);border-radius:8px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12.5px;font-weight:600;line-height:1.35;color:var(--ink2);padding:2px}.plnew small{display:block;margin-top:8px;font-size:12px;font-weight:400}.plnew small span{white-space:nowrap}@media(max-width:599px){.plnew{font-size:11.5px}.plnew small{font-size:11.5px}}
+.evkh{flex:none;min-width:104px;font-weight:700;color:var(--ink)}@media(max-width:599px){.evkh{min-width:100%}}   /* legend in two parts: past seasons, current season */
+.plrow{display:flex;width:max-content}.plrow>*{flex:none}
+.evkb{margin:10px 0 0 38px;display:grid;gap:5px}.evkb .evkey{margin:0}
 .evkey .plsw{display:inline-block;width:11px;height:11px;border-radius:2px;opacity:.45;margin-right:5px}.key.evkey i.plst{width:auto;height:auto;background:none;border:0;font-style:normal;font-size:15px;line-height:1;margin:0 4px 0 9px}
 .filters input[type=search]{width:100%;text-transform:none;letter-spacing:normal;font-weight:400;-webkit-appearance:none;appearance:none}
 .filters input[type=search].act{border:2px solid #2EA6FF;padding:0 11px;background:#10273a}
@@ -2594,10 +2597,24 @@ const plPast=p=>{if(!PASTP)return[];const a=PASTP[p.pid]||[],b=PASTP[plKey(p.n)]
 // no past season to show: her first season in the league, or back after at least one season away (number of seasons: basketplan history).
 // In the oldest season on the page the season before is not known, so "Returning" is not said there.
 const plNew=p=>!PASTP||plPast(p).length?'':p.sbl===1?'First season in SBLW':p.sbl>1&&SEAS!==SEASONS[SEASONS.length-1]?'Returning to SBLW'+(p.lp?`<small>Last played in the <span>${p.lp}</span> season</small>`:''):'';
-const plSW=p=>{const n=plPast(p).length;return n?n*(EVPH()?(n>1?52:74):92)+(EVPH()?6:14):0},PLNB=()=>EVPH()?72:80;   // widths: past seasons, "First season" box
+// a past season on screen: her newer seasons too, right of its games; this season's figures are worked out from its own data
+// (dash.json, fetched when a popup is first opened), with the same rules as past-players.mjs
+const plNext=p=>{if(!PASTP||!CURP)return[];const a=PASTP[p.pid]||[],b=PASTP[plKey(p.n)]||[];return(b.length>a.length?b:a).filter(z=>z.s>SEAS)};
+const plGone=p=>{if(!PASTP||!CURP||plNext(p).some(z=>z.s===SEASONS[0]))return'';return CURP.has(p.pid)||CURP.has(plKey(p.n))?`No games yet in ${SEASONS[0]}`:'No longer playing in SBLW'};
+let CURP=null,CURQ=false;   // CURP: this season's players (ids and names)
+function plCur(){
+  if(!PAST||CURQ||!PASTP)return;CURQ=true;
+  fetch('dash.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{const per=new Map(),ids=new Set(),r3=v=>v==null?null:Math.round(v*1000)/1000,sum=(L,i)=>L.reduce((a,g)=>a+(g[i]??0),0),K=[['min',4],['pts',5],['reb',6],['ast',7],['eff',8],['pm',9]];
+    d.players.forEach((p,i)=>{const k=plKey(p.n);ids.add(k);if(p.pid)ids.add(p.pid);const G=d.plog.filter(g=>g[0]===i&&g[4]>0);if(!G.length)return;const e=per.get(k)||{pid:p.pid,L:[]};e.pid||=p.pid;e.L.push(...G.map(g=>[...g,d.tcode[p.t]]));per.set(k,e)});
+    for(const [k,{pid,L}] of per){const cl=d3.rollups(L,v=>v.length,g=>g[g.length-1]).sort((a,b)=>b[1]-a[1]),pts=sum(L,5),ast=sum(L,7),eff=sum(L,8),to=sum(L,11),ps=sum(L,12)+.44*sum(L,13)+to;
+      const e={s:SEASONS[0],c:cl[0][0],n:L.length,a:{ppp:r3(ps?pts/ps:null),ato:r3(to?ast/to:null),ppe:r3(eff>0?pts/eff:null)},x:{}};
+      for(const [n,i] of K){e.a[n]=r3(sum(L,i)/L.length);const b=L.reduce((x,g)=>g[i]>x[i]?g:x);e.x[n]=[b[i],b[1],d.tcode[b[2]]]}
+      for(const key of [pid,k])if(key)(PASTP[key]||=[]).push(e)}
+    CURP=ids;if(PLZ!=null&&!document.getElementById('plz').hidden)plOpen()}).catch(()=>{})}
+const plBW=n=>n?n*(EVPH()?(n>1?52:74):92)+(EVPH()?6:14):0,plSW=p=>plBW(plPast(p).length),plRW=p=>PAST?plBW(plNext(p).length)+(plGone(p)?PLNB()+8:0):0,PLNB=()=>EVPH()?72:80;   // widths: past seasons, "First season" box
 fetch('seasons/dash-players.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{PASTP=j;if(j&&PLZ!=null&&!document.getElementById('plz').hidden)plOpen()}).catch(()=>{});
 function plWidth(p){const o=document.getElementById('plz');if(!PLWIDE()){o.style.removeProperty('--plw');return}
-  const n=PLV!=null&&D[PLV]?new Set([...p.log,...D[PLV].log].map(g=>g.d)).size:p.log.length+(p.dnp||[]).length;o.style.setProperty('--plw',Math.max(760,Math.ceil(56+38+8+PLSTEP*Math.max(1,n-PLPI+.2)+78+(PLV!=null&&D[PLV]?0:plSW(p)+(plNew(p)?PLNB():0))+12))+'px')}
+  const n=PLV!=null&&D[PLV]?new Set([...p.log,...D[PLV].log].map(g=>g.d)).size:p.log.length+(p.dnp||[]).length;o.style.setProperty('--plw',Math.max(760,Math.ceil(56+38+8+PLSTEP*Math.max(1,n-PLPI+.2)+78+(PLV!=null&&D[PLV]?0:plSW(p)+plRW(p)+(plNew(p)?PLNB():0))+12))+'px')}
 // ---- two players compared, from her popup: their seasons side by side, then the chosen statistic game by game for both ----
 let PLV=null;   // the compared player (index in D), or null
 const plvCols=(a,b)=>{const ca=TCOL(TCODE[a.t])||'var(--hi)',cb=TCOL(TCODE[b.t])||'var(--vs)';return[ca,a.t===b.t?'var(--ink2)':cb]};
@@ -2630,7 +2647,7 @@ function plCmp(a,b){
   s+='</svg>';
   const ax=`<svg class="evy" width="${m.l}" height="${H}" aria-hidden="true">`+ticks.map(t=>`<text x="${m.l-6}" y="${y(t)}" dy=".32em" text-anchor="end" font-size="11" fill="var(--ink2)">${t}</text>`).join('')+'</svg>';
   const key=`<div class="key plck"><span><i style="background:${ca}"></i>${esc(a.n)} <b>${fmt(va??0)}</b></span><span><i style="background:${cb}"></i>${esc(b.n)} <b>${fmt(vb??0)}</b></span><span class="kdash">Dashed: ${RT?'season figure':'average per game played'}</span></div>`;
-  el.innerHTML=`<h3 class="gmhd">${esc(lab)}, game by game</h3>${key}<div class="evw">${ax}<div class="evs">${s}</div></div><h3 class="gmhd">The season compared</h3>${tb}`;
+  el.innerHTML=`<h3 class="gmhd">${esc(lab)}, game by game</h3>${EVPH()?key:''}<div class="evw">${ax}<div class="evs">${s}</div></div>${EVPH()?'':`<div class="evkb">${key}</div>`}<h3 class="gmhd">The season compared</h3>${tb}`;
   const sc=el.querySelector('.evs');if(sc){sc.tabIndex=0;sc.setAttribute('role','region');sc.setAttribute('aria-label','Chart, scrollable')}if(sc)sc.scrollLeft=sc.scrollWidth;
   el.querySelectorAll('.plcg').forEach(g=>{const d=g.dataset.d,ga=LA.get(d),gb=LB.get(d),ln=(p,G)=>G?`${esc(p.n)}: <b>${fmt(G[k]??0)}</b> ${G.h?'v':'at'} ${esc(TEAMS[G.o]??G.o)}`:`${esc(p.n)}: did not play`;
     onHover(g,e=>showTip(e,`<b>${fdate(pdate(d))}</b><br>${ln(a,ga)}<br>${ln(b,gb)}`),'plc'+d)});
@@ -2663,26 +2680,29 @@ function plChart(p,Hf){
   const el=document.getElementById('plzC'),k=PLK,PG=p.log.slice().sort((a,b)=>a.d.localeCompare(b.d)),G=(k==='min'?[...p.log,...p.dnp]:p.log).slice().sort((a,b)=>a.d.localeCompare(b.d)),col=TCOL(TCODE[p.t])||'var(--all)';
   if(!G.length){el.innerHTML='<div class="empty">No games with minutes yet.</div>';return}
   const RT=RATIO.has(k),fmt=v=>RT?f2(v):k==='pm'?(v>0?'+':v<0?'−':'')+(Number.isInteger(v)?Math.abs(v):f1(Math.abs(v))):Number.isInteger(v)?String(v):f1(v);
-  const PS=plPast(p),SW=plSW(p),NB=plNew(p)?PLNB():0;
-  const H=Hf||Math.max(280,Math.min(480,innerHeight-230)),m={t:(PS.length?34:20)+(G.some(g=>isPOgame(g.d,p.t,g.o))?POTOP:0),r:8,b:80,l:38},ph=EVPH(),Wa=Math.max(160,(el.clientWidth||600)-m.l-SW-NB-(ph?8:78)),Wn=PLWIDE()?m.r+PLSTEP*Math.max(1,G.length-PLPI+.2):0,W=PLWIDE()?Math.max(Wa,Wn):Math.max(Wa,m.r+G.length*46),x0c=PLWIDE()?Math.max(0,(W-Wn)/2):0;   // computers: 30 px bars (the popup fits them, scroll beyond 90% of the screen); else narrower bars first, scroll only below 46 px per game
+  plCur();
+  const PS=plPast(p),SW=plSW(p),NB=plNew(p)?PLNB():0,NX=plNext(p),XW=plBW(NX.length),GB=plGone(p),RWN=plRW(p);   // NX: newer seasons (a past season on screen)
+  const H=Hf||Math.max(280,Math.min(480,innerHeight*(PLWIDE()?.9:1)-(EVPH()?230:SW?336:334))),m={t:(PS.length||RWN?34:20)+(G.some(g=>isPOgame(g.d,p.t,g.o))?POTOP:0),r:8,b:80,l:38},ph=EVPH(),Wa=Math.max(160,(el.clientWidth||600)-m.l-SW-NB-(ph?8:78+RWN)),Wn=PLWIDE()?m.r+PLSTEP*Math.max(1,G.length-PLPI+.2):0,W=PLWIDE()?Math.max(Wa,Wn):Math.max(Wa,m.r+G.length*46),x0c=PLWIDE()?Math.max(0,(W-Wn)/2):0;   // computers: 30 px bars (the popup fits them, scroll beyond 90% of the screen); else narrower bars first, scroll only below 46 px per game
   // same y scale for every player: 0 (or the league's lowest, for plus-minus) up to the league's highest single-game value
-  const ALL=D.flatMap(q=>q.log),PA=RT?[]:D.flatMap(plPast).map(z=>z.x[k]?.[0]??0),sumR=L=>RAT({pts:d3.sum(L,g=>g.pts),ast:d3.sum(L,g=>g.ast),eff:d3.sum(L,g=>g.eff),to:d3.sum(L,g=>g.to),fga:d3.sum(L,g=>g.fga),fta:d3.sum(L,g=>g.fta)})[k];
+  const ALL=D.flatMap(q=>q.log),PA=RT?[]:D.flatMap(q=>[...plPast(q),...plNext(q)]).map(z=>z.x[k]?.[0]??0),sumR=L=>RAT({pts:d3.sum(L,g=>g.pts),ast:d3.sum(L,g=>g.ast),eff:d3.sum(L,g=>g.eff),to:d3.sum(L,g=>g.to),fga:d3.sum(L,g=>g.fga),fta:d3.sum(L,g=>g.fta)})[k];
   // ratios: averages from totals (not the mean of each game's ratio); the scale stops at the league's 95th percentile so one odd game does not flatten the rest
-  const av=RT?sumR(PG):d3.mean(PG,g=>g[k]),lo=RT?0:Math.min(0,d3.min(ALL,g=>g[k]),...PS.map(z=>z.a[k]??0)),hi=RT?(d3.quantile(ALL.map(g=>g[k]).filter(v=>v!=null).sort(d3.ascending),.95)||1):Math.max(0,d3.max(ALL,g=>g[k]),...PA);
+  const av=RT?sumR(PG):d3.mean(PG,g=>g[k]),lo=RT?0:Math.min(0,d3.min(ALL,g=>g[k]),...[...PS,...NX].map(z=>z.a[k]??0)),hi=RT?(d3.quantile(ALL.map(g=>g[k]).filter(v=>v!=null).sort(d3.ascending),.95)||1):Math.max(0,d3.max(ALL,g=>g[k]),...PA);
   const y=d3.scaleLinear().domain([lo?lo-(hi-lo)*.12:0,hi*1.08||1]).nice().range([H-m.b,m.t]),ticks=y.ticks(4);
   const x=d3.scaleBand().domain(G.map((_,i)=>i)).range(PLWIDE()?[x0c,x0c+Wn-m.r]:[0,W-m.r]).paddingInner(PLWIDE()?PLPI:.25).paddingOuter(.1),bw=x.bandwidth(),r=Math.min(4,bw/2),ddm=(W-m.r)/G.length<54?d3.timeFormat('%d %b'):d3.timeFormat('%d-%b-%y');
   const ax=`<svg class="evy" width="${m.l}" height="${H}" aria-hidden="true">`+ticks.map(t=>`<text x="${m.l-6}" y="${y(t)}" dy=".32em" text-anchor="end" font-size="11" fill="var(--ink2)">${t}</text>`).join('')+'</svg>';
   // her past seasons: the season's average as a lighter bar, a star at her best game (no star for ratios: one odd game can give any value)
-  const ps0=PS.length?(SW-(ph?6:14))/PS.length:0,pb=Math.min(40,ps0-14),f1r=v=>v==null?'–':fmt(RT?v:Math.round(v*10)/10);
-  const ss=!SW?'':`<svg class="plps" width="${SW}" height="${H}" role="group" aria-label="Past seasons">`+ticks.map(t=>`<line x1="0" x2="${SW}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)"/>`).join('')+
-    PS.map((z,i)=>{const cx=ps0*(i+.5),A=z.a[k],X=RT||z.x[k][0]<=0?null:z.x[k],zc=TCOL(z.c)||'var(--all)',c1=y.domain()[1],y0=y(0),ya=y(Math.min(A??0,c1)),yx=X?y(X[0]):null,neg=ya>y0,rr=Math.min(4,Math.abs(ya-y0)),sg=neg?-1:1;
-      return`<g class="plpb" data-i="${i}" role="img" aria-label="${z.s}, ${esc(z.c)}, ${z.n} games: average ${f1r(A)}${X?', best game '+fmt(X[0]):''}"><rect x="${cx-ps0/2}" y="${m.t}" width="${ps0}" height="${H-m.b+46-m.t}" fill="transparent"/>`+
+  const f1r=v=>v==null?'–':fmt(RT?v:Math.round(v*10)/10);
+  const sBlock=(PS,SW,R)=>{if(!SW)return'';const pd=ph?6:14,ps0=(SW-pd)/PS.length,pb=Math.min(40,ps0-14),o=R?pd:0;   // R: newer seasons, right of the games
+    return`<svg class="plps" width="${SW}" height="${H}" role="group" aria-label="${R?'Newer':'Past'} seasons">`+ticks.map(t=>`<line x1="0" x2="${SW}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)"/>`).join('')+
+    PS.map((z,i)=>{const cx=o+ps0*(i+.5),A=z.a[k],X=RT||z.x[k][0]<=0?null:z.x[k],zc=TCOL(z.c)||'var(--all)',c1=y.domain()[1],y0=y(0),ya=y(Math.min(A??0,c1)),yx=X?y(X[0]):null,neg=ya>y0,rr=Math.min(4,Math.abs(ya-y0)),sg=neg?-1:1;
+      return`<g class="plpb" data-i="${i}" data-r="${R?1:''}" role="img" aria-label="${z.s}, ${esc(z.c)}, ${z.n} games: average ${f1r(A)}${X?', best game '+fmt(X[0]):''}"><rect x="${cx-ps0/2}" y="${m.t}" width="${ps0}" height="${H-m.b+46-m.t}" fill="transparent"/>`+
       (A==null?'':`<path d="M${cx-pb/2},${y0}V${ya+sg*rr}Q${cx-pb/2},${ya} ${cx-pb/2+rr},${ya}H${cx+pb/2-rr}Q${cx+pb/2},${ya} ${cx+pb/2},${ya+sg*rr}V${y0}Z" fill="${zc}" opacity=".45"/>`)+
       (X&&!neg&&ya-20>yx+9?`<line x1="${cx}" x2="${cx}" y1="${ya-20}" y2="${yx+9}" stroke="${zc}" stroke-width="1.5"/>`:'')+
       (X&&!neg&&ya-yx<26?'':`<text x="${cx}" y="${neg?ya+15:ya-6}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${f1r(A)}</text>`)+
       (X?`<text x="${cx-(ps0<60?8:0)}" y="${yx+5}" text-anchor="middle" font-size="17" fill="${zc}">★</text><text x="${cx+(ps0<60?1:11)}" y="${yx+4.5}" font-size="13" font-weight="700" fill="var(--ink)">${fmt(X[0])}</text>`:'')+
       `<text text-anchor="middle" font-size="11" fill="var(--ink2)"><tspan x="${cx}" y="${H-m.b+16}" fill="var(--ink)" font-weight="600">${z.s}</tspan><tspan x="${cx}" dy="14">average</tspan><tspan x="${cx}" dy="14">${z.n} game${z.n>1?'s':''}</tspan></text></g>`}).join('')+
-    `<line x1="0" x2="${SW}" y1="${y(0)}" y2="${y(0)}" stroke="var(--axis)"/><line x1="${SW-1}" x2="${SW-1}" y1="4" y2="${H-m.b+46}" stroke="var(--ink2)"/><text x="${(SW-(ph?6:14))/2}" y="14" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink2)">Past season${PS.length>1?'s':''}</text></svg>`;
+    `<line x1="0" x2="${SW}" y1="${y(0)}" y2="${y(0)}" stroke="var(--axis)"/><line x1="${R?1:SW-1}" x2="${R?1:SW-1}" y1="4" y2="${H-m.b+46}" stroke="var(--ink2)"/><text x="${o+(SW-pd)/2}" y="14" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink2)">${R?(ph&&PS.length<2?'Newer':'Newer season'):'Past season'}${PS.length>1?'s':''}</text></svg>`};
+  const ss=sBlock(PS,SW),nx=sBlock(NX,XW,true)+(GB?`<div class="plnew plgone" style="width:${PLNB()}px;height:${H-m.b-m.t}px;margin:${m.t}px 0 0 8px"><span>${GB}</span></div>`:'');
   const nb=NB?`<div class="plnew" style="width:${NB-8}px;height:${H-m.b-m.t}px;margin-top:${m.t}px"><span>${plNew(p)}</span></div>`:'';
   let s=`<svg width="${W}" height="${H}" role="group" aria-label="${esc(p.n)} game by game">`+poBand(G,x,H,p.t)+ticks.map(t=>`<line x1="0" x2="${W-m.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)"/>`).join('');
   s+=G.map((g,i)=>{const x0=x(i);
@@ -2697,20 +2717,24 @@ function plChart(p,Hf){
     `<line x1="0" x2="${W-m.r}" y1="${hl(lav)}" y2="${hl(lav)}" stroke="var(--ink2)" stroke-width="1.5" stroke-dasharray="2 3"/>`+
     `<line x1="0" x2="${W-m.r}" y1="${hl(tav)}" y2="${hl(tav)}" stroke="var(--ink2)" stroke-width="1.5" stroke-dasharray="8 4"/>`+
     (av==null||!isFinite(av)?'':`<line x1="0" x2="${W-m.r}" y1="${hl(av)}" y2="${hl(av)}" stroke="${col}" stroke-width="2.5" stroke-dasharray="5 4"/>`);   // no average: a ratio without any turnover, for example
-  // the values on the bars, each on a small solid patch so the average lines do not cross the numbers
-  if(bw>=26)s+=G.map((g,i)=>{if(g.dnp||(RT&&g[k]==null))return'';const yv=RT?Math.min(g[k],y.domain()[1]):g[k],t=fmt(g[k]),ty=g[k]<0?y(yv)+15:y(yv)-6,tw=t.length*8+6,cx=x(i)+bw/2;
-    return`<rect x="${(cx-tw/2).toFixed(1)}" y="${(ty-12).toFixed(1)}" width="${tw}" height="16" rx="3" fill="var(--bg)"/><text x="${cx}" y="${ty}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${t}</text>`}).join('');
-  // a star above her best game of the season (the first one, when equalled); none for ratios, as for the past seasons
+  // her best game of the season (the first one, when equalled): a star centred on its value, as for the other seasons, with the number above it; none for ratios
   const bg=RT?null:G.reduce((b,g)=>!g.dnp&&g[k]>0&&(!b||g[k]>b[k])?g:b,null);
-  if(bg)s+=`<text x="${x(G.indexOf(bg))+bw/2}" y="${y(bg[k])-(bw>=26?20:4)}" text-anchor="middle" font-size="17" fill="${col}" stroke="var(--bg)" stroke-width="3" paint-order="stroke" aria-hidden="true">★</text>`;
+  // the values on the bars, each on a small solid patch so the average lines do not cross the numbers
+  if(bw>=26)s+=G.map((g,i)=>{if(g.dnp||(RT&&g[k]==null))return'';const yv=RT?Math.min(g[k],y.domain()[1]):g[k],t=fmt(g[k]),ty=g[k]<0?y(yv)+15:y(yv)-(g===bg?13:6),tw=t.length*8+6,cx=x(i)+bw/2;
+    return`<rect x="${(cx-tw/2).toFixed(1)}" y="${(ty-12).toFixed(1)}" width="${tw}" height="16" rx="3" fill="var(--bg)"/><text x="${cx}" y="${ty}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${t}</text>`}).join('');
+  if(bg)s+=`<text x="${x(G.indexOf(bg))+bw/2}" y="${y(bg[k])+5}" text-anchor="middle" font-size="17" fill="${col}" stroke="var(--bg)" stroke-width="3" paint-order="stroke" aria-hidden="true">★</text>`;
   s+=G.map((g,i)=>`<rect class="plh" data-i="${i}" x="${x(i)-x.step()*x.paddingInner()/2}" y="${m.t}" width="${x.step()}" height="${H-m.b+50-m.t}" fill="transparent"/>`).join('')+'</svg>';
   const r1=v=>v==null||!isFinite(v)?'–':fmt(RT?v:Math.round(v*10)/10),vv=v=>`: <b>&nbsp;${r1(v)}</b>`,bw1=k==='min'?'most in a game':'best game';
-  const key=`<div class="key evkey">${PS.map(z=>`<span><b class="plsw" style="background:${TCOL(z.c)||'var(--all)'}"></b>${z.c!==TCODE[p.t]?esc(z.c)+' ':''}${z.s} average: <b>&nbsp;${f1r(z.a[k])}</b>${RT?'':`<i class="plst" style="color:${TCOL(z.c)||'var(--all)'}">★</i>${bw1}: <b>&nbsp;${fmt(z.x[k][0])}</b>`}</span>`).join('')}<span><b class="lnk" style="border-top:2px dashed ${col}"></b>${SW?`Her ${SEAS}`:'Her'} average${vv(av)}${bg?`<i class="plst" style="color:${col}">★</i>${bw1}: <b>&nbsp;${fmt(bg[k])}</b>`:''}</span><span><b class="lnk" style="border-top:1.5px dashed var(--ink2)"></b>${LOGO(p.t)}Team average${vv(tav)}</span><span><b class="lnk" style="border-top:1.5px dotted var(--ink2)"></b>League average${vv(lav)}</span>${G.some(g=>g.dnp)?'<span><b>DNP</b>&nbsp;Did not play (on the game sheet)</span>':''}</div>`;
-  el.innerHTML=`${key}<div class="evw">${ax}${ss}${nb}<div class="evs">${SW?`<span class="plgg">${PAST?SEAS:'This season'}, game by game</span>`:''}${s}</div>${ph?'':avgCol([{v:av,col,lab:'Her'},{v:tav,col:'var(--ink2)',lab:'Team'},{v:lav,col:'var(--ink2)',lab:'League'}],H,y,v=>fmt(RT?v:Math.round(v*10)/10))}</div>`;   // computers: the averages also beside their lines
+  const kh=t=>SW||XW?`<span class="evkh">${t}</span>`:'';
+  const fn=(p.fam?p.n.replace(p.fam,''):p.n).trim().split(/\s+/)[0]||'';   // first name
+  const kS=(PS,t)=>!PS.length?'':`<div class="key evkey">${kh(t+(PS.length>1?'s':''))}${PS.map(z=>`<span><b class="plsw" style="background:${TCOL(z.c)||'var(--all)'}"></b>${z.c!==TCODE[p.t]?esc(z.c)+' ':''}${z.s} average: <b>&nbsp;${f1r(z.a[k])}</b>${RT?'':`<i class="plst" style="color:${TCOL(z.c)||'var(--all)'}">★</i>${bw1}: <b>&nbsp;${fmt(z.x[k][0])}</b>`}</span>`).join('')}</div>`;
+  const key=`${kS(PS,'Past season')}<div class="key evkey">${kh(PAST?`Season ${SEAS}`:'Current season')}<span><b class="lnk" style="border-top:2px dashed ${col}"></b>${fn?esc(fn)+'’s':'Her'} average${vv(av)}${bg?`<i class="plst" style="color:${col}">★</i>${bw1}: <b>&nbsp;${fmt(bg[k])}</b>`:''}</span><span><b class="lnk" style="border-top:1.5px dashed var(--ink2)"></b>${LOGO(p.t)}Team average${vv(tav)}</span><span><b class="lnk" style="border-top:1.5px dotted var(--ink2)"></b>League average${vv(lav)}</span>${G.some(g=>g.dnp)?'<span><b>DNP</b>&nbsp;Did not play (on the game sheet)</span>':''}</div>${kS(NX,'Newer season')}`;
+  el.innerHTML=`${ph?key:''}<div class="evw">${ax}${ss}${nb}<div class="evs">${ph&&nx?'<div class="plrow"><div>':''}${SW||nx?`<span class="plgg">${PAST?SEAS:'This season'}${ph?'':', game by game'}</span>`:''}${s}${ph&&nx?`</div>${nx}</div>`:''}</div>${ph?'':avgCol([{v:av,col,lab:'Her'},{v:tav,col:'var(--ink2)',lab:'Team'},{v:lav,col:'var(--ink2)',lab:'League'}],H,y,v=>fmt(RT?v:Math.round(v*10)/10))}${ph?'':nx}</div>${ph?'':`<div class="evkb">${key}</div>`}`;   // computers: the averages also beside their lines, and the legend below the chart
   const sc=el.querySelector('.evs');if(sc){sc.tabIndex=0;sc.setAttribute('role','region');sc.setAttribute('aria-label','Chart, scrollable')}sc.scrollLeft=sc.scrollWidth;evHint(el);
   // phones: lower the chart until name, details, legend, chart and the swipe hint all fit on the screen without scrolling
+  if(!ph&&!Hf&&PLWIDE()){const z=document.getElementById('plz'),ov=z.scrollHeight-z.clientHeight;if(ov>1&&H-ov>=200)return plChart(p,H-ov)}   // computers: the chart lower when the legend would not fit
   if(ph&&!Hf){const pz=document.getElementById('plz'),last=el.querySelector('.evhint')||el.querySelector('.evw'),ov=last.getBoundingClientRect().bottom-pz.getBoundingClientRect().top+pz.scrollTop-(innerHeight-24);if(ov>0)return plChart(p,Math.max(200,H-ov))}
-  if(!ph)el.querySelectorAll('.plpb').forEach(o=>{const z=PS[+o.dataset.i],X=RT?null:z.x[k];onHover(o,e=>showTip(e,`<b>${z.s}</b> · ${esc(z.c)} · ${z.n} game${z.n>1?'s':''}<br>${PLM.find(t=>t[0]===k)[1]}: average ${f1r(z.a[k])}${X?`<br>${bw1[0].toUpperCase()+bw1.slice(1)}: ${fmt(X[0])}, ${fdate(pdate(X[1]))} v ${esc(X[2])}`:''}`),'pp'+o.dataset.i)});
+  if(!ph)el.querySelectorAll('.plpb').forEach(o=>{const z=(o.dataset.r?NX:PS)[+o.dataset.i],X=RT?null:z.x[k];onHover(o,e=>showTip(e,`<b>${z.s}</b> · ${esc(z.c)} · ${z.n} game${z.n>1?'s':''}<br>${PLM.find(t=>t[0]===k)[1]}: average ${f1r(z.a[k])}${X?`<br>${bw1[0].toUpperCase()+bw1.slice(1)}: ${fmt(X[0])}, ${fdate(pdate(X[1]))} v ${esc(X[2])}`:''}`),'pp'+o.dataset.r+o.dataset.i)});
   if(!ph)el.querySelectorAll('.plh').forEach(rc=>{const g=G[+rc.dataset.i];
     onHover(rc,e=>showTip(e,g.dnp?`<b>${fdate(pdate(g.d))}</b> · ${g.h?'Home vs':'Away at'} ${esc(TEAMS[g.o])} · ${g.w?'Won':'Lost'}<br>DNP: did not play (on the game sheet)`:`<b>${fdate(pdate(g.d))}</b> · ${g.h?'Home vs':'Away at'} ${esc(TEAMS[g.o])} · ${g.w?'Won':'Lost'}<br>${f1(g.min)} min · ${g.pts} pts · ${g.reb} reb · ${g.ast} ast<br>Efficiency ${g.eff} · plus-minus ${(g.pm>0?'+':g.pm<0?'−':'')+Math.abs(g.pm)}<br>${PLM.find(t=>t[0]===k)[1]}${RT?' (from season totals)':' per game'}: her ${fmt(RT?av:Math.round(av*10)/10)} · team ${fmt(RT?tav:Math.round(tav*10)/10)} · league ${fmt(RT?lav:Math.round(lav*10)/10)}`),'pl'+rc.dataset.i)});
 }
