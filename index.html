@@ -1753,17 +1753,18 @@ let VTEAM=null;   // team at the last update: a change of main team resets the c
 function fTags(){const el=document.getElementById('fTags');if(!el)return;if(TOUR){el.hidden=true;return}   // not during the tour (it sets teams for its stops)
   const opt=id=>{const o=document.getElementById(id).selectedOptions[0];return o?(o._lab||o.textContent).replace(/ \(\d+\)$/,''):''};
   const T=[];const add=(lab,id,v,ev='change')=>T.push({lab,id,v,ev});
+  if(PAST)add(SEAS,'fSea',SEASONS[0]);   // × goes back to the current season
   if(S.team>=0)add(TEAMS[S.team],'fTeam','-1');if(S.team>=0&&S.vs>=0)add('vs '+TEAMS[S.vs],'fVsF',[...document.getElementById('fVsF').options][0]?.value??'-1');
   if(S.comp!=='all')add(opt('fComp'),'fComp','all');if(S.part!=='all')add(opt('fPart'),'fPart','all');if(S.stg)add(opt('fStg'),'fStg','');if(S.lc)add(opt('fLc'),'fLc','');
   if(S.q)add(`“${document.getElementById('fQ').value.trim()}”`,'fQ','','input');
   if(S.pos!=='A')add(opt('fPos'),'fPos','A');if(S.cit)add(opt('fCit'),'fCit','');if(S.age)add(opt('fAge')+' years','fAge','0');if(S.ch)add(opt('fCh'),'fCh','');
   if(S.yc)add(`${ycLab(S.yc)} seasons in the club`,'fYc','1','input');if(S.gp)add(`${S.gp}+ games`,'fGp','0','input');
   el.hidden=!T.length;
-  el.innerHTML=T.map((t,i)=>`<button type="button" class="ftag" data-i="${i}" aria-label="Remove filter: ${esc(t.lab)}"><span>${esc(t.lab)}</span><b aria-hidden="true">×</b></button>`).join('');
+  el.innerHTML=T.map((t,i)=>`<button type="button" class="ftag" data-i="${i}" aria-label="${t.id==='fSea'?`Season ${esc(t.lab)}: back to ${SEASONS[0]}`:`Remove filter: ${esc(t.lab)}`}"><span>${esc(t.lab)}</span><b aria-hidden="true">×</b></button>`).join('');
   el.querySelectorAll('.ftag').forEach(b=>b.onclick=()=>{const t=T[+b.dataset.i],c=document.getElementById(t.id);c.value=t.v;c.dispatchEvent(new Event(t.ev,{bubbles:true}))})}
 function fCount(){document.getElementById('fClr').disabled=!filtOn()&&!S.gp&&S.part==='all'&&!S.q&&S.comp==='all';
-  const na=[S.comp!=='all',S.part!=='all',S.gp>0,S.stg,S.lc,S.team>=0,S.team>=0&&S.vs>=0,S.pos!=='A',S.cit,S.age,S.ch,S.yc,S.q].filter(Boolean).length;
-  document.getElementById('fTogL').textContent=na?`Filters · ${na} active`:'Filters';fTags()}
+  const na=[PAST,S.comp!=='all',S.part!=='all',S.gp>0,S.stg,S.lc,S.team>=0,S.team>=0&&S.vs>=0,S.pos!=='A',S.cit,S.age,S.ch,S.yc,S.q].filter(Boolean).length;
+  document.getElementById('fTogL').textContent='Filters'+(PAST?'':' · '+SEAS)+(na?` · ${na} active`:'');fTags()}   // the season is always in view: here, or as the first tag for a past season
 function update(){
   document.querySelectorAll('.cxo').forEach(e=>e.classList.remove('cxo'));   // shown again before redrawing (a cup alone hides the rest, see the end)
   document.getElementById('fPartL').hidden=!HASPO||(S.comp!=='all'&&S.comp!=='league');
