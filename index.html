@@ -2628,18 +2628,18 @@ function plCmp(a,b){
     onHover(g,e=>showTip(e,`<b>${fdate(pdate(d))}</b><br>${ln(a,ga)}<br>${ln(b,gb)}`),'plc'+d)});
 }
 // the shooting map's seasons ("Shots from", next to "Compare with"): this season (default), all seasons on this page up to it, or one past season
-let PLSZ='cur';
+let PLSZ='cur',PLFS=SEASONS[SEASONS.length-1];   // PLFS: her first season with shots here (the earlier one of two compared players), for "Since 2025"
 const plSum=A=>A.reduce((x,Z)=>Z?SHZ.z.map((_,i)=>[(x?x[i][0]:0)+Z[i][0],(x?x[i][1]:0)+Z[i][1]]):x,null),
   plZ=p=>PLSZ==='cur'?SHZ.p[p.ix]:plSum([...(PLSZ==='all'?[SHZ.p[p.ix]]:[]),...plPast(p).filter(z=>PLSZ==='all'||z.s===PLSZ).map(z=>z.z)]),
-  plLg=()=>plSum([...(PLSZ==='cur'||PLSZ==='all'?SHZ.t:[]),...(PLSZ==='cur'||!PASTP?[]:Object.entries(PASTP._lg||{}).filter(([s])=>PLSZ==='all'?s<SEAS:s===PLSZ).map(e=>e[1]))]),
-  plZs=()=>PLSZ==='cur'?SEAS+(S.part!=='all'?', '+PNAME[S.part]:''):PLSZ==='all'?(PAST?`${SEASONS[SEASONS.length-1]} to ${SEAS}`:`since ${SEASONS[SEASONS.length-1]}`):PLSZ;
+  plLg=()=>plSum([...(PLSZ==='cur'||PLSZ==='all'?SHZ.t:[]),...(PLSZ==='cur'||!PASTP?[]:Object.entries(PASTP._lg||{}).filter(([s])=>PLSZ==='all'?s<SEAS&&s>=PLFS:s===PLSZ).map(e=>e[1]))]),
+  plZs=()=>PLSZ==='cur'?SEAS+(S.part!=='all'?', '+PNAME[S.part]:''):PLSZ==='all'?(PAST?`${PLFS} to ${SEAS}`:`since ${PLFS.slice(0,4)}`):PLSZ;
 function plSeas(p){
   const L=document.getElementById('plzYL'),Y=document.getElementById('plzY'),q=PLV!=null?D[PLV]:null,
     past=PLK==='shots'?[...new Set([p,q].filter(Boolean).flatMap(plPast).filter(z=>z.z).map(z=>z.s))].sort().reverse():[];
   if(PASTP&&PLSZ!=='cur'&&!(PLSZ==='all'?past.length:past.includes(PLSZ)))PLSZ='cur';
   L.hidden=!past.length;if(L.hidden)return;
-  const o0=SEASONS[SEASONS.length-1];
-  Y.innerHTML=`<option value="cur">${SEAS}${PAST?'':' (this season)'}</option><option value="all">${PAST?`${o0} to ${SEAS}`:`Since ${o0} (all games)`}</option>`+past.map(s=>`<option value="${s}">${s}</option>`).join('');
+  PLFS=past[past.length-1];
+  Y.innerHTML=`<option value="cur">${SEAS}${PAST?'':' (this season)'}</option><option value="all">${PAST?`${PLFS} to ${SEAS}`:`Since ${PLFS.slice(0,4)} (all games)`}</option>`+past.map(s=>`<option value="${s}">${s}</option>`).join('');
   Y.value=PLSZ;Y.onchange=()=>{PLSZ=Y.value;plChart(p);toURL()};
 }
 function plCmpShots(a,b){
