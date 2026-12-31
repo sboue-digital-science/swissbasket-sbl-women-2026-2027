@@ -1641,10 +1641,12 @@ function playoffs(){
 // Clubs from other leagues: name only, in grey. A score opens the game details; a team of the league, a click selects it.
 const CUPOPEN=new Set();   // phones: finished cup rounds the visitor has opened
 const CUPALL={};   // cups whose full bracket was asked for ("View all games"), for the current team selection
+// a cup is hidden when neither the team selected nor the one compared with it played in it (unless that cup is the competition chosen)
+const cupIn=key=>S.team<0||S.comp===key||CUP.some(f=>f.ck===key&&[f.h,f.a].some(t=>t===S.team||(S.vs>=0&&t===S.vs)));
 function cups(){
   for(const [key,cid,sid,lid] of [['sbl','cupSCard','cupSS','cupSL'],['pbsc','cupPCard','cupPS','cupPL']]){
     const card=document.getElementById(cid),c=CUPS.find(x=>x.key===key);
-    card.hidden=!c||!c.games.length||plMode()||!(S.comp==='all'||S.comp===key);if(card.hidden)continue;
+    card.hidden=!c||!c.games.length||plMode()||!(S.comp==='all'||S.comp===key)||!cupIn(key);if(card.hidden)continue;
     const G=CUP.filter(f=>f.ck===key),NM={1:'Final',2:'Semi-finals',4:'Quarter-finals',8:'Round of 16',16:'Round of 32'};
     // rounds: the cup's own (with dates), then the ones still to come down to the final
     const R=c.rounds.filter(r=>G.some(f=>f.rd===r.rd)||c.rounds.indexOf(r)>0).map(r=>({...r}));if(!R.length)continue;
