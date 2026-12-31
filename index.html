@@ -408,7 +408,7 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
 #plzS{display:none}
 #plz .plib{width:26px;height:26px}
 .plps{flex:none}.evs:has(.plgg){position:relative}.plgg{position:sticky;left:0;display:block;width:max-content;height:0;overflow:visible;padding-left:10px;font-size:12px;font-weight:600;line-height:18px;color:var(--ink2);white-space:nowrap}
-.plnew{flex:none;margin-right:8px;box-sizing:border-box;border:1.5px dashed var(--ink2);border-radius:8px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12.5px;font-weight:600;line-height:1.35;color:var(--ink2);padding:4px}
+.plnew{flex:none;margin-right:8px;box-sizing:border-box;border:1.5px dashed var(--ink2);border-radius:8px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12.5px;font-weight:600;line-height:1.35;color:var(--ink2);padding:2px}@media(max-width:599px){.plnew{font-size:11.5px}}
 .evkey .plsw{display:inline-block;width:11px;height:11px;border-radius:2px;opacity:.45;margin-right:5px}.key.evkey i.plst{width:auto;height:auto;background:none;border:0;font-style:normal;font-size:15px;line-height:1;margin:0 4px 0 9px}
 .filters input[type=search]{width:100%;text-transform:none;letter-spacing:normal;font-weight:400;-webkit-appearance:none;appearance:none}
 .filters input[type=search].act{border:2px solid #2EA6FF;padding:0 11px;background:#10273a}
@@ -2580,8 +2580,10 @@ const PLWIDE=()=>matchMedia('(min-width:900px) and (hover:hover)').matches,PLSTE
 let PASTP=null;
 const plKey=n=>'n:'+(n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().match(/[a-z]+/g)||[]).sort().join(' ');
 const plPast=p=>{if(!PASTP)return[];const a=PASTP[p.pid]||[],b=PASTP[plKey(p.n)]||[];return(b.length>a.length?b:a).filter(z=>z.s<SEAS)};   // by basketplan id, else by name
-const plNew=p=>!!PASTP&&p.sbl===1&&!plPast(p).length;   // her first season in the league (basketplan history)
-const plSW=p=>{const n=plPast(p).length;return n?n*(EVPH()?(n>1?52:74):92)+(EVPH()?6:14):0},PLNB=()=>EVPH()?62:78;   // widths: past seasons, "First season" box
+// no past season to show: her first season in the league, or back after at least one season away (number of seasons: basketplan history).
+// In the oldest season on the page the season before is not known, so "Returning" is not said there.
+const plNew=p=>!PASTP||plPast(p).length?'':p.sbl===1?'First season in SBLW':p.sbl>1&&SEAS!==SEASONS[SEASONS.length-1]?'Returning to SBLW':'';
+const plSW=p=>{const n=plPast(p).length;return n?n*(EVPH()?(n>1?52:74):92)+(EVPH()?6:14):0},PLNB=()=>EVPH()?72:80;   // widths: past seasons, "First season" box
 fetch('seasons/dash-players.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{PASTP=j;if(j&&PLZ!=null&&!document.getElementById('plz').hidden)plOpen()}).catch(()=>{});
 function plWidth(p){const o=document.getElementById('plz');if(!PLWIDE()){o.style.removeProperty('--plw');return}
   const n=PLV!=null&&D[PLV]?new Set([...p.log,...D[PLV].log].map(g=>g.d)).size:p.log.length+(p.dnp||[]).length;o.style.setProperty('--plw',Math.max(760,Math.ceil(56+38+8+PLSTEP*Math.max(1,n-PLPI+.2)+(PLV!=null&&D[PLV]?78:plSW(p)+(plNew(p)?PLNB():0)+8)+12))+'px')}
@@ -2654,7 +2656,7 @@ function plChart(p,Hf){
       (X?`<text x="${cx-(ps0<60?8:0)}" y="${yx+5}" text-anchor="middle" font-size="17" fill="${zc}">★</text><text x="${cx+(ps0<60?1:11)}" y="${yx+4.5}" font-size="13" font-weight="700" fill="var(--ink)">${fmt(X[0])}</text>`:'')+
       `<text text-anchor="middle" font-size="11" fill="var(--ink2)"><tspan x="${cx}" y="${H-m.b+16}" fill="var(--ink)" font-weight="600">${z.s}</tspan><tspan x="${cx}" dy="14">average</tspan><tspan x="${cx}" dy="14">${z.n} game${z.n>1?'s':''}</tspan></text></g>`}).join('')+
     `<line x1="0" x2="${SW}" y1="${y(0)}" y2="${y(0)}" stroke="var(--axis)"/><line x1="${SW-1}" x2="${SW-1}" y1="4" y2="${H-m.b+46}" stroke="var(--ink2)"/><text x="${(SW-(ph?6:14))/2}" y="14" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink2)">Past season${PS.length>1?'s':''}</text></svg>`;
-  const nb=NB?`<div class="plnew" style="width:${NB-8}px;height:${H-m.b-m.t}px;margin-top:${m.t}px"><span>First season in SBLW</span></div>`:'';
+  const nb=NB?`<div class="plnew" style="width:${NB-8}px;height:${H-m.b-m.t}px;margin-top:${m.t}px"><span>${plNew(p)}</span></div>`:'';
   let s=`<svg width="${W}" height="${H}" role="group" aria-label="${esc(p.n)} game by game">`+poBand(G,x,H,p.t)+ticks.map(t=>`<line x1="0" x2="${W-m.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)"/>`).join('');
   s+=G.map((g,i)=>{const x0=x(i);
     const lbl=`<text x="${x0+bw/2}" y="${H-m.b+16}" text-anchor="middle" font-size="11" fill="var(--ink2)"><tspan x="${x0+bw/2}">${ddm(pdate(g.d))}</tspan><tspan x="${x0+bw/2}" dy="14" fill="var(--ink)" font-weight="600">${esc(TCODE[g.o])}</tspan><tspan x="${x0+bw/2}" dy="14">${g.h?'Home':'Away'}</tspan></text>`+glinks(g.d,p.t,g.o,x0+bw/2,H-m.b+62);
