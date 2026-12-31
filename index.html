@@ -208,7 +208,7 @@ header .tourb{color:#d9a95b}
 .bkin .bkm::before{content:'';position:absolute;left:-21px;top:50%;width:20px;border-top:1.5px solid var(--line)}
 .bkcol:last-child:not(.bkout) .bkm::after{content:none}
 @media(max-width:900px){.bk{grid-template-columns:minmax(0,1fr);gap:16px}.bkout .bkm::after,.bkout .bkpair::after,.bkin .bkm::before{display:none}
- .bkcol:last-child .bkh:not(:empty){display:block}.bkh{margin-top:4px}}
+ .bk1 .bkcol:has(.bkc)>.bkh{display:none}.bkcol:last-child .bkh:not(:empty){display:block}.bkh{margin-top:4px}}
 .poh~.h2h td.tA,.poh~.h2h td.tB{width:230px}@media(max-width:700px){.poh~.h2h td.tA,.poh~.h2h td.tB{width:auto}}
 .poh{font-size:15px;margin:16px 0 4px}.poh:first-child{margin-top:4px}.poh span{font-weight:600;color:var(--ink2)}
 .h2h .lg{width:18px;height:18px;vertical-align:-4px;margin:0 6px}.h2h .cd{display:none}
@@ -1582,6 +1582,7 @@ const GLKS=f=>!(f.ls||f.yt)?'':`<span class="rgls">${f.ls?GICO(`https://fibalive
 // ---- play-offs as a bracket: (quarter-finals →) semi-finals → final → champions; seeds = preliminary-phase ranks ----
 // Rounds are read from basketplan's day labels ("Quarter finals", "Semi finals", "Final"); games between the same two teams
 // in the same round form a series. Rounds not scheduled yet appear as empty boxes.
+const POMQ=matchMedia('(max-width:900px)');POMQ.addEventListener('change',()=>{if(HASPO&&!document.getElementById('poCard').hidden)playoffs()});
 function playoffs(){
   const po=FIX.filter(f=>f.po).sort((x,y)=>(x.date||'9').localeCompare(y.date||'9'));if(!po.length)return;
   const last=RF.length?RF[RF.length-1].st:[],seed=t=>{const r=last.find(x=>x.i===t);return r?r.rk+1:null},sd=t=>seed(t)||99;
@@ -1611,7 +1612,9 @@ function playoffs(){
     return`<div class="bkcol${c?' bkin':''}${last?'':' bkout'}"><div class="bkh">${NAME[R[c]][0]}</div><div class="bkrd">`+
       (c===n-1?items.join(''):d3.range(0,items.length,2).map(i=>`<div class="bkpair">${items.slice(i,i+2).join('')}</div>`).join(''))+`</div></div>`};
   const el=document.getElementById('poL');
-  el.innerHTML=`<div class="bk" style="--bkn:${n+(champ?1:0)}">${R.map((_,c)=>col(c)).join('')}${champ}</div>`;
+  // one column (phones): champions first, then the final, the semi-finals, the quarter-finals; rounds without any known team yet come last
+  const ord=d3.range(n),one=POMQ.matches;if(one){ord.reverse();const tb=c=>cols[c].every(x=>!x);ord.sort((a,b)=>tb(a)-tb(b)||(tb(a)?a-b:0))}
+  el.innerHTML=`<div class="bk${one?' bk1':''}" style="--bkn:${n+(champ?1:0)}">${one?champ:''}${ord.map(col).join('')}${one?'':champ}</div>`;
   el.querySelectorAll('.bkt').forEach(r=>{r.style.cursor='pointer';r.onclick=()=>pickTeam(+r.dataset.t)});
   const nt=new Set(po.flatMap(f=>[f.h,f.a])).size;
   document.getElementById('poS').textContent=`The top ${nt} of the ${HASIM?'intermediate':'preliminary'} phase (seed = final rank, in grey) play ${R.map(r=>NAME[r][0].toLowerCase()).join(', then the ').replace(/, then the ([^,]*)$/,' and the $1')}; series wins in bold, the series winner highlighted. Under each series: its games, home team first, with the box score and video icons. Click a team to select it.`;
