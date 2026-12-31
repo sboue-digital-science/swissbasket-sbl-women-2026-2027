@@ -1582,7 +1582,9 @@ const GLKS=f=>!(f.ls||f.yt)?'':`<span class="rgls">${f.ls?GICO(`https://fibalive
 // ---- play-offs as a bracket: (quarter-finals →) semi-finals → final → champions; seeds = preliminary-phase ranks ----
 // Rounds are read from basketplan's day labels ("Quarter finals", "Semi finals", "Final"); games between the same two teams
 // in the same round form a series. Rounds not scheduled yet appear as empty boxes.
-const POMQ=matchMedia('(max-width:900px)');POMQ.addEventListener('change',()=>{if(HASPO&&!document.getElementById('poCard').hidden)playoffs()});
+const POMQ=matchMedia('(max-width:900px)');POMQ.addEventListener('change',()=>{if(HASPO&&!document.getElementById('poCard').hidden)playoffs();if(CUPS.length)cups()});
+// brackets in one column (phones): the most recent results first (champions, final, semi-finals…), then the rounds still to be played, next one first
+const rdOrder=(n,played)=>{const o=d3.range(n);return POMQ.matches?[...o.filter(played).reverse(),...o.filter(c=>!played(c))]:o};
 function playoffs(){
   const po=FIX.filter(f=>f.po).sort((x,y)=>(x.date||'9').localeCompare(y.date||'9'));if(!po.length)return;
   const last=RF.length?RF[RF.length-1].st:[],seed=t=>{const r=last.find(x=>x.i===t);return r?r.rk+1:null},sd=t=>seed(t)||99;
@@ -1612,8 +1614,7 @@ function playoffs(){
     return`<div class="bkcol${c?' bkin':''}${last?'':' bkout'}"><div class="bkh">${NAME[R[c]][0]}</div><div class="bkrd">`+
       (c===n-1?items.join(''):d3.range(0,items.length,2).map(i=>`<div class="bkpair">${items.slice(i,i+2).join('')}</div>`).join(''))+`</div></div>`};
   const el=document.getElementById('poL');
-  // one column (phones): champions first, then the final, the semi-finals, the quarter-finals; rounds without any known team yet come last
-  const ord=d3.range(n),one=POMQ.matches;if(one){ord.reverse();const tb=c=>cols[c].every(x=>!x);ord.sort((a,b)=>tb(a)-tb(b)||(tb(a)?a-b:0))}
+  const one=POMQ.matches,ord=rdOrder(n,c=>cols[c].some(x=>x&&x.gs.some(f=>f.hs!=null)));
   el.innerHTML=`<div class="bk${one?' bk1':''}" style="--bkn:${n+(champ?1:0)}">${one?champ:''}${ord.map(col).join('')}${one?'':champ}</div>`;
   el.querySelectorAll('.bkt').forEach(r=>{r.style.cursor='pointer';r.onclick=()=>pickTeam(+r.dataset.t)});
   const nt=new Set(po.flatMap(f=>[f.h,f.a])).size;
@@ -1675,7 +1676,8 @@ function cups(){
       return`<div class="bkcol${i&&drawn(i)?' bkin':''}${last?'':' bkout'}${done?' bkdone'+(op?' open':''):''}"><div class="bkh">${esc(R[i].rd)}</div>${done?`<button type="button" class="bkf" data-ck="${esc(ck)}" aria-expanded="${op}">${op?'Hide':'Show'} the ${nr} result${nr>1?'s':''}</button>`:''}<div class="bkrd">`+
         (i===n-1?items.join(''):d3.range(0,items.length,2).map(j=>`<div class="bkpair">${items.slice(j,j+2).join('')}</div>`).join(''))+`</div></div>`};
     const el=document.getElementById(lid);
-    el.innerHTML=`<div class="bk${SM?' bksel':''}" style="--bkn:${n+(champ?1:0)}">${R.map((_,i)=>col(i)).join('')}${champ}</div>`+
+    const one=POMQ.matches;
+    el.innerHTML=`<div class="bk${SM?' bksel':''}${one?' bk1':''}" style="--bkn:${n+(champ?1:0)}">${one?champ:''}${rdOrder(n,i=>cols[i].some(f=>f&&f.hs!=null)).map(col).join('')}${one?'':champ}</div>`+
       (IN0?`<button type="button" class="rsmore cupall" aria-expanded="${!IN}">${IN?'View all games':`Show only ${SELT.length>1?'their':TEAMS[SELT[0]]+'’s'} games`}</button>`:'');
     {const b=el.querySelector('.cupall');if(b)b.onclick=()=>{CUPALL[key]=IN?SK:null;cups();if(!IN)card.scrollIntoView({block:'nearest'})}}
     el.querySelectorAll('.bkf').forEach(b=>b.onclick=()=>{const k=b.dataset.ck,o=!CUPOPEN.has(k);o?CUPOPEN.add(k):CUPOPEN.delete(k);b.closest('.bkcol').classList.toggle('open',o);b.setAttribute('aria-expanded',o);b.textContent=b.textContent.replace(/^\w+/,o?'Hide':'Show')});
