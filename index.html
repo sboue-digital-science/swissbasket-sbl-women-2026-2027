@@ -354,7 +354,8 @@ html.teamsel .bar:not([style*="var(--lo)"]){box-shadow:0 0 0 .25px var(--hiLine)
 .fmt tr.sel td{background:linear-gradient(color-mix(in srgb,var(--hi) 16%,transparent),color-mix(in srgb,var(--hi) 16%,transparent)) var(--bg)}.fmt tr.vsel td{background:linear-gradient(color-mix(in srgb,var(--vs) 16%,transparent),color-mix(in srgb,var(--vs) 16%,transparent)) var(--bg)}
 .fmt .wl{display:inline-flex;gap:2px}.fmt .wl i{display:inline-block;width:15px;height:15px;border-radius:3px;font-style:normal;font-size:10px;line-height:15px;color:#fff;font-weight:700}.fmt .wl .w{background:#2B6CB0}.fmt .wl .l{background:#C0392B}
 .fmt td small,.qt td small{color:var(--ink2);font-weight:400}.qt td:first-child,.fmt td:first-child{font-weight:600}
-.tcd{display:none}@media(max-width:600px){.qt .tfn,.fmt .tfn{display:none}.qt .tcd,.fmt .tcd{display:inline}.qt td:first-child,.fmt td:first-child{min-width:0}}
+.tcd{display:none}.qt .tfn,.fmt .tfn{display:none}.qt .tcd,.fmt .tcd{display:inline}   /* scoring by quarter, form: the 3-letter club codes at every width (full name on hover) */
+@media(max-width:600px){.qt td:first-child,.fmt td:first-child{min-width:0}}
 .qt .lg,.fmt .lg{margin-right:6px}.qt .nwr,.fmt .nwr{white-space:nowrap}
 .stw{overflow:auto;max-height:max(320px,calc(100vh - 230px));scroll-margin-top:200px;margin:0 -4px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .st{border-collapse:separate;border-spacing:0;width:auto;min-width:100%;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -2743,7 +2744,7 @@ function quarters(){
   const col=v=>{if(QV!=='dif'){const a=Math.round(6+seq(v)*62);return`color-mix(in srgb,${QV==='pf'?QBLUE:QRED} ${a}%,transparent)`}let z=v/mx;z=Math.max(-1,Math.min(1,z));const a=Math.round(Math.abs(z)*55);return z>=0?`color-mix(in srgb,${QBLUE} ${a}%,transparent)`:`color-mix(in srgb,${QRED} ${a}%,transparent)`};
   const fmt=v=>QV==='dif'?sgn0(v):f1(v);
   document.getElementById('qTab').innerHTML=`<thead><tr>${[['n','Team'],['0','Q1'],['1','Q2'],['2','Q3'],['3','Q4'],['g','Game']].map(([k,l])=>`<th data-k="${k}"${QS.k===k?` class="srt" aria-sort="${QS.dir<0?'descending':'ascending'}"`:''}>${l}</th>`).join('')}</tr></thead><tbody>`+
-    T.map(t=>`<tr class="${rowc(t.i)}"${tcs(t.i)}><td><span class="nwr">${LOGO(t.i)}<span class="tfn">${esc(TEAMS[t.i])}</span><span class="tcd">${esc(TCODE[t.i])}</span></span></td>${[0,1,2,3].map(k=>`<td class="hc${QS.k===String(k)?' srt':''}" style="background:${col(val(t,k))}" title="Q${k+1}: ${f1(t.qs[k].pf)} scored, ${f1(t.qs[k].pa)} conceded">${fmt(val(t,k))}</td>`).join('')}<td class="${QS.k==='g'?'srt':''}"><b>${fmt(tot(t))}</b></td></tr>`).join('')+
+    T.map(t=>`<tr class="${rowc(t.i)}"${tcs(t.i)}><td><span class="nwr" title="${esc(TEAMS[t.i])}">${LOGO(t.i)}<span class="tfn">${esc(TEAMS[t.i])}</span><span class="tcd">${esc(TCODE[t.i])}</span></span></td>${[0,1,2,3].map(k=>`<td class="hc${QS.k===String(k)?' srt':''}" style="background:${col(val(t,k))}" title="Q${k+1}: ${f1(t.qs[k].pf)} scored, ${f1(t.qs[k].pa)} conceded">${fmt(val(t,k))}</td>`).join('')}<td class="${QS.k==='g'?'srt':''}"><b>${fmt(tot(t))}</b></td></tr>`).join('')+
     `<tr><td><small>League average</small></td>${lg.map(v=>`<td><small>${fmt(v)}</small></td>`).join('')}<td><small>${fmt(d3.sum(lg))}</small></td></tr></tbody>`;
   document.querySelectorAll('#qTab tbody tr').forEach((tr,j)=>{if(T[j]){tr.style.cursor='pointer';tr.onclick=()=>pickTeam(T[j].i)}});
   document.querySelectorAll('#qTab th').forEach(th=>{th.style.cursor='pointer';th.onclick=()=>{const k=th.dataset.k;QS.dir=QS.k===k?-QS.dir:k==='n'||QV==='pa'?1:-1;QS.k=k;quarters()}});
@@ -2759,7 +2760,7 @@ function form(){
   const v=(t,k)=>k==='n'?TEAMS[t.i]:k==='last'?d3.sum(t.last,w=>w?1:0):k==='streak'?(t.streak[0]==='W'?1:-1)*+t.streak.slice(1):k==='hw'?(t.home.n?t.home.w/t.home.n:-1):k==='aw'?(t.away.n?t.away.w/t.away.n:-1):
     k==='hp'?(t.hppg??-99)-(t.hopp??0):k==='ap'?(t.appg??-99)-(t.aopp??0):k==='tr'?(t.trail.n?t.trail.w/t.trail.n:-1):k==='q4c'?(t.q4c.n?t.q4c.w/t.q4c.n:-1):(t[k]??-1);
   T.sort((a,b)=>{const x=v(a,FM.k),y=v(b,FM.k);return(typeof x==='string'?x.localeCompare(y):x-y)*FM.dir});
-  const c=(t,k)=>k==='n'?`<span class="nwr">${LOGO(t.i)}<span class="tfn">${esc(TEAMS[t.i])}</span><span class="tcd">${esc(TCODE[t.i])}</span></span>`:k==='wp'?`${t.home.w+t.away.w}–${t.home.l+t.away.l} <small>(${pct(t.wp)})</small>`:k==='last'?`<span class="wl">${t.last.map(w=>`<i class="${w?'w':'l'}">${w?'W':'L'}</i>`).join('')}</span>`:k==='streak'?t.streak:
+  const c=(t,k)=>k==='n'?`<span class="nwr" title="${esc(TEAMS[t.i])}">${LOGO(t.i)}<span class="tfn">${esc(TEAMS[t.i])}</span><span class="tcd">${esc(TCODE[t.i])}</span></span>`:k==='wp'?`${t.home.w+t.away.w}–${t.home.l+t.away.l} <small>(${pct(t.wp)})</small>`:k==='last'?`<span class="wl">${t.last.map(w=>`<i class="${w?'w':'l'}">${w?'W':'L'}</i>`).join('')}</span>`:k==='streak'?t.streak:
     k==='l5'?(t.l5==null?'–':sgn0(t.l5)):k==='hw'?`${r(t.home)} <small>(${t.home.n?pct(t.home.w/t.home.n*100):'–'})</small>`:k==='aw'?`${r(t.away)} <small>(${t.away.n?pct(t.away.w/t.away.n*100):'–'})</small>`:
     k==='hp'?(t.hppg==null?'–':`${f1(t.hppg)}–${f1(t.hopp)}`):k==='ap'?(t.appg==null?'–':`${f1(t.appg)}–${f1(t.aopp)}`):k==='clp'?(t.close.n?`${r(t.close)} <small>(${pct(t.clp)})</small>`:'–'):
     k==='leadp'?(t.lead.n?`${t.lead.w}/${t.lead.n} <small>(${pct(t.leadp)})</small>`:'–'):k==='tr'?(t.trail.n?`${t.trail.w}/${t.trail.n} <small>(${pct(t.trail.w/t.trail.n*100)})</small>`:'–'):k==='q4'?pct(t.q4):
