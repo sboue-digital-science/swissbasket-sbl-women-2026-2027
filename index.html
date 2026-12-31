@@ -855,6 +855,9 @@ function init(){
   if(HASPO){document.getElementById('raceCard').before(document.getElementById('poCard'));
     document.querySelector('#snav a[href="#raceCard"]').before(document.querySelector('#snav a[href="#poCard"]'));
     const i=TSTEPS.findIndex(t=>t.t==='The play-offs'),j=TSTEPS.findIndex(t=>t.t==='The standings race');if(i>j&&j>=0)TSTEPS.splice(j,0,TSTEPS.splice(i,1)[0])}
+  // past seasons: the two cups are finished as well, so they follow the play-offs, before the standings race and the results
+  if(PAST&&CUPS.length){const rc=document.getElementById('raceCard'),rl=document.querySelector('#snav a[href="#raceCard"]');
+    for(const id of ['cupSCard','cupPCard']){rc.before(document.getElementById(id));rl.before(document.querySelector(`#snav a[href="#${id}"]`))}}
   if(HASIM){const o=document.querySelector('#fPart option[value=im]');o.hidden=o.disabled=false}
   if(PAST){if(!CUPS.length)document.getElementById('fCompL').hidden=true;document.getElementById('asofT').textContent='Season finished: last game on '+ASOF+'.'+(PASTN[SEAS]?' '+PASTN[SEAS]:'');
     document.getElementById('fCh').closest('label').hidden=true;   // today's rosters say who was trained in Switzerland; for past seasons it is known for too few players
