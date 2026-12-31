@@ -473,7 +473,7 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
 @media(max-width:600px){.nxv{grid-template-columns:1fr;gap:8px}.nxvs{display:none}.nxs:last-child{text-align:left;padding-top:8px;border-top:1px dashed var(--line)}
   .nxs:last-child .nxt{flex-direction:row}.nxs:last-child .nxt,.nxs:last-child .nxl{justify-content:flex-start}}
 /* two players compared */
-.plvl{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:13px;color:var(--ink2);margin:-4px 0 12px}.plvc{position:relative;flex:0 1 260px;min-width:0}.plvc input{font:inherit;font-size:13.5px;height:32px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}#plzVL{position:absolute;left:0;top:calc(100% + 4px);z-index:30;width:max(100%,260px);max-height:300px;overflow:auto;margin:0;padding:4px 0;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);white-space:normal}#plzVL .plvg{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);padding:8px 10px 3px}#plzVL [role=option]{padding:6px 10px;font-size:13.5px;color:var(--ink);cursor:pointer}#plzVL [role=option].on,#plzVL [role=option]:hover{background:var(--line)}#plzVL [aria-selected=true]{font-weight:700}#plzVL .plvn{padding:8px 10px;font-size:13px;color:var(--ink2)}
+.plvl{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:13px;color:var(--ink2);margin:-4px 0 12px}.plvc{position:relative;flex:0 1 260px;min-width:0}#plzYL{display:flex;align-items:center;gap:8px;margin-left:12px}#plzYL[hidden]{display:none}#plzY{font:inherit;font-size:13.5px;height:32px;padding:0 6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}@media(max-width:699px){.plvl{flex-wrap:wrap}.plvl .plvc{flex:1 1 0}#plzYL{flex:1 0 100%;margin-left:0}#plzY{flex:1;min-width:0}}.plvc input{font:inherit;font-size:13.5px;height:32px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}#plzVL{position:absolute;left:0;top:calc(100% + 4px);z-index:30;width:max(100%,260px);max-height:300px;overflow:auto;margin:0;padding:4px 0;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);white-space:normal}#plzVL .plvg{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);padding:8px 10px 3px}#plzVL [role=option]{padding:6px 10px;font-size:13.5px;color:var(--ink);cursor:pointer}#plzVL [role=option].on,#plzVL [role=option]:hover{background:var(--line)}#plzVL [aria-selected=true]{font-weight:700}#plzVL .plvn{padding:8px 10px;font-size:13px;color:var(--ink2)}
 .plct{max-width:620px}.plct tr.on th,.plct tr.on td{background:color-mix(in srgb,var(--hint) 12%,transparent)}.plct thead th{font-weight:700;font-size:13px;color:var(--ink)}
 .plsw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
 .plck{margin:0 0 6px}.plck .kdash{color:var(--ink2)}
@@ -986,7 +986,7 @@ function fromURL(){
   const td=g('defstat');if(TDM.some(m=>m[0]===td))S.td=td;
   if(g('shots')==='conceded')S.sz='o';{const sp=g('shooter');if(sp){const p=D.find(p=>slug(p.n)===sp);if(p)S.szp=p.ix}}
   {const nm=(q.get('name')||'').trim();if(nm){S.q=fold(nm);for(const id of ['fQ','stQ'])document.getElementById(id).value=nm;document.getElementById('fQ').classList.add('act')}}
-  {const pl=g('player');if(pl){const c=D.filter(p=>slug(p.n)===pl),tt=g('player-team'),p=c.find(p=>slug(TEAMS[p.t])===tt)||c[0];if(p){URLPL=p.ix;const k=g('playerstat');if(PLM.some(m=>m[0]===k))PLK=k;const vp=g('vs-player');if(vp){const c2=D.filter(x=>slug(x.n)===vp),q2=c2.find(x=>slug(TEAMS[x.t])===g('vs-player-team'))||c2[0];if(q2&&q2.ix!==p.ix)PLV=q2.ix}}}}
+  {const pl=g('player');if(pl){const c=D.filter(p=>slug(p.n)===pl),tt=g('player-team'),p=c.find(p=>slug(TEAMS[p.t])===tt)||c[0];if(p){URLPL=p.ix;const k=g('playerstat');if(PLM.some(m=>m[0]===k))PLK=k;const sy=g('shots');if(sy==='all'||SEASONS.includes(sy)&&sy<SEAS)PLSZ=sy;const vp=g('vs-player');if(vp){const c2=D.filter(x=>slug(x.n)===vp),q2=c2.find(x=>slug(TEAMS[x.t])===g('vs-player-team'))||c2[0];if(q2&&q2.ix!==p.ix)PLV=q2.ix}}}}
   {const gm=g('game');if(gm){const sl=f=>`${f.date}-${SC(f,0)}-${SC(f,1)}`.toLowerCase();if(/-cup$/.test(gm)){const k=CUP.findIndex(f=>f.hs!=null&&sl(f)+'-cup'===gm);if(k>=0)URLGM='c'+k}else{const k=FIX.findIndex(f=>f.hs!=null&&sl(f)===gm);if(k>=0)URLGM=k}}}
   if(g('scoringview')==='time')S.v1='time';if(g('teamstatview')==='time')S.v2='time';if(g('defview')==='time')S.v3='time';
   document.getElementById('fPart').value=S.part;document.getElementById('fGp').value=S.gp;document.getElementById('fGpV').textContent=S.gp;document.getElementById('fStg').value=S.stg||'';document.getElementById('fLc').value=S.lc;
@@ -1005,7 +1005,7 @@ function toURL(){
   if(S.q)q.set('name',document.getElementById('fQ').value.trim());
   if(GMZ!=null&&GF(GMZ)){const f=GF(GMZ);q.set('game',`${f.date}-${SC(f,0)}-${SC(f,1)}${f.comp?'-cup':''}`.toLowerCase())}
   // the open player popup: her name (and team, as two players could share a name) and the statistic shown
-  if(PLZ!=null&&D[PLZ]){const p=D[PLZ];q.set('player',slug(p.n));if(D.filter(x=>slug(x.n)===slug(p.n)).length>1)q.set('player-team',slug(TEAMS[p.t]));if(PLK!=='pts')q.set('playerstat',PLK);if(PLV!=null&&D[PLV]){q.set('vs-player',slug(D[PLV].n));if(D.filter(x=>slug(x.n)===slug(D[PLV].n)).length>1)q.set('vs-player-team',slug(TEAMS[D[PLV].t]))}}
+  if(PLZ!=null&&D[PLZ]){const p=D[PLZ];q.set('player',slug(p.n));if(D.filter(x=>slug(x.n)===slug(p.n)).length>1)q.set('player-team',slug(TEAMS[p.t]));if(PLK!=='pts')q.set('playerstat',PLK);if(PLK==='shots'&&PLSZ!=='cur')q.set('shots',PLSZ);if(PLV!=null&&D[PLV]){q.set('vs-player',slug(D[PLV].n));if(D.filter(x=>slug(x.n)===slug(D[PLV].n)).length>1)q.set('vs-player-team',slug(TEAMS[D[PLV].t]))}}
   const u=location.pathname+(q.toString()?'?'+q.toString().replace(/%2C/g,','):'')+location.hash;
   if(u!==location.pathname+location.search+location.hash)try{history.replaceState(null,'',u)}catch(e){}
 }
@@ -2365,7 +2365,7 @@ const PICO='<svg class="pico" viewBox="0 0 16 16" width="13" height="13" aria-hi
 // ---- player game by game: click a player's name (stats table, leaders) ----
 const PLM=[['min','Minutes'],['pts','Points'],['reb','Rebounds'],['ast','Assists'],['eff','Efficiency'],['pm','Plus-minus'],['ppp','Points per possession'],['ato','Assist/turnover'],['ppe','Points/efficiency'],['shots','Shooting map']];
 let PLZ=null,PLK='pts';   // open player index, metric shown
-document.addEventListener('click',e=>{const b=e.target.closest('.pbtn');if(b){e.preventDefault();PLZ=+b.dataset.pi;plOpen()}});
+document.addEventListener('click',e=>{const b=e.target.closest('.pbtn');if(b){e.preventDefault();PLZ=+b.dataset.pi;PLSZ='cur';plOpen()}});
 function plOpen(){
   const p=D[PLZ],o=document.getElementById('plz');if(!p)return;
   if(PLK==='shots'&&!(SHZ&&SHZ.p[PLZ]))PLK='pts';   // no shots yet: back to points
@@ -2379,7 +2379,7 @@ function plOpen(){
   document.getElementById('plzI').innerHTML=EVPH()?[`<span title="${esc(TEAMS[p.t])}">${LOGO(p.t)}${esc(TCODE[p.t])}</span>`,p.pos?esc(p.pos.split('/').join('/')):'',p.age?`${p.age} years`:'',p.h?`${p.h} cm`:'',p.c&&p.c.length?`<span class="plfl" title="${esc(p.c.map(c=>CN[c]||c).join(', '))}">${flags(p)}</span>`:''].filter(Boolean).map(x=>x.startsWith('<i')?x:`<span>${x}</span>`).join('')
     :[LOGO(p.t)+esc(TEAMS[p.t]),p.age?`${p.age} years`:'',p.h?`${p.h} cm`:'',p.pos?`<span title="${esc(p.pos.split('/').map(x=>PN[x]||x).join(', '))}">${esc(p.pos.split('/').map(x=>x.trim()).join('/'))}</span>`:'',
     p.c&&p.c.length?`${flags(p)} ${esc(p.c.map(c=>CN[c]||c).join(', '))}`:''].filter(Boolean).map(x=>`<span>${x}</span>`).join('');
-  document.getElementById('plzS').textContent=`${PLK==='shots'?'Shooting map: her field goals by court zone, '+(PAST?'whole season':'season to date')+'.':RATIO.has(PLK)?`Evolution over time: game by game, oldest first. ${RDEFS[PLK].replace(/ Ranked:.*$/,'')} Lines: hers, her team’s players’ (grey, dashed) and the league’s (grey, dotted), each from season totals. The scale stops at the league’s 95th percentile: higher games reach the top, with their value written; – marks a game without a value (no turnovers, or efficiency of 0 or less).`:'Evolution over time: game by game, oldest first (games she played; under Minutes, also the games she was on the sheet but did not play, marked DNP). Lines: averages per game played, hers (club colour), her team’s players (grey, dashed) and all players in the league (grey, dotted). Same scale for every player, up to the league’s best single game.'}${plPast(p).length&&PLK!=='shots'?` Left of the line: her past seasons in this league (since 2024-25, play-offs included), each with her average${RATIO.has(PLK)?'':' and a star at her best game'}, in the colour of her club then.`:''} ${p.log.length} game${p.log.length===1?'':'s'} · ${f1(pg(p,'min'))} min · ${f1(pg(p,'pts'))} pts · ${f1(pg(p,'eff'))} efficiency per game.`;
+  document.getElementById('plzS').textContent=`${PLK==='shots'?'Shooting map: her field goals by court zone, '+(PAST?'whole season':'season to date')+'. “Shots from” (when she played here before) shows her past seasons, or all seasons together.':RATIO.has(PLK)?`Evolution over time: game by game, oldest first. ${RDEFS[PLK].replace(/ Ranked:.*$/,'')} Lines: hers, her team’s players’ (grey, dashed) and the league’s (grey, dotted), each from season totals. The scale stops at the league’s 95th percentile: higher games reach the top, with their value written; – marks a game without a value (no turnovers, or efficiency of 0 or less).`:'Evolution over time: game by game, oldest first (games she played; under Minutes, also the games she was on the sheet but did not play, marked DNP). Lines: averages per game played, hers (club colour), her team’s players (grey, dashed) and all players in the league (grey, dotted). Same scale for every player, up to the league’s best single game.'}${plPast(p).length&&PLK!=='shots'?` Left of the line: her past seasons in this league (since 2024-25, play-offs included), each with her average${RATIO.has(PLK)?'':' and a star at her best game'}, in the colour of her club then.`:''} ${p.log.length} game${p.log.length===1?'':'s'} · ${f1(pg(p,'min'))} min · ${f1(pg(p,'pts'))} pts · ${f1(pg(p,'eff'))} efficiency per game.`;
   document.getElementById('plzTabs').innerHTML=PLM.filter(([k])=>k!=='shots'||(SHZ&&SHZ.p[PLZ])).map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${k===PLK}">${l}</button>`).join('');
   document.querySelectorAll('#plzTabs button').forEach(b=>b.onclick=()=>{PLK=b.dataset.k;plOpen()});
   // the description of the chart goes behind an "i" at the end of the player's line, in a popup (phones and computers)
@@ -2576,7 +2576,7 @@ function gmOpen(k){
 function gmClose(){document.getElementById('gmz').hidden=true;if(PLZ==null)document.body.style.overflow='';GMZ=null;hideTip();toURL()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&GMZ!=null)gmClose()});
 addEventListener('click',e=>{const o=document.getElementById('gmz');if(GMZ==null||o.hidden||o.contains(e.target)||e.target.closest('.tip,.tour'))return;e.preventDefault();e.stopPropagation();gmClose()},true);
-function plClose(){PLV=null;document.getElementById('plz').hidden=true;document.body.style.overflow='';PLZ=null;hideTip();toURL()}
+function plClose(){PLV=null;PLSZ='cur';document.getElementById('plz').hidden=true;document.body.style.overflow='';PLZ=null;hideTip();toURL()}
 // computers: the player popup is as wide as its chart needs with 40 px bars (66 px per game), between 760 px and 90% of the screen
 const PLWIDE=()=>matchMedia('(min-width:900px) and (hover:hover)').matches,PLSTEP=66,PLPI=26/66;
 // ---- her past seasons (seasons/dash-players.json, written by past-players.mjs): one bar per season left of this season's games ----
@@ -2627,12 +2627,28 @@ function plCmp(a,b){
   el.querySelectorAll('.plcg').forEach(g=>{const d=g.dataset.d,ga=LA.get(d),gb=LB.get(d),ln=(p,G)=>G?`${esc(p.n)}: <b>${fmt(G[k]??0)}</b> ${G.h?'v':'at'} ${esc(TEAMS[G.o]??G.o)}`:`${esc(p.n)}: did not play`;
     onHover(g,e=>showTip(e,`<b>${fdate(pdate(d))}</b><br>${ln(a,ga)}<br>${ln(b,gb)}`),'plc'+d)});
 }
+// the shooting map's seasons ("Shots from", next to "Compare with"): this season (default), all seasons on this page up to it, or one past season
+let PLSZ='cur';
+const plSum=A=>A.reduce((x,Z)=>Z?SHZ.z.map((_,i)=>[(x?x[i][0]:0)+Z[i][0],(x?x[i][1]:0)+Z[i][1]]):x,null),
+  plZ=p=>PLSZ==='cur'?SHZ.p[p.ix]:plSum([...(PLSZ==='all'?[SHZ.p[p.ix]]:[]),...plPast(p).filter(z=>PLSZ==='all'||z.s===PLSZ).map(z=>z.z)]),
+  plLg=()=>plSum([...(PLSZ==='cur'||PLSZ==='all'?SHZ.t:[]),...(PLSZ==='cur'||!PASTP?[]:Object.entries(PASTP._lg||{}).filter(([s])=>PLSZ==='all'?s<SEAS:s===PLSZ).map(e=>e[1]))]),
+  plZs=()=>PLSZ==='cur'?SEAS+(S.part!=='all'?', '+PNAME[S.part]:''):PLSZ==='all'?(PAST?`${SEASONS[SEASONS.length-1]} to ${SEAS}`:`since ${SEASONS[SEASONS.length-1]}`):PLSZ;
+function plSeas(p){
+  const L=document.getElementById('plzYL'),Y=document.getElementById('plzY'),q=PLV!=null?D[PLV]:null,
+    past=PLK==='shots'?[...new Set([p,q].filter(Boolean).flatMap(plPast).filter(z=>z.z).map(z=>z.s))].sort().reverse():[];
+  if(PASTP&&PLSZ!=='cur'&&!(PLSZ==='all'?past.length:past.includes(PLSZ)))PLSZ='cur';
+  L.hidden=!past.length;if(L.hidden)return;
+  const o0=SEASONS[SEASONS.length-1];
+  Y.innerHTML=`<option value="cur">${SEAS}${PAST?'':' (this season)'}</option><option value="all">${PAST?`${o0} to ${SEAS}`:`Since ${o0} (all games)`}</option>`+past.map(s=>`<option value="${s}">${s}</option>`).join('');
+  Y.value=PLSZ;Y.onchange=()=>{PLSZ=Y.value;plChart(p);toURL()};
+}
 function plCmpShots(a,b){
-  const el=document.getElementById('plzC'),lg=SHZ.z.map((_,i)=>SHZ.t.reduce((x,A)=>A?[x[0]+A[i][0],x[1]+A[i][1]]:x,[0,0])),W=Math.min(420,Math.max(220,((el.clientWidth||520)-20)/2));SZID=200;
-  const one=p=>{const Z=SHZ.p[p.ix];if(!Z)return`<figure><figcaption>${esc(p.n)}</figcaption><div class="empty">No shots yet.</div></figure>`;const n=d3.sum(Z,c=>c[1]),m=d3.sum(Z,c=>c[0]);return`<figure><figcaption>${esc(p.n)} · ${m}/${n} (${f1(n?m/n*100:0)}%)${n?SZSPLIT(Z):''}</figcaption>${zcourt(Z,lg,'t',W)}</figure>`};
-  el.innerHTML=`<div class="szc">${one(a)}${one(b)}</div><div class="key" style="justify-content:center;margin-top:10px"><span class="szg"><b>FG%</b> ≤25%<i style="background:linear-gradient(90deg,${SZGRAD})"></i>≥55%</span><span><i style="background:var(--lo)"></i>Fewer than 5 shots</span></div>`;
+  const el=document.getElementById('plzC'),lg=plLg(),W=Math.min(420,Math.max(220,((el.clientWidth||520)-20)/2));SZID=200;
+  const one=p=>{const Z=plZ(p);if(!Z)return`<figure><figcaption>${esc(p.n)}</figcaption><div class="empty">${PLSZ==='cur'&&!PAST?'No shots yet.':'No shots in this league '+(PLSZ==='all'?plZs():'in '+plZs())+'.'}</div></figure>`;const n=d3.sum(Z,c=>c[1]),m=d3.sum(Z,c=>c[0]);return`<figure><figcaption>${esc(p.n)} · ${m}/${n} (${f1(n?m/n*100:0)}%)${n?SZSPLIT(Z):''}</figcaption>${zcourt(Z,lg,'t',W)}</figure>`};
+  el.innerHTML=`<p class="note" style="text-align:center;margin:0 0 6px">Shots: ${plZs()}</p><div class="szc">${one(a)}${one(b)}</div><div class="key" style="justify-content:center;margin-top:10px"><span class="szg"><b>FG%</b> ≤25%<i style="background:linear-gradient(90deg,${SZGRAD})"></i>≥55%</span><span><i style="background:var(--lo)"></i>Fewer than 5 shots</span></div>`;
 }
 function plChart(p,Hf){
+  plSeas(p);
   if(PLV!=null&&D[PLV]&&PLV!==p.ix)return PLK==='shots'?plCmpShots(p,D[PLV]):plCmp(p,D[PLV]);   // two players compared
   if(PLK==='shots')return plShots(p);
   // minutes: games on the sheet without playing get their own slot, marked "DNP" (did not play)
@@ -2689,11 +2705,11 @@ function plChart(p,Hf){
 }
 // her shots by zone, on the same court and colour scale as the Shooting by court zone panel
 function plShots(p){
-  const el=document.getElementById('plzC'),Z=SHZ.p[p.ix],lg=SHZ.z.map((_,i)=>SHZ.t.reduce((a,A)=>A?[a[0]+A[i][0],a[1]+A[i][1]]:a,[0,0]));
+  const el=document.getElementById('plzC'),Z=plZ(p)||SHZ.z.map(()=>[0,0]),lg=plLg()||SHZ.z.map(()=>[0,0]);
   const W=Math.min(560,Math.max(260,el.clientWidth||520)),n=d3.sum(Z,c=>c[1]),m=d3.sum(Z,c=>c[0]);SZID=100;
-  el.innerHTML=`<div class="szc"><figure><figcaption>${esc(p.n)} · ${m}/${n} (${f1(n?m/n*100:0)}%)${n?SZSPLIT(Z):''}</figcaption>${zcourt(Z,lg,'t',W)}</figure></div>`+
+  el.innerHTML=`<div class="szc"><figure><figcaption>${esc(p.n)}, ${plZs()} · ${m}/${n} (${f1(n?m/n*100:0)}%)${n?SZSPLIT(Z):''}</figcaption>${zcourt(Z,lg,'t',W)}</figure></div>`+
     `<div class="key" style="justify-content:center;margin-top:10px"><span class="szg"><b>FG%</b> ≤25%<i style="background:linear-gradient(90deg,${SZGRAD})"></i>≥55%</span><span><i style="background:var(--lo)"></i>Fewer than 5 shots</span></div>`+
-    `<p class="note" style="text-align:center">${PAST?'Whole season':'Season to date'}, all her field goals. Shot positions come from the official FIBA LiveStats shot charts and may be approximate.</p>`;
+    `<p class="note" style="text-align:center">${PLSZ==='all'?(PAST?`All her field goals in this league, ${plZs()}`:`All her field goals in this league ${plZs()}, including this season so far`)+(S.part!=='all'?` (${SEAS}: ${PNAME[S.part]} only)`:''):PLSZ!=='cur'?`Whole ${PLSZ} season, all her field goals`:PAST?'Whole season, all her field goals':'Season to date, all her field goals'}.${PLSZ==='cur'?'':' The league figures (shown on a zone) are for the same seasons.'} Shot positions come from the official FIBA LiveStats shot charts and may be approximate.</p>`;
   el.querySelectorAll('.szl').forEach(g=>{const i=+g.dataset.z,c=Z[i],r=lg[i];
     onHover(g,e=>showTip(e,`<b>${SZN[SHZ.z[i]]}</b><br>${c[0]}/${c[1]} · <b>${f1(c[1]?c[0]/c[1]*100:0)}%</b><br>${f1(c[1]/n*100)}% of her shots<br>League in this zone: ${f1(r[1]?r[0]/r[1]*100:0)}%`),'plsz'+i)});
 }
@@ -2896,6 +2912,6 @@ function teams(){
 </script>
 <div class="evz" id="evz" hidden role="dialog" aria-modal="true" aria-labelledby="evzT"><div class="evzh"><div><h2 id="evzT"></h2><p class="sub" id="evzS"></p></div><button type="button" id="evzX" onclick="evzClose()" title="Close (Esc)" aria-keyshortcuts="Escape">✕ Close</button></div><div class="tev" id="evzC"></div></div>
 <div class="evz" id="gmz" hidden role="dialog" aria-modal="true" aria-labelledby="gmzT"><div class="evzh"><div><h2 id="gmzT"></h2><p class="sub gmsub" id="gmzS"></p></div><button type="button" id="gmzX" onclick="gmClose()" title="Close (Esc)" aria-keyshortcuts="Escape">✕ Close</button></div><div id="gmzC"></div></div>
-<div class="evz" id="plz" hidden role="dialog" aria-modal="true" aria-labelledby="plzT"><div class="evzh"><div class="plhd"><span class="plav" id="plzA" aria-hidden="true"></span><h2 id="plzT"></h2><p class="plinfo" id="plzI"></p><p class="sub" id="plzS"></p></div><button type="button" id="plzX" onclick="plClose()" title="Close (Esc)" aria-keyshortcuts="Escape">✕ Close</button></div><div class="tabs" id="plzTabs"></div><div class="plvl"><label for="plzV">Compare with</label><div class="plvc"><input type="search" id="plzV" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="plzVL" autocomplete="off" spellcheck="false" placeholder="Type a name or a team"><ul id="plzVL" role="listbox" aria-label="Players to compare with" hidden></ul></div></div><div class="tev" id="plzC"></div></div>
+<div class="evz" id="plz" hidden role="dialog" aria-modal="true" aria-labelledby="plzT"><div class="evzh"><div class="plhd"><span class="plav" id="plzA" aria-hidden="true"></span><h2 id="plzT"></h2><p class="plinfo" id="plzI"></p><p class="sub" id="plzS"></p></div><button type="button" id="plzX" onclick="plClose()" title="Close (Esc)" aria-keyshortcuts="Escape">✕ Close</button></div><div class="tabs" id="plzTabs"></div><div class="plvl"><label for="plzV">Compare with</label><div class="plvc"><input type="search" id="plzV" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="plzVL" autocomplete="off" spellcheck="false" placeholder="Type a name or a team"><ul id="plzVL" role="listbox" aria-label="Players to compare with" hidden></ul></div><label id="plzYL" hidden>Shots from<select id="plzY"></select></label></div><div class="tev" id="plzC"></div></div>
 </body>
 </html>
