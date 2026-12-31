@@ -762,7 +762,7 @@ addEventListener('scroll',()=>{if(TIPKEY)hideTip()},{passive:true});
 const pname=p=>esc(p.n)+(p.gone?' †':'');
 
 // ---- seasons: the current one from dash.json, past ones (?season=2025-26) from seasons/<season>/, built by build-season.yml ----
-// A past season has no next games, calendars or cups; its player and team statistics work the same way.
+// A past season has no next games or calendars; its player and team statistics work the same way.
 const SEASONS=['2026-27','2025-26','2024-25'],SEAS=SEASONS.find(s=>s===new URLSearchParams(location.search).get('season'))||SEASONS[0],PAST=SEAS!==SEASONS[0],DIR=PAST?`seasons/${SEAS}/`:'';
 const TSN=PAST?'in '+SEAS:'this season',SEAN=SEAS.replace('-','\u2011');
 document.title=`Explore SB League Women ${SEAS} statistics`;
@@ -856,7 +856,7 @@ function init(){
     document.querySelector('#snav a[href="#raceCard"]').before(document.querySelector('#snav a[href="#poCard"]'));
     const i=TSTEPS.findIndex(t=>t.t==='The play-offs'),j=TSTEPS.findIndex(t=>t.t==='The standings race');if(i>j&&j>=0)TSTEPS.splice(j,0,TSTEPS.splice(i,1)[0])}
   if(HASIM){const o=document.querySelector('#fPart option[value=im]');o.hidden=o.disabled=false}
-  if(PAST){document.getElementById('fCompL').hidden=true;document.getElementById('asofT').textContent='Season finished: last game on '+ASOF+'.'+(PASTN[SEAS]?' '+PASTN[SEAS]:'');
+  if(PAST){if(!CUPS.length)document.getElementById('fCompL').hidden=true;document.getElementById('asofT').textContent='Season finished: last game on '+ASOF+'.'+(PASTN[SEAS]?' '+PASTN[SEAS]:'');
     document.getElementById('fCh').closest('label').hidden=true;   // today's rosters say who was trained in Switzerland; for past seasons it is known for too few players
     for(const a of document.querySelectorAll('a.fbkb'))a.href=a.href.replace('2026-27',SEAS)}
   const played=D.filter(p=>p.gp>0),nc=new Set(played.flatMap(p=>p.c)).size,nt=TEAMS.length;
@@ -964,7 +964,7 @@ let URLPL=null,URLGM=null,WCB=[];   // a player popup to open from the link, onc
 function fromURL(){
   const q=new URLSearchParams(location.search),g=k=>(q.get(k)||'').trim().toLowerCase(),opt=(id,v)=>[...document.getElementById(id).options].some(o=>o.value===String(v)&&!o.disabled);
   const pt={preliminary:'pre',intermediate:HASIM?'im':undefined,'play-offs':'po',playoffs:'po'}[g('part')];if(pt&&HASPO)S.part=pt;
-  const cp={league:'league','sbl-cup':'sbl',pbsc:'pbsc','swiss-cup':'pbsc'}[g('competition')];if(cp&&!PAST){S.comp=cp;document.getElementById('fComp').value=cp}   // swiss-cup: older links
+  const cp={league:'league','sbl-cup':'sbl',pbsc:'pbsc','swiss-cup':'pbsc'}[g('competition')];if(cp&&(!PAST||CUPS.length)){S.comp=cp;document.getElementById('fComp').value=cp}   // swiss-cup: older links
   const gp=g('games');if(/^\d+$/.test(gp))S.gp=+gp;
   const st=+key(STGK,g('stage'));if(st&&(st!==3||PO))S.stg=st;
   const lc=g('league').toUpperCase();if(lc&&TC.includes(lc))S.lc=lc;
@@ -1703,7 +1703,7 @@ function compare(){
   document.getElementById('h2h').innerHTML=gs.length?gs.map(f=>{const played=f.hs!=null,won=played&&(f.h===a?f.hs>f.as:f.as>f.hs);
     // a played game: the row in the winner's light tint, as the Next games cards
     const wt=played?(f.hs>f.as?f.h:f.a):-1;
-    return`<tr${wt>=0&&TSEL[TCODE[wt]]?` style="--rb:${NXT(wt)}"`:''}>${HASPO?`<td class="phz"><span class="fn">${f.po?'Playoffs':f.im?'Intermediate':'Preliminary'}</span><span class="cd">${f.po?'PO':f.im?'Int.':'Prel.'}</span></td>`:''}<td class="hd">${f.d2?`${pdate(f.date).getDate()} or ${fdate(pdate(f.d2))}`:dm(f.date)}${f.comp?` <span class="h2c">${CUPB(f)}</span>`:f.day&&!f.po?` <span class="h2c"><span class="cupb">${esc(f.day)}</span></span>`:''}</td><td class="hm">${f.venue?'Neutral':f.h===a?'Home':'Away'}${f.po?' · '+esc(f.day.replace(/^semi.?finals?$/i,'Semi-final')):''}${f.comp?` · ${CUPB(f)} ${esc({'Semi-finals':'1/2','Quarter-finals':'1/4','Round of 16':'1/8','Round of 32':'1/16'}[f.rd]||f.rd)}`:f.day&&!f.po?` · <span class="cupb">${esc(f.day)}</span>`:''}</td>${tm(f.h,'tA')}<td class="sc">${played?`<button type="button" class="nxg h2g" data-k="${f.comp?'c'+CUP.indexOf(f):FIX.indexOf(f)}" aria-label="Game details: ${esc(SN(f,0))} ${f.hs}–${f.as} ${esc(SN(f,1))}">${f.hs}–${f.as}</button>`:'vs'}</td>${tm(f.a,'tB')}<td class="wl">${played?(won?'Won':'Lost'):'To play'}</td><td>${GLKS(f)}</td></tr>`}).join(''):'<tr><td class="empty">No game scheduled between these teams.</td></tr>';
+    return`<tr${wt>=0&&TSEL[TCODE[wt]]?` style="--rb:${NXT(wt)}"`:''}>${HASPO?`<td class="phz"><span class="fn">${f.comp?'Cup':f.po?'Playoffs':f.im?'Intermediate':'Preliminary'}</span><span class="cd">${f.comp?'Cup':f.po?'PO':f.im?'Int.':'Prel.'}</span></td>`:''}<td class="hd">${f.d2?`${pdate(f.date).getDate()} or ${fdate(pdate(f.d2))}`:dm(f.date)}${f.comp?` <span class="h2c">${CUPB(f)}</span>`:f.day&&!f.po?` <span class="h2c"><span class="cupb">${esc(f.day)}</span></span>`:''}</td><td class="hm">${f.venue?'Neutral':f.h===a?'Home':'Away'}${f.po?' · '+esc(f.day.replace(/^semi.?finals?$/i,'Semi-final')):''}${f.comp?` · ${CUPB(f)} ${esc({'Semi-finals':'1/2','Quarter-finals':'1/4','Round of 16':'1/8','Round of 32':'1/16'}[f.rd]||f.rd)}`:f.day&&!f.po?` · <span class="cupb">${esc(f.day)}</span>`:''}</td>${tm(f.h,'tA')}<td class="sc">${played?`<button type="button" class="nxg h2g" data-k="${f.comp?'c'+CUP.indexOf(f):FIX.indexOf(f)}" aria-label="Game details: ${esc(SN(f,0))} ${f.hs}–${f.as} ${esc(SN(f,1))}">${f.hs}–${f.as}</button>`:'vs'}</td>${tm(f.a,'tB')}<td class="wl">${played?(won?'Won':'Lost'):'To play'}</td><td>${GLKS(f)}</td></tr>`}).join(''):'<tr><td class="empty">No game scheduled between these teams.</td></tr>';
   // a score opens the game details, as in Next games; the day and cup pills all as wide as the widest
   const T=document.getElementById('h2h');T.querySelectorAll('.h2g').forEach(b=>b.onclick=()=>gmOpen(GK(b.dataset.k)));EQP(T);
 }
@@ -2424,7 +2424,7 @@ const RELDAY=s=>{const f=d3.timeFormat('%Y-%m-%d'),n=new Date();return s===f(n)?
 let NXA=null;   // the team whose full list of coming games is open ("See all")
 const DNUM=f=>parseInt(String(f.day||'').replace(/\D/g,''))||0;
 function nextGames(){
-  const card=document.getElementById('nxCard');if(!card)return;
+  const card=document.getElementById('nxCard');if(!card)return;if(PAST){card.hidden=true;return}   // a past season: no next games, whichever competition is chosen
   const tsort=(a,b)=>(a.date+(a.tm||'')).localeCompare(b.date+(b.tm||''));
   // the competition filter: the league's games, a cup's games between two teams of the league, or both
   const cm=S.comp,LG=cm==='all'||cm==='league',CK=f=>f.h>=0&&f.a>=0&&(cm==='all'||cm===f.ck);
