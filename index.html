@@ -433,6 +433,7 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
 @media(max-width:700px){.fbar:not(.open) .ftags:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}}
 .ftag{display:inline-flex;align-items:center;gap:6px;max-width:100%;height:28px;padding:0 4px 0 10px;font:inherit;font-size:12.5px;color:var(--bandink);background:#10273a;border:1px solid #2EA6FF;border-radius:14px;cursor:pointer}
 .ftag span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw}.ftag b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.12);font-size:14px;line-height:1}
+.ftag .ftc{display:none}@media(max-width:700px){.ftag .ftl{display:none}.ftag .ftc{display:inline}}
 .ftag:focus-visible{outline:2px solid var(--hint);outline-offset:2px}
 /* game details */
 #gmz .evzh{align-items:flex-start}#gmzT{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:22px;line-height:1.2}
@@ -1609,7 +1610,9 @@ function playoffs(){
   for(let c=1;c<n;c++){const need=Math.max(1,Math.ceil(cols[c-1].length/2));while(cols[c].length<need)cols[c].push(null)}
   const NAME={quarter:['Quarter-finals','Quarter-final'],semi:['Semi-finals','Semi-final'],final:['Final','Final']};
   const dm=d3.timeFormat('%-d %b'),cls=t=>t===S.team?' hi':t===S.vs?' vs':'';
-  const team=(x,k)=>{const t=x.ts[k];return`<div class="bkt${x.win===t?' w':''}${cls(t)}" data-t="${t}"><span class="sd">${seed(t)??''}</span>${LOGO(t)}<span class="nm" title="${esc(TEAMS[t])}"><span class="fn">${esc(TEAMS[t])}</span><span class="cd">${esc(TCODE[t])}</span></span><b>${x.wins[k]}</b></div>`};
+  // as in the cups: the winner in a tint of its club colour; with teams selected, those teams only
+  const PSEL=[S.team,S.team>=0?S.vs:-1].filter(t=>t>=0);
+  const team=(x,k)=>{const t=x.ts[k],tint=PSEL.length?PSEL.includes(t):x.win===t;return`<div class="bkt${x.win===t?' w':''}${cls(t)}" data-t="${t}"${tint&&TSEL[TCODE[t]]?` style="background:${NXT(t)}"`:''}><span class="sd">${seed(t)??''}</span>${LOGO(t)}<span class="nm" title="${esc(TEAMS[t])}"><span class="fn">${esc(TEAMS[t])}</span><span class="cd">${esc(TCODE[t])}</span></span><b>${x.wins[k]}</b></div>`};
   const games=x=>`<ol class="bkg">${x.gs.map((f,i)=>`<li><span class="gn">Game ${i+1}</span><span class="gd">${f.date?dm(pdate(f.date)):''}</span><span class="gs">${esc(TCODE[f.h])} ${f.hs!=null?f.hs+'–'+f.as:'vs'} ${esc(TCODE[f.a])}</span>${GLKS(f)}</li>`).join('')}</ol>`;
   const box=(x,lab)=>x?`<div class="bkm"><div class="bkl">${lab}</div>${team(x,0)}${team(x,1)}${games(x)}</div>`:`<div class="bkm bke"><div class="bkl">${lab}</div>To be played</div>`;
   const fin=cols[n-1]&&R[n-1]==='final'?cols[n-1][0]:null;
@@ -1621,7 +1624,7 @@ function playoffs(){
       (c===n-1?items.join(''):d3.range(0,items.length,2).map(i=>`<div class="bkpair">${items.slice(i,i+2).join('')}</div>`).join(''))+`</div></div>`};
   const el=document.getElementById('poL');
   const one=POMQ.matches,ord=rdOrder(n,c=>cols[c].some(x=>x&&x.gs.some(f=>f.hs!=null)));
-  el.innerHTML=`<div class="bk${one?' bk1':''}" style="--bkn:${n+(champ?1:0)}">${one?champ:''}${ord.map(col).join('')}${one?'':champ}</div>`;
+  el.innerHTML=`<div class="bk${PSEL.length?' bksel':''}${one?' bk1':''}" style="--bkn:${n+(champ?1:0)}">${one?champ:''}${ord.map(col).join('')}${one?'':champ}</div>`;
   el.querySelectorAll('.bkt').forEach(r=>{r.style.cursor='pointer';r.onclick=()=>pickTeam(+r.dataset.t)});
   const nt=new Set(po.flatMap(f=>[f.h,f.a])).size;
   document.getElementById('poS').textContent=`The top ${nt} of the ${HASIM?'intermediate':'preliminary'} phase (seed = final rank, in grey) play ${R.map(r=>NAME[r][0].toLowerCase()).join(', then the ').replace(/, then the ([^,]*)$/,' and the $1')}; series wins in bold, the series winner highlighted. Under each series: its games, home team first, with the box score and video icons. Click a team to select it.`;
@@ -1752,15 +1755,15 @@ let VTEAM=null;   // team at the last update: a change of main team resets the c
 // phones and tablets, filters folded: the active filters as small tags; tapping one removes that filter
 function fTags(){const el=document.getElementById('fTags');if(!el)return;if(TOUR){el.hidden=true;return}   // not during the tour (it sets teams for its stops)
   const opt=id=>{const o=document.getElementById(id).selectedOptions[0];return o?(o._lab||o.textContent).replace(/ \(\d+\)$/,''):''};
-  const T=[];const add=(lab,id,v,ev='change')=>T.push({lab,id,v,ev});
+  const T=[];const add=(lab,id,v,ev='change',cd)=>T.push({lab,id,v,ev,cd});   // cd: shorter label on phones (team codes)
   if(PAST)add(SEAS,'fSea',SEASONS[0]);   // × goes back to the current season
-  if(S.team>=0)add(TEAMS[S.team],'fTeam','-1');if(S.team>=0&&S.vs>=0)add('vs '+TEAMS[S.vs],'fVsF',[...document.getElementById('fVsF').options][0]?.value??'-1');
+  if(S.team>=0)add(TEAMS[S.team],'fTeam','-1','change',TCODE[S.team]);if(S.team>=0&&S.vs>=0)add('vs '+TEAMS[S.vs],'fVsF',[...document.getElementById('fVsF').options][0]?.value??'-1','change','vs '+TCODE[S.vs]);
   if(S.comp!=='all')add(opt('fComp'),'fComp','all');if(S.part!=='all')add(opt('fPart'),'fPart','all');if(S.stg)add(opt('fStg'),'fStg','');if(S.lc)add(opt('fLc'),'fLc','');
   if(S.q)add(`“${document.getElementById('fQ').value.trim()}”`,'fQ','','input');
   if(S.pos!=='A')add(opt('fPos'),'fPos','A');if(S.cit)add(opt('fCit'),'fCit','');if(S.age)add(opt('fAge')+' years','fAge','0');if(S.ch)add(opt('fCh'),'fCh','');
   if(S.yc)add(`${ycLab(S.yc)} seasons in the club`,'fYc','1','input');if(S.gp)add(`${S.gp}+ games`,'fGp','0','input');
   el.hidden=!T.length;
-  el.innerHTML=T.map((t,i)=>`<button type="button" class="ftag" data-i="${i}" aria-label="${t.id==='fSea'?`Season ${esc(t.lab)}: back to ${SEASONS[0]}`:`Remove filter: ${esc(t.lab)}`}"><span>${esc(t.lab)}</span><b aria-hidden="true">×</b></button>`).join('');
+  el.innerHTML=T.map((t,i)=>`<button type="button" class="ftag" data-i="${i}" aria-label="${t.id==='fSea'?`Season ${esc(t.lab)}: back to ${SEASONS[0]}`:`Remove filter: ${esc(t.lab)}`}"><span${t.cd?' class="ftl"':''}>${esc(t.lab)}</span>${t.cd?`<span class="ftc">${esc(t.cd)}</span>`:''}<b aria-hidden="true">×</b></button>`).join('');
   el.querySelectorAll('.ftag').forEach(b=>b.onclick=()=>{const t=T[+b.dataset.i],c=document.getElementById(t.id);c.value=t.v;c.dispatchEvent(new Event(t.ev,{bubbles:true}))})}
 function fCount(){document.getElementById('fClr').disabled=!filtOn()&&!S.gp&&S.part==='all'&&!S.q&&S.comp==='all';
   const na=[PAST,S.comp!=='all',S.part!=='all',S.gp>0,S.stg,S.lc,S.team>=0,S.team>=0&&S.vs>=0,S.pos!=='A',S.cit,S.age,S.ch,S.yc,S.q].filter(Boolean).length;
