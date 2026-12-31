@@ -3,14 +3,14 @@
 //   the latest game day when online; the last copy seen is used offline.
 // - Everything else of the app (basemap, flags, logos, icons, D3, fonts) is served from the cache first.
 // When you change any of those cached-first files, raise SHELL_VERSION so every phone fetches them again.
-const SHELL_VERSION = 'v3';
+const SHELL_VERSION = 'v4';
 const SHELL = `sbl-shell-${SHELL_VERSION}`;
 const DATA = 'sbl-data';
 
 const SHELL_FILES = [
   'europe.json', 'flags.json', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-64.png',
-  'logos/AKA.png', 'logos/BAD.png', 'logos/ELF.png', 'logos/ESP.png', 'logos/GC.png', 'logos/GEN.png', 'logos/HEL.png', 'logos/NBF.png', 'logos/TTT.png',
+  'logos/AKA.png', 'logos/BAD.png', 'logos/ELF.png', 'logos/ESP.png', 'logos/GC.png', 'logos/GEN.png', 'logos/HEL.png', 'logos/NBF.png', 'logos/RIV.png', 'logos/TTT.png',
   'https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js'
 ];
 const DATA_FILES = ['./', 'dash.json'];

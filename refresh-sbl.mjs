@@ -144,12 +144,15 @@ if (missing.length) console.log(`Played but no LiveStats link yet: ${missing.joi
 // ---------- rebuild season tables from all saved games ----------
 // intermediate-phase game days start again at 1: "Int. day 1"
 for (const g of sched) if (imGroup(g) && /^day/i.test(g.day)) g.day = 'Int. ' + g.day.toLowerCase();
-const saved = readdirSync('games').filter(f => f.endsWith('.json')).map(f => JSON.parse(readFileSync('games/' + f, 'utf8')))
+// a past season's box score that stopped before the end (LiveStats 43:29 of an 81:71 game) can no longer be completed: the result
+// counts, the player and team statistics leave the game out, and it has no scores by quarter
+const whole = g => !PAST || !g.tm?.[1] || Math.min(g.tm[0].score, g.tm[1].score) === Math.min(g.hs, g.as) && Math.max(g.tm[0].score, g.tm[1].score) === Math.max(g.hs, g.as);
+const saved = readdirSync('games').filter(f => f.endsWith('.json')).map(f => JSON.parse(readFileSync('games/' + f, 'utf8'))).filter(whole)
   .map(g => ({ ...g, home: tname(g.home), away: tname(g.away) }))
   .filter(g => !PART || PART === partOf(g))
   .sort((a, b) => a.date.localeCompare(b.date) || a.no.localeCompare(b.no));
 // quarter scores of each saved game, by LiveStats id: [home Q1–Q4, away Q1–Q4] (all saved games, whatever the season part; the box score lists the home team first; checked against the final score)
-const QSC = new Map(readdirSync('games').filter(f => f.endsWith('.json')).map(f => JSON.parse(readFileSync('games/' + f, 'utf8'))).filter(g => g.ls && g.tm?.[0]?.q?.length >= 4 && g.tm?.[1]?.q?.length >= 4).map(g => {
+const QSC = new Map(readdirSync('games').filter(f => f.endsWith('.json')).map(f => JSON.parse(readFileSync('games/' + f, 'utf8'))).filter(whole).filter(g => g.ls && g.tm?.[0]?.q?.length >= 4 && g.tm?.[1]?.q?.length >= 4).map(g => {
   const [x, y] = g.tm[0].score === g.hs && g.tm[1].score === g.as ? [g.tm[0], g.tm[1]] : [g.tm[1], g.tm[0]];
   return [String(g.ls), [x.q.slice(0, 4), y.q.slice(0, 4)]]; }));
 const secs = m => { if (!m) return 0; const [a, b] = String(m).split(':').map(Number); return (a || 0) * 60 + (b || 0); };
@@ -251,7 +254,7 @@ const TEAM_CITY = {
 // codes of the past seasons' teams, the same as today's (LiveStats changed some over the years: HELIOS, HELIO…)
 const PCODE = { 'Baden Basket 54': 'BAD', 'BCF Elfic Fribourg': 'ELF', 'Nyon Basket Féminin': 'NBF', 'Ravens de Genève LPLO': 'GEN', 'Hélios VS Basket': 'HEL',
   'BBC Troistorrents-Chablais': 'TTT', 'BC Alte Kanti Aarau': 'AKA', 'Espérance Sportive Pully': 'ESP', 'Riva Basket': 'RIV' };
-const CN = { SUI: 'Switzerland', USA: 'United States', FRA: 'France', CAN: 'Canada', ESP: 'Spain', POL: 'Poland', CRO: 'Croatia', GER: 'Germany', IRL: 'Ireland',
+const CN = { ISL: 'Iceland', SUI: 'Switzerland', USA: 'United States', FRA: 'France', CAN: 'Canada', ESP: 'Spain', POL: 'Poland', CRO: 'Croatia', GER: 'Germany', IRL: 'Ireland',
   GRE: 'Greece', ITA: 'Italy', SWE: 'Sweden', SLO: 'Slovenia', CUB: 'Cuba', HUN: 'Hungary', RUS: 'Russia', POR: 'Portugal', GBR: 'Great Britain', NED: 'Netherlands',
   ANG: 'Angola', UKR: 'Ukraine', BEL: 'Belgium', TAN: 'Tanzania', SRB: 'Serbia', MNE: 'Montenegro', BIH: 'Bosnia and Herzegovina', AUT: 'Austria', CZE: 'Czechia',
   ENG: 'England', ISR: 'Israel', LAT: 'Latvia', LTU: 'Lithuania', NGR: 'Nigeria', SEN: 'Senegal', MLI: 'Mali', CMR: 'Cameroon', BRA: 'Brazil', ARG: 'Argentina',
