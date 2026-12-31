@@ -856,7 +856,7 @@ function init(){
     document.querySelector('#snav a[href="#raceCard"]').before(document.querySelector('#snav a[href="#poCard"]'));
     const i=TSTEPS.findIndex(t=>t.t==='The play-offs'),j=TSTEPS.findIndex(t=>t.t==='The standings race');if(i>j&&j>=0)TSTEPS.splice(j,0,TSTEPS.splice(i,1)[0])}
   if(HASIM){const o=document.querySelector('#fPart option[value=im]');o.hidden=o.disabled=false}
-  if(PAST){document.getElementById('fCompL').hidden=true;document.getElementById('asofT').textContent='Season finished: last game on '+ASOF+'.'+(PASTN[SEAS]?' '+PASTN[SEAS]:'');
+  if(PAST){if(!CUPS.length)document.getElementById('fCompL').hidden=true;document.getElementById('asofT').textContent='Season finished: last game on '+ASOF+'.'+(PASTN[SEAS]?' '+PASTN[SEAS]:'');
     document.getElementById('fCh').closest('label').hidden=true;   // today's rosters say who was trained in Switzerland; for past seasons it is known for too few players
     for(const a of document.querySelectorAll('a.fbkb'))a.href=a.href.replace('2026-27',SEAS)}
   const played=D.filter(p=>p.gp>0),nc=new Set(played.flatMap(p=>p.c)).size,nt=TEAMS.length;
@@ -964,7 +964,7 @@ let URLPL=null,URLGM=null,WCB=[];   // a player popup to open from the link, onc
 function fromURL(){
   const q=new URLSearchParams(location.search),g=k=>(q.get(k)||'').trim().toLowerCase(),opt=(id,v)=>[...document.getElementById(id).options].some(o=>o.value===String(v)&&!o.disabled);
   const pt={preliminary:'pre',intermediate:HASIM?'im':undefined,'play-offs':'po',playoffs:'po'}[g('part')];if(pt&&HASPO)S.part=pt;
-  const cp={league:'league','sbl-cup':'sbl',pbsc:'pbsc','swiss-cup':'pbsc'}[g('competition')];if(cp&&!PAST){S.comp=cp;document.getElementById('fComp').value=cp}   // swiss-cup: older links
+  const cp={league:'league','sbl-cup':'sbl',pbsc:'pbsc','swiss-cup':'pbsc'}[g('competition')];if(cp&&(!PAST||CUPS.length)){S.comp=cp;document.getElementById('fComp').value=cp}   // swiss-cup: older links
   const gp=g('games');if(/^\d+$/.test(gp))S.gp=+gp;
   const st=+key(STGK,g('stage'));if(st&&(st!==3||PO))S.stg=st;
   const lc=g('league').toUpperCase();if(lc&&TC.includes(lc))S.lc=lc;

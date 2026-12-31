@@ -22,8 +22,8 @@ import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, unlink
 const SCHED_URL = h => `https://basketplan.ch/showLeagueSchedule.do?federationId=12&seasonId=31&cateCode=L1&sex=F&leagueHoldingId=${h}&runde=&matchDays=`;
 const SCHEDULE = process.env.SBL_SCHEDULE ? process.env.SBL_SCHEDULE.split(',') : null, USED = SCHEDULE ? [...SCHEDULE] : [];
 // A past season (SBL_PAST=2024-25, run inside seasons/2024-25/, see build-season.yml): its own phases on basketplan, ages at that
-// season, no cups, only the dashboard files. Finished seasons do not change: the evening refresh never touches them.
-const PASTS = { '2025-26': { id: 30, year: 2025, phases: [10576, 11135] }, '2024-25': { id: 29, year: 2024, phases: [9836, 10299, 10300, 10383] } };
+// season, its two cups (the women's SBL Cup is not in basketplan's menus: number found on a finalist's team page), only the dashboard files. Finished seasons do not change: the evening refresh never touches them.
+const PASTS = { '2025-26': { id: 30, year: 2025, phases: [10576, 11135], cups: { sbl: 10852, pbsc: 10840 } }, '2024-25': { id: 29, year: 2024, phases: [9836, 10299, 10300, 10383], cups: { sbl: 10166, pbsc: 10071 } } };
 const PAST = process.env.SBL_PAST ? PASTS[process.env.SBL_PAST] : null;
 if (process.env.SBL_PAST && !PAST) throw new Error('Unknown season ' + process.env.SBL_PAST);
 // one club, one name in every season: Genève LPLO (until 2025-26) is today's Ravens de Genève LPLO
@@ -291,7 +291,7 @@ function readCsv(f) {
   let matched = 0;
   // ---------- cups (SBL Cup, Swiss Cup main phase) ----------
   let cups = existsSync('dash.json') ? (JSON.parse(readFileSync('dash.json', 'utf8')).cups || []) : [];   // kept as is if the cup pages can't be read
-  if (!PART && !PAST) try { const c = await cupGames(TEAMS); if (c.length) cups = c; } catch (e) { console.log(`Cups: ${e.message} (previous cups kept)`); }
+  if (!PART) try { const c = await cupGames(TEAMS); if (c.length) cups = c; } catch (e) { console.log(`Cups: ${e.message} (previous cups kept)`); }
   const dp = players.map(p => {
     const r = findProf(p.player, p.team); if (r) matched++;
     const c = r ? [code(r.nationality_1, r.nationality_1_iso2), code(r.nationality_2, r.nationality_2_iso2)].filter(Boolean) : [];
@@ -365,6 +365,8 @@ async function cupGames(TEAMS) {
         ['GC Zürich', 'Hélios VS Basket'], ['Nyon Basket Féminin', 'BCF Elfic Fribourg']] }, 'Semi-finals': 'tree' },
       dates: { 'Semi-finals': { from: '2027-03-05', to: '2027-03-07' }, Final: { from: '2027-04-10' } } },
   ];
+  // a past season: the cup's own page only, all rounds are listed there, nothing announced
+  if (PAST) for (const c of CUPS) { c.url = c.url.replace(/seasonId=\d+/, 'seasonId=' + PAST.id).replace(/leagueHoldingId=\d+/, 'leagueHoldingId=' + PAST.cups[c.key]); c.keep = () => false; delete c.dates; delete c.draw; }
   // a cup team is one of ours when all the words of its name are in exactly one of our team names
   // ("Elfic Fribourg" → "BCF Elfic Fribourg"; "BCF Elfic Fribourg II" or "Nyon U20" match nothing)
   const tok = n => norm(n).replace(/[-.]/g, ' ').split(' ').filter(Boolean);
@@ -382,7 +384,7 @@ async function cupGames(TEAMS) {
     const read = async url => {
       if (seen.has(url)) return; seen.add(url);
       const html = await get(url);
-      games.push(...parseSchedule(html));
+      games.push(...parseSchedule(html).map(g => ({ ...g, home: tname(g.home), away: tname(g.away) })));
       // the round menu: "Quarter of finals / 05.02.2027 - 06.02.2027"
       for (const [, v, t] of ((html.match(/<select[^>]*name="matchDays"[\s\S]*?<\/select>/) || [''])[0]).matchAll(/<option value="(\d+)"[^>]*>([^<]*)</g)) {
         const [name, dates = ''] = txt(t).split(' / '), [from, to] = dates.split(' - ').map(dmy), rd = RDN(name.trim());
