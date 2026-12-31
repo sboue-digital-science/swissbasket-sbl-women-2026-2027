@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Explore SB League Women 2026-27 statistics</title>
-<meta name="description" content="Interactive stats for the Swiss SB League Women 2026-27: standings race, results grid, team and player stats, updated three times a week.">
+<meta name="description" content="Interactive stats for the Swiss SB League Women 2026-27: standings race, results grid, team and player stats, updated every evening.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Explore SB League Women 2026-27 statistics">
-<meta property="og:description" content="Standings race, results grid, team and player stats for the Swiss women’s top league — updated three times a week.">
+<meta property="og:description" content="Standings race, results grid, team and player stats for the Swiss women’s top league — updated every evening.">
 <meta property="og:url" content="https://sboue-digital-science.github.io/swissbasket-sbl-women-2026-2027/">
 <meta property="og:image" content="https://sboue-digital-science.github.io/swissbasket-sbl-women-2026-2027/preview.png">
 <meta property="og:image:width" content="1200">
@@ -45,6 +45,8 @@ h1,h2,.num{font-family:"Open Sans",system-ui,sans-serif;font-weight:700}
 .band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
 .wrap{max-width:1600px;margin:0 auto}
 header{background:var(--band);color:var(--bandink)}header.band{padding-bottom:12px}
+h1 .ts{display:none}@media(max-width:700px){h1 .tl{display:none}h1 .ts{display:inline}}
+.bkf{display:none}@media(max-width:900px){.bkf{display:block;width:100%;min-height:44px;font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:none;border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer}.bkf:focus-visible{outline:2px solid var(--hint);outline-offset:2px}.bkdone:not(.open) .bkrd{display:none}.bkdone.open .bkf{margin-bottom:12px}}
 header h1{font-size:clamp(26px,4vw,40px);line-height:1.05;margin:6px 0 10px;text-wrap:balance;max-width:none}
 header p{margin:0;color:var(--bandink2);max-width:100ch}
 .kicker{color:var(--bandink2);font-size:14px}
@@ -512,7 +514,7 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
 </head>
 <body>
 <header class="band"><div class="wrap">
-  <div class="ktop"><h1 id="title">Swiss Basketball League Women 2026‑27 · season to date</h1>
+  <div class="ktop"><h1 id="title"><span class="tl">Swiss Basketball League Women 2026‑27 · season to date</span><span class="ts">SB League Women 2026‑27</span></h1>
   <div class="shr"><button class="shb" id="shB" aria-haspopup="true" aria-expanded="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share</button>
   <div class="shm" id="shM" hidden role="menu">
     <a role="menuitem" data-s="email">Email</a><a role="menuitem" data-s="wa" target="_blank" rel="noopener">WhatsApp</a><a role="menuitem" data-s="fb" target="_blank" rel="noopener">Facebook</a><a role="menuitem" data-s="li" target="_blank" rel="noopener">LinkedIn</a><button role="menuitem" data-s="copy">Copy link</button>
@@ -727,7 +729,7 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
   </div>
   <p class="fbk"><a class="fbkb" href="mailto:stephanie@sboue-digital-science.com?subject=SB%20League%20Women%202026-27%20dashboard%3A%20question%20or%20feedback"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="4" width="16" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 5.5l7 5.5 7-5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Send a question or feedback</a></p>
   <footer><p class="credit">Designed and built by <a href="https://sboue-digital-science.com/" target="_top">S Boue Digital Science</a> · © 2026 S Boue Digital Science. All rights reserved: no licence is granted to copy, reuse or republish this dashboard’s code or design; the data belong to the sources listed below.</p>
-  <details class="srcd"><summary><span class="srci" aria-hidden="true"></span>Sources and methods</summary><p>Source: game box scores and shot charts from FIBA LiveStats, linked from the basketplan.ch schedule, which also gives the links to each game’s LiveStats page and video (YouTube, shown via youtube-nocookie); player profiles (year of birth, height, positions, citizenships) and club logos from swiss.basketball. Data as of <span id="asof2"></span>; updated every Friday, Saturday and Sunday at 22:00 CET. Efficiency is FIBA’s: points + rebounds + assists + steals + blocks − missed shots − turnovers. Possessions are estimated from the box score (field-goal attempts − offensive rebounds + turnovers + 0.44 × free-throw attempts, averaged with the opponent’s); ratings are per 100 possessions and the Four Factors follow Dean Oliver. Shot positions are entered live by each game’s statisticians and may be approximate. Positions are grouped from each player’s first listed position (1–2 guard, 3–4 forward, 5 center). Players listed for a game who have not played yet appear only with the 0+ games filter. The standings race ranks teams by win percentage and separates teams level on it with the FIBA tie-breakers (head-to-head record, head-to-head points difference, head-to-head points scored, overall points difference, overall points scored); it is not the official table. Home towns are those of each team’s home hall. Basemap: Natural Earth via world-atlas. Flags: flag-icons.</p></details></footer>
+  <details class="srcd"><summary><span class="srci" aria-hidden="true"></span>Sources and methods</summary><p>Source: game box scores and shot charts from FIBA LiveStats, linked from the basketplan.ch schedule, which also gives the links to each game’s LiveStats page and video (YouTube, shown via youtube-nocookie); player profiles (year of birth, height, positions, citizenships) and club logos from swiss.basketball. Data as of <span id="asof2"></span>; updated every evening (Friday to Sunday at 22:00, Monday to Thursday at 23:00 CET). Efficiency is FIBA’s: points + rebounds + assists + steals + blocks − missed shots − turnovers. Possessions are estimated from the box score (field-goal attempts − offensive rebounds + turnovers + 0.44 × free-throw attempts, averaged with the opponent’s); ratings are per 100 possessions and the Four Factors follow Dean Oliver. Shot positions are entered live by each game’s statisticians and may be approximate. Positions are grouped from each player’s first listed position (1–2 guard, 3–4 forward, 5 center). Players listed for a game who have not played yet appear only with the 0+ games filter. The standings race ranks teams by win percentage and separates teams level on it with the FIBA tie-breakers (head-to-head record, head-to-head points difference, head-to-head points scored, overall points difference, overall points scored); it is not the official table. Home towns are those of each team’s home hall. Basemap: Natural Earth via world-atlas. Flags: flag-icons.</p></details></footer>
 </div></main>
 <div class="tip" id="tip"></div>
 
@@ -830,7 +832,7 @@ function init(){
   // play-offs: season-part filter and the 'preliminary phase' wording only once a play-off game has been played
   document.getElementById('fPartL').hidden=!HASPO;document.getElementById('rcH').textContent='Standings race'+(HASPO?', preliminary phase':'');document.getElementById('rsH').textContent='Results and calendar'+(HASPO?', preliminary phase':'');
   const played=D.filter(p=>p.gp>0),nc=new Set(played.flatMap(p=>p.c)).size,nt=TEAMS.length;
-  HDEF='Swiss Basketball League Women 2026‑27 · season to date';document.getElementById('title').textContent=HDEF;
+  HDEF='<span class="tl">Swiss Basketball League Women 2026‑27 · season to date</span><span class="ts">SB League Women 2026‑27</span>';document.getElementById('title').innerHTML=HDEF;   // long title; the short one on phones
   document.getElementById('upd').textContent='Last updated '+ASOF;document.getElementById('asof2').textContent=ASOF;
   const sel=document.getElementById('fTeam'),lc=document.getElementById('fLc'),ct=document.getElementById('fCit');
   const cname=k=>CN[k]||k;
@@ -1013,7 +1015,7 @@ function headline(){
     t=`See how ${sub} are doing in ${ev}`;
     {const one=S.q?P.filter(p=>p.gp&&inScope(p)):[];if(one.length===1)t=`See how ${one[0].n} is doing in ${ev}`}   // the name filter leaves one player: her name
   }
-  document.getElementById('title').textContent=t;
+  if(t===HDEF)document.getElementById('title').innerHTML=t;else document.getElementById('title').textContent=t;
 }
 // ---- section bar: jump below the sticky filter bar; links to hidden sections are hidden; the section in view is marked ----
 function snavSync(){document.querySelectorAll('#snav a').forEach(a=>{const t=document.querySelector(a.getAttribute('href'));a.hidden=!t||t.hidden||!t.offsetParent})}
@@ -1591,6 +1593,7 @@ function playoffs(){
 // Rounds as columns; each round's games are ordered so the two feeding the same next game sit together (the draw is made
 // round by round, so this is known only once the next game is scheduled). Rounds not drawn yet: empty slots with their dates.
 // Clubs from other leagues: name only, in grey. A score opens the game details; a team of the league, a click selects it.
+const CUPOPEN=new Set();   // phones: finished cup rounds the visitor has opened
 const CUPALL={};   // cups whose full bracket was asked for ("View all games"), for the current team selection
 function cups(){
   for(const [key,cid,sid,lid] of [['sbl','cupSCard','cupSS','cupSL'],['pbsc','cupPCard','cupPS','cupPL']]){
@@ -1637,12 +1640,15 @@ function cups(){
     const champ=fw?`<div class="bkcol"><div class="bkh">&nbsp;</div><div class="bkrd"><div class="bkc"><div class="bkl">Cup winners</div><div class="bkct${ft>=0?cls(ft):''}">${SL(fw,win(fw))}<span>${esc(SN(fw,win(fw)))}</span></div></div></div></div>`:'';
     // connector lines only where the pairing is known: into a round that has at least one game (a draw not made yet: no lines)
     const n=R.length,drawn=i=>i<n&&(cols[i].some(Boolean)||tree(i)),col=i=>{const items=cols[i].map((f,k)=>box(f,i,k)),last=i===n-1?!champ:!drawn(i+1);
-      return`<div class="bkcol${i&&drawn(i)?' bkin':''}${last?'':' bkout'}"><div class="bkh">${esc(R[i].rd)}</div><div class="bkrd">`+
+      // phones (one column): a finished round is folded behind a button; not the final, nor when a chosen team's games are picked out
+      const done=!IN0&&i<n-1&&cols[i].every(f=>f&&f.hs!=null),ck=key+'|'+R[i].rd,op=CUPOPEN.has(ck),nr=cols[i].length;
+      return`<div class="bkcol${i&&drawn(i)?' bkin':''}${last?'':' bkout'}${done?' bkdone'+(op?' open':''):''}"><div class="bkh">${esc(R[i].rd)}</div>${done?`<button type="button" class="bkf" data-ck="${esc(ck)}" aria-expanded="${op}">${op?'Hide':'Show'} the ${nr} result${nr>1?'s':''}</button>`:''}<div class="bkrd">`+
         (i===n-1?items.join(''):d3.range(0,items.length,2).map(j=>`<div class="bkpair">${items.slice(j,j+2).join('')}</div>`).join(''))+`</div></div>`};
     const el=document.getElementById(lid);
     el.innerHTML=`<div class="bk${SM?' bksel':''}" style="--bkn:${n+(champ?1:0)}">${R.map((_,i)=>col(i)).join('')}${champ}</div>`+
       (IN0?`<button type="button" class="rsmore cupall" aria-expanded="${!IN}">${IN?'View all games':`Show only ${SELT.length>1?'their':TEAMS[SELT[0]]+'’s'} games`}</button>`:'');
     {const b=el.querySelector('.cupall');if(b)b.onclick=()=>{CUPALL[key]=IN?SK:null;cups();if(!IN)card.scrollIntoView({block:'nearest'})}}
+    el.querySelectorAll('.bkf').forEach(b=>b.onclick=()=>{const k=b.dataset.ck,o=!CUPOPEN.has(k);o?CUPOPEN.add(k):CUPOPEN.delete(k);b.closest('.bkcol').classList.toggle('open',o);b.setAttribute('aria-expanded',o);b.textContent=b.textContent.replace(/^\w+/,o?'Hide':'Show')});
     el.querySelectorAll('.bkt[data-t]').forEach(r=>{r.style.cursor='pointer';r.onclick=()=>pickTeam(+r.dataset.t)});
     el.querySelectorAll('.nxg').forEach(b=>b.onclick=()=>gmOpen(GK(b.dataset.k)));
     const nt=new Set(G.flatMap(f=>[tk(f,0),tk(f,1)])).size,ours=new Set(G.flatMap(f=>[f.h,f.a]).filter(t=>t>=0)).size;
