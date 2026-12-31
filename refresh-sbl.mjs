@@ -301,7 +301,8 @@ function readCsv(f) {
       fgm: p.fgm, fga: p.fga, tpm: p.tpm, tpa: p.tpa, ftm: p.ftm, fta: p.fta, sbl: r && r.seasons_in_sbl !== '' ? +r.seasons_in_sbl : null,
       fam: r && r.family_name ? r.family_name : p.player.split(' ').slice(-1)[0], pid: r ? r.player_id : null, pm: p.pm, pf: p.pf, fd: FD.get(p.team + '|' + p.player) || 0, last: LAST.get(p.team + '|' + p.player) || null,
       ch: r && r.trained_in_switzerland === 'true' ? true : r && r.trained_in_switzerland === 'false' ? false : null,
-      yc: r && +r.years_in_club > 0 ? +r.years_in_club : null };   // consecutive seasons at the club, this one included   // trained in Switzerland (team roster)
+      yc: r && +r.years_in_club > 0 ? +r.years_in_club : null,
+      lp: r && r.history?.match(/(\d{4}\/\d{4}) SB League Women/)?.[1].replace('/', '-') || undefined };   // lp: her last season in the league before this one (history: newest first)   // consecutive seasons at the club, this one included   // trained in Switzerland (team roster)
   });
   const dg = sched.filter(g => g.status === 'played').map(g => ({ date: g.date.slice(0, 10), day: g.day, phase: g.phase, h: ti.get(norm(g.home)), a: ti.get(norm(g.away)), hs: g.hs, as: g.as }))
     .filter(g => g.h != null && g.a != null);

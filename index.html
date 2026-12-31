@@ -408,7 +408,7 @@ tr.tcl>td:first-child::before{content:'';position:absolute;left:1px;top:50%;widt
 #plzS{display:none}
 #plz .plib{width:26px;height:26px}
 .plps{flex:none}.evs:has(.plgg){position:relative}.plgg{position:sticky;left:0;display:block;width:max-content;height:0;overflow:visible;padding-left:10px;font-size:12px;font-weight:600;line-height:18px;color:var(--ink2);white-space:nowrap}
-.plnew{flex:none;margin-right:8px;box-sizing:border-box;border:1.5px dashed var(--ink2);border-radius:8px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12.5px;font-weight:600;line-height:1.35;color:var(--ink2);padding:2px}@media(max-width:599px){.plnew{font-size:11.5px}}
+.plnew{flex:none;margin-right:8px;box-sizing:border-box;border:1.5px dashed var(--ink2);border-radius:8px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12.5px;font-weight:600;line-height:1.35;color:var(--ink2);padding:2px}.plnew small{display:block;margin-top:8px;font-size:12px;font-weight:400}.plnew small span{white-space:nowrap}@media(max-width:599px){.plnew{font-size:11.5px}.plnew small{font-size:11.5px}}
 .evkey .plsw{display:inline-block;width:11px;height:11px;border-radius:2px;opacity:.45;margin-right:5px}.key.evkey i.plst{width:auto;height:auto;background:none;border:0;font-style:normal;font-size:15px;line-height:1;margin:0 4px 0 9px}
 .filters input[type=search]{width:100%;text-transform:none;letter-spacing:normal;font-weight:400;-webkit-appearance:none;appearance:none}
 .filters input[type=search].act{border:2px solid #2EA6FF;padding:0 11px;background:#10273a}
@@ -2582,7 +2582,7 @@ const plKey=n=>'n:'+(n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCa
 const plPast=p=>{if(!PASTP)return[];const a=PASTP[p.pid]||[],b=PASTP[plKey(p.n)]||[];return(b.length>a.length?b:a).filter(z=>z.s<SEAS)};   // by basketplan id, else by name
 // no past season to show: her first season in the league, or back after at least one season away (number of seasons: basketplan history).
 // In the oldest season on the page the season before is not known, so "Returning" is not said there.
-const plNew=p=>!PASTP||plPast(p).length?'':p.sbl===1?'First season in SBLW':p.sbl>1&&SEAS!==SEASONS[SEASONS.length-1]?'Returning to SBLW':'';
+const plNew=p=>!PASTP||plPast(p).length?'':p.sbl===1?'First season in SBLW':p.sbl>1&&SEAS!==SEASONS[SEASONS.length-1]?'Returning to SBLW'+(p.lp?`<small>Last played in the <span>${p.lp}</span> season</small>`:''):'';
 const plSW=p=>{const n=plPast(p).length;return n?n*(EVPH()?(n>1?52:74):92)+(EVPH()?6:14):0},PLNB=()=>EVPH()?72:80;   // widths: past seasons, "First season" box
 fetch('seasons/dash-players.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{PASTP=j;if(j&&PLZ!=null&&!document.getElementById('plz').hidden)plOpen()}).catch(()=>{});
 function plWidth(p){const o=document.getElementById('plz');if(!PLWIDE()){o.style.removeProperty('--plw');return}
