@@ -986,7 +986,7 @@ function fromURL(){
   const td=g('defstat');if(TDM.some(m=>m[0]===td))S.td=td;
   if(g('shots')==='conceded')S.sz='o';{const sp=g('shooter');if(sp){const p=D.find(p=>slug(p.n)===sp);if(p)S.szp=p.ix}}
   {const nm=(q.get('name')||'').trim();if(nm){S.q=fold(nm);for(const id of ['fQ','stQ'])document.getElementById(id).value=nm;document.getElementById('fQ').classList.add('act')}}
-  {const pl=g('player');if(pl){const c=D.filter(p=>slug(p.n)===pl),tt=g('player-team'),p=c.find(p=>slug(TEAMS[p.t])===tt)||c[0];if(p){URLPL=p.ix;const k=g('playerstat');if(PLM.some(m=>m[0]===k))PLK=k;const sy=g('shots');if(sy==='all'||SEASONS.includes(sy)&&sy<SEAS)PLSZ=sy;const vp=g('vs-player');if(vp){const c2=D.filter(x=>slug(x.n)===vp),q2=c2.find(x=>slug(TEAMS[x.t])===g('vs-player-team'))||c2[0];if(q2&&q2.ix!==p.ix)PLV=q2.ix}}}}
+  {const pl=g('player');if(pl){const c=D.filter(p=>slug(p.n)===pl),tt=g('player-team'),p=c.find(p=>slug(TEAMS[p.t])===tt)||c[0];if(p){URLPL=p.ix;const k=g('playerstat');if(PLM.some(m=>m[0]===k))PLK=k;const sy=g('shots-from')||g('shots');if(sy==='all'||SEASONS.includes(sy)&&sy<SEAS)PLSZ=sy;const vp=g('vs-player');if(vp){const c2=D.filter(x=>slug(x.n)===vp),q2=c2.find(x=>slug(TEAMS[x.t])===g('vs-player-team'))||c2[0];if(q2&&q2.ix!==p.ix)PLV=q2.ix}}}}
   {const gm=g('game');if(gm){const sl=f=>`${f.date}-${SC(f,0)}-${SC(f,1)}`.toLowerCase();if(/-cup$/.test(gm)){const k=CUP.findIndex(f=>f.hs!=null&&sl(f)+'-cup'===gm);if(k>=0)URLGM='c'+k}else{const k=FIX.findIndex(f=>f.hs!=null&&sl(f)===gm);if(k>=0)URLGM=k}}}
   if(g('scoringview')==='time')S.v1='time';if(g('teamstatview')==='time')S.v2='time';if(g('defview')==='time')S.v3='time';
   document.getElementById('fPart').value=S.part;document.getElementById('fGp').value=S.gp;document.getElementById('fGpV').textContent=S.gp;document.getElementById('fStg').value=S.stg||'';document.getElementById('fLc').value=S.lc;
@@ -1005,7 +1005,7 @@ function toURL(){
   if(S.q)q.set('name',document.getElementById('fQ').value.trim());
   if(GMZ!=null&&GF(GMZ)){const f=GF(GMZ);q.set('game',`${f.date}-${SC(f,0)}-${SC(f,1)}${f.comp?'-cup':''}`.toLowerCase())}
   // the open player popup: her name (and team, as two players could share a name) and the statistic shown
-  if(PLZ!=null&&D[PLZ]){const p=D[PLZ];q.set('player',slug(p.n));if(D.filter(x=>slug(x.n)===slug(p.n)).length>1)q.set('player-team',slug(TEAMS[p.t]));if(PLK!=='pts')q.set('playerstat',PLK);if(PLK==='shots'&&PLSZ!=='cur')q.set('shots',PLSZ);if(PLV!=null&&D[PLV]){q.set('vs-player',slug(D[PLV].n));if(D.filter(x=>slug(x.n)===slug(D[PLV].n)).length>1)q.set('vs-player-team',slug(TEAMS[D[PLV].t]))}}
+  if(PLZ!=null&&D[PLZ]){const p=D[PLZ];q.set('player',slug(p.n));if(D.filter(x=>slug(x.n)===slug(p.n)).length>1)q.set('player-team',slug(TEAMS[p.t]));if(PLK!=='pts')q.set('playerstat',PLK);if(PLK==='shots'&&PLSZ!=='cur')q.set('shots-from',PLSZ);if(PLV!=null&&D[PLV]){q.set('vs-player',slug(D[PLV].n));if(D.filter(x=>slug(x.n)===slug(D[PLV].n)).length>1)q.set('vs-player-team',slug(TEAMS[D[PLV].t]))}}
   const u=location.pathname+(q.toString()?'?'+q.toString().replace(/%2C/g,','):'')+location.hash;
   if(u!==location.pathname+location.search+location.hash)try{history.replaceState(null,'',u)}catch(e){}
 }
@@ -1127,7 +1127,7 @@ const TSTEPS=[
    el:()=>document.getElementById('cmpCard'),
    prep:()=>{const [a,b]=tourPair();if(b==null)return;return tourSet({team:a,vs:b,v2:'cmp'})}},
   {t:'How to read this',x:()=>'Under each title: one line on what the chart shows, an instruction in this colour, and “How to read this” for the details.',el:()=>[...document.querySelectorAll('#teamCards .howto, .card .howto')].find(b=>b.offsetParent)},
-  {t:'Shooting by court zone',x:()=>'Where each team shoots from, and how well: field goals made and attempted in each zone, with the 2‑pt and 3‑pt split. Switch to “Shots conceded” for its defence.',
+  {t:'Shooting by court zone',x:()=>'Where each team shoots from, and how well: field goals made and attempted in each zone, with the 2‑pt and 3‑pt split. With a team selected, switch to “Shots conceded” for its defence.',
    // short screens: the court only
    el:()=>innerHeight<800?(document.querySelector('#szC figure')||document.getElementById('szC')):[document.getElementById('szV'),document.getElementById('szC')]},   // short screens: the first court only
   // the other sections, named in the section bar
@@ -2328,13 +2328,15 @@ function zones(){
   // player filters (citizenship, position, age, minimum games changed from 2+…): the courts then add up the shots of the players in P,
   // the filtered players; without them, the official team totals
   const pf=!!(S.cit||S.pos!=='A'||S.age||S.ch||S.yc||S.q||S.stg||S.lc||S.gp>0),inP=new Set(P.map(p=>p.ix));
+  // "Shots taken / Shots conceded": only for a team (or two compared) and nothing more: no player filter, no single player
+  if(S.szp>=0&&(!D[S.szp]||D[S.szp].t!==sel))S.szp=-1;
+  const two=sel>=0&&!pf&&S.szp<0;document.getElementById('szV').hidden=!two;if(!two)S.sz='t';
   const taken=ti=>ti<0?(pf?sum(P.map(p=>SHZ.p[p.ix])):lg):S.szp>=0&&ti===sel?SHZ.p[S.szp]:pf?sum(P.filter(p=>p.t===ti).map(p=>SHZ.p[p.ix])):SHZ.t[ti];
   const conceded=ti=>pf?sum(P.filter(p=>p.t!==ti).map(p=>(SHZ.po&&SHZ.po[p.ix]||{})[ti])):SHZ.o[ti];
   const ZZ=ti=>ti<0?taken(-1):S.sz==='o'?conceded(ti):taken(ti);
   // player choice: only for shots taken by the selected team (players who pass the filters)
   const roster=sel>=0?D.filter(p=>p.t===sel&&SHZ.p[p.ix]&&inP.has(p.ix)).sort((a,b)=>d3.sum(SHZ.p[b.ix],c=>c[1])-d3.sum(SHZ.p[a.ix],c=>c[1])):[];
-  if(S.szp>=0&&(!D[S.szp]||D[S.szp].t!==sel))S.szp=-1;
-  psel.hidden=!(sel>=0&&S.sz==='t');psel.innerHTML=`<option value="-1">All players</option>`+roster.map(p=>`<option value="${p.ix}">${esc(p.n)} (${d3.sum(SHZ.p[p.ix],c=>c[1])} shots)</option>`).join('');psel.value=S.szp;
+  psel.hidden=!(sel>=0&&S.sz==='t'&&(roster.length>1||S.szp>=0));psel.innerHTML=`<option value="-1">All players</option>`+roster.map(p=>`<option value="${p.ix}">${esc(p.n)} (${d3.sum(SHZ.p[p.ix],c=>c[1])} shots)</option>`).join('');psel.value=S.szp;
   document.querySelectorAll('#szV button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.sz));
   const one=(ti,colv)=>{const Z=ZZ(ti);const n=Z?d3.sum(Z,c=>c[1]):0,m=Z?d3.sum(Z,c=>c[0]):0;
     return`<figure><figcaption>${colv?`<i style="background:${colv}"></i>`:''}${LOGO(ti)}${esc(S.szp>=0&&ti===sel&&S.sz==='t'?D[S.szp].n:TEAMS[ti])} · ${m}/${n} (${f1(n?m/n*100:0)}%)${n?SZSPLIT(Z):''}</figcaption>${n?zcourt(Z,lg,S.sz,W):`<div class="empty">No shots ${pf?'for players matching these filters':'yet'}.</div>`}</figure>`};
